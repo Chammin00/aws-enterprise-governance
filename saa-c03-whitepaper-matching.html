@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS SAA-C03 Whitepaper &amp; Dev Guide Matching Game</title>
+  <style>
+    :root {
+      --bg-canvas: #0d1117;
+      --bg-surface: #161b22;
+      --bg-elevated: #1c222b;
+      --bg-hover: #212834;
+      --border-default: #30363d;
+      --border-strong: #484f58;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --aws-orange: #ff9900;
+      --aws-orange-dim: rgba(255, 153, 0, 0.14);
+      --accent-blue: #58a6ff;
+      --accent-blue-dim: rgba(88, 166, 255, 0.14);
+      --success: #2ea043;
+      --success-bright: #3fb950;
+      --success-dim: rgba(46, 160, 67, 0.15);
+      --danger: #f85149;
+      --danger-dim: rgba(248, 81, 73, 0.15);
+      --radius: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--bg-canvas); color: var(--text-primary); min-height: 100vh; line-height: 1.45; }
+    .app-shell { max-width: 1240px; margin: 0 auto; padding: 20px 20px 56px; }
+
+    .top-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border-default); margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: var(--radius);
+      background: var(--aws-orange-dim); border: 1px solid var(--aws-orange);
+      color: var(--aws-orange); display: grid; place-items: center;
+      font-weight: 700; font-family: var(--font-mono); font-size: 11px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 600; }
+    .brand p { font-size: 12.5px; color: var(--text-secondary); }
+    .header-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .domain-tabs {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    .tab-btn {
+      text-align: left; background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 11px 13px; color: var(--text-primary); cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
+    .tab-btn.active { background: var(--bg-elevated); border-color: var(--aws-orange); box-shadow: inset 0 0 0 1px var(--aws-orange); }
+    .tab-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .tab-label { font-size: 12.5px; font-weight: 600; }
+    .tab-weight {
+      font-size: 10.5px; font-family: var(--font-mono); padding: 2px 6px; border-radius: 4px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default); color: var(--text-secondary);
+    }
+    .tab-btn.active .tab-weight { color: var(--aws-orange); border-color: rgba(255,153,0,0.4); }
+    .tab-meta { font-size: 11px; color: var(--text-secondary); display: flex; justify-content: space-between; margin-top: 4px; }
+    .tab-progress-bar { height: 3px; background: var(--bg-canvas); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+    .tab-progress-fill { height: 100%; background: var(--success-bright); width: 0%; transition: width 0.25s ease; }
+
+    .hud-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 12px 16px; margin-bottom: 14px;
+    }
+    .hud-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .mastery-ring { position: relative; width: 50px; height: 50px; flex-shrink: 0; }
+    .mastery-ring svg { transform: rotate(-90deg); width: 50px; height: 50px; }
+    .mastery-ring span {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--success-bright);
+    }
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 18px; }
+    .stat { display: flex; flex-direction: column; }
+    .stat-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .stat-val { font-size: 15px; font-weight: 600; font-family: var(--font-mono); }
+    .stat-val.good { color: var(--success-bright); }
+    .stat-val.accent { color: var(--aws-orange); }
+    .hud-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-elevated); border: 1px solid var(--border-default);
+      color: var(--text-primary); padding: 7px 11px; border-radius: 6px;
+      font-size: 12px; font-weight: 500; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--aws-orange); border-color: var(--aws-orange); color: #0d1117; font-weight: 600; }
+    .btn.toggled { border-color: var(--accent-blue); background: var(--accent-blue-dim); color: #9ecbff; }
+
+    .feedback-banner {
+      min-height: 44px; padding: 10px 14px; border-radius: var(--radius);
+      border: 1px solid var(--border-default); background: var(--bg-surface);
+      margin-bottom: 16px; font-size: 13px; color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .feedback-banner.match { border-color: var(--success); background: var(--success-dim); color: var(--text-primary); }
+    .feedback-banner.mismatch { border-color: var(--danger); background: var(--danger-dim); color: var(--text-primary); }
+
+    .board { display: grid; grid-template-columns: 1fr 1.4fr; gap: 18px; align-items: start; }
+    @media (max-width: 780px) { .board { grid-template-columns: 1fr; } }
+    .column-header { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .card-stack { display: flex; flex-direction: column; gap: 9px; }
+
+    .match-card {
+      width: 100%; text-align: left; background: var(--bg-surface);
+      border: 1px solid var(--border-default); border-radius: var(--radius);
+      padding: 12px 14px; color: var(--text-primary); cursor: pointer;
+      display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+    }
+    .match-card:hover:not(.matched) { background: var(--bg-elevated); border-color: var(--border-strong); transform: translateY(-1px); }
+    .match-card.selected { background: var(--accent-blue-dim); border-color: var(--accent-blue); box-shadow: inset 0 0 0 1px var(--accent-blue); }
+    .match-card.matched { background: var(--success-dim); border-color: rgba(46,160,67,0.45); color: var(--text-secondary); cursor: default; opacity: 0.6; }
+    .match-card.mismatch { background: var(--danger-dim); border-color: var(--danger); animation: shake 0.28s ease; }
+
+    .key-tag {
+      flex-shrink: 0; min-width: 22px; height: 22px; border-radius: 4px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      color: var(--text-secondary); font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      display: grid; place-items: center; margin-top: 1px;
+    }
+    .match-card.selected .key-tag { background: var(--accent-blue); border-color: var(--accent-blue); color: #0d1117; }
+    .match-card.matched .key-tag { background: var(--success); border-color: var(--success); color: #fff; }
+    .box-dot { margin-left: auto; font-family: var(--font-mono); font-size: 10px; padding: 2px 5px; border-radius: 4px; background: var(--bg-canvas); border: 1px solid var(--border-default); color: var(--text-muted); flex-shrink: 0; }
+    .term-text { font-weight: 600; font-size: 13.5px; }
+    .def-text { font-weight: 400; font-size: 13px; color: #d0d7de; }
+
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+    .summary-panel { display: none; margin-top: 18px; background: var(--bg-surface); border: 1px solid var(--success); border-radius: var(--radius); padding: 20px; }
+    .summary-panel.visible { display: block; }
+    .missed-item { padding: 8px 10px; border-radius: 6px; background: var(--bg-canvas); border: 1px solid var(--border-default); margin-top: 6px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">WP</div>
+        <div>
+          <h1>AWS Whitepaper &amp; Developer Guide Matching Game</h1>
+          <p>6 Decks from AWS Whitepapers, S3 Tables FAQs &amp; Lambda/VPC/RDS Dev Guides (Leitner SRS + Audio)</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <a href="saa-c03-whitepaper-reader.html" class="btn btn-primary">Open Whitepaper &amp; Dev Guide Reader</a>
+        <a href="saa-c03-exam-simulator.html" class="btn">130-Min Exam Simulator</a>
+      </div>
+    </header>
+
+    <nav class="domain-tabs" id="domainTabs"></nav>
+
+    <section class="hud-bar">
+      <div class="hud-left">
+        <div class="mastery-ring" title="Box 3 Mastery %">
+          <svg viewBox="0 0 50 50">
+            <circle cx="25" cy="25" r="21" fill="none" stroke="#212834" stroke-width="4.5" />
+            <circle id="ringFill" cx="25" cy="25" r="21" fill="none" stroke="#3fb950" stroke-width="4.5"
+              stroke-dasharray="131.95" stroke-dashoffset="131.95" stroke-linecap="round" />
+          </svg>
+          <span id="ringPct">0%</span>
+        </div>
+        <div class="hud-stats">
+          <div class="stat"><span class="stat-label">Round</span><span class="stat-val accent" id="hudRound">1 / 2</span></div>
+          <div class="stat"><span class="stat-label">Matched</span><span class="stat-val good" id="hudMatched">0 / 8</span></div>
+          <div class="stat"><span class="stat-label">Accuracy</span><span class="stat-val" id="hudAcc">100%</span></div>
+          <div class="stat"><span class="stat-label">Streak</span><span class="stat-val" id="hudStreak">0</span></div>
+        </div>
+      </div>
+      <div class="hud-controls">
+        <button class="btn" id="btnVoice">Auto-Narrate: OFF</button>
+        <button class="btn" id="btnDue">Box 1-2 Only: OFF</button>
+        <button class="btn" id="btnRetryMissed" disabled>Drill Missed (0)</button>
+        <button class="btn" id="btnShuffle">Reshuffle (R)</button>
+        <button class="btn btn-primary" id="btnNextRound" disabled>Next Round</button>
+      </div>
+    </section>
+
+    <div class="feedback-banner" id="feedbackBanner">
+      <span id="feedbackText">Match each AWS Whitepaper / Developer Guide rule on the left to its exam trigger on the right.</span>
+      <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">Keys: 1-8 &middot; A-H &middot; R</span>
+    </div>
+
+    <main class="board">
+      <div>
+        <div class="column-header"><span>Whitepaper / Dev Guide Concept</span><span id="leftCount"></span></div>
+        <div class="card-stack" id="leftColumn"></div>
+      </div>
+      <div>
+        <div class="column-header"><span>Exact SAA-C03 Fact / Trade-Off</span><span id="rightCount"></span></div>
+        <div class="card-stack" id="rightColumn"></div>
+      </div>
+    </main>
+
+    <section class="summary-panel" id="summaryPanel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+        <h2 id="summaryTitle" style="font-size:17px; color:var(--success-bright);">Round Complete</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="btnSumMissed" style="display:none;">Drill Missed</button>
+          <button class="btn btn-primary" id="btnSumNext">Continue</button>
+        </div>
+      </div>
+      <p id="summaryStats" style="font-size:13px; color:var(--text-secondary);"></p>
+      <div id="missedBox" style="margin-top:10px;"></div>
+    </section>
+  </div>
+
+  <script>
+    const DECKS = {
+      s3_faq: {
+        id: 's3_faq', name: 'S3 & S3 Tables FAQ', weight: 'S3 FAQ',
+        pairs: [
+          { term: 'Amazon S3 Tables (Table Buckets)', def: 'Native Apache Iceberg tabular storage with up to 10x higher TPS & automated file compaction', tip: 'Queried concurrently by Athena, Redshift, and EMR with ACID transactions.' },
+          { term: 'S3 Object Lock (Compliance Mode)', def: 'WORM retention where NOT EVEN the AWS account root user can delete objects early', tip: 'Governance Mode lets privileged IAM users override.' },
+          { term: 'S3 Block Public Access (Account)', def: 'Single strongest guardrail preventing any current or future bucket in the account from becoming public', tip: 'Overrides public bucket policies and ACLs.' },
+          { term: 'S3 Transfer Acceleration', def: 'Routes long-distance global uploads/downloads through nearest CloudFront Edge Location to S3', tip: 'Ideal for global multi-GB user uploads.' },
+          { term: 'S3 Multipart Upload', def: 'Splits large files (>100 MB recommended; required >5 GB) into parallel resumable chunks', tip: 'Single PUT max is 5 GB; max object size is 5 TB.' },
+          { term: 'S3 CRR Prerequisite', def: 'Requires S3 Versioning enabled on BOTH the source and destination buckets', tip: 'Replicates only new objects unless S3 Batch Replication is run.' },
+          { term: 'S3 SSE-KMS vs. SSE-S3', def: 'SSE-KMS logs every key usage in CloudTrail and allows separate IAM key-admin permissions', tip: 'Use SSE-KMS whenever auditors require key audit trails.' },
+          { term: 'S3 SSE-C', def: 'Customer manages keys off-AWS and passes the raw key on every S3 API request', tip: 'AWS never stores the encryption key.' },
+          { term: 'S3 One Zone-IA', def: '20% cheaper than Standard-IA with millisecond retrieval, designed for easily recreatable data', tip: 'Stored in a single AZ.' },
+          { term: 'S3 Requester Pays', def: 'Shifts data transfer and GET request charges from the bucket owner to the downloading AWS account', tip: 'Great for large shared public research datasets.' },
+          { term: 'S3 Storage Lens', def: 'Organization-wide S3 analytics flagging incomplete multipart uploads and unencrypted buckets', tip: 'Central visibility across all accounts.' },
+          { term: 'S3 Presigned URL', def: 'Grants temporary time-limited upload or download access to a private object without exposing IAM keys', tip: 'Expires automatically after the configured TTL.' }
+        ]
+      },
+      lambda_dg: {
+        id: 'lambda_dg', name: 'Lambda & Serverless Dev Guide', weight: 'DEV GUIDE',
+        pairs: [
+          { term: 'Lambda Max Timeout', def: '15 minutes (900 seconds) — longer jobs must use ECS/Fargate or AWS Batch', tip: 'Hard limit in the Lambda Developer Guide.' },
+          { term: 'Lambda Memory -> CPU Scaling', def: '128 MB to 10 GB RAM; raising memory linearly increases vCPU (1,769 MB = 1 full vCPU)', tip: 'Boost memory to speed up CPU-bound Lambda functions.' },
+          { term: 'Lambda /tmp Ephemeral Storage', def: 'Configurable up to 10 GB local scratch disk per execution environment (attach EFS for shared persistent files)', tip: 'Not shared across invocations.' },
+          { term: 'Lambda Provisioned Concurrency', def: 'Keeps execution environments pre-initialized to eliminate cold-start latency spikes', tip: 'Essential for latency-sensitive Java/.NET APIs.' },
+          { term: 'Lambda Reserved Concurrency', def: 'Guarantees a dedicated concurrency slice AND caps max scale to protect downstream databases', tip: 'Setting Reserved Concurrency to 0 throttles the function.' },
+          { term: 'Lambda Async Retries + DLQ', def: 'Async invocations (S3, SNS, EventBridge) retry twice; send failed events to a DLQ or Lambda Destination', tip: 'Synchronous calls (API GW, ALB) return errors directly to caller.' },
+          { term: 'Lambda Event Source Mapping', def: 'Lambda automatically polls SQS, Kinesis, and DynamoDB Streams in batches on your behalf', tip: 'No custom polling loop required.' },
+          { term: 'Lambda in Private VPC -> Internet', def: 'Requires a NAT Gateway in a public subnet with a 0.0.0.0/0 route from the Lambda private subnet', tip: 'Without NAT GW, outbound HTTPS calls time out.' },
+          { term: 'Amazon RDS Proxy', def: 'Pools thousands of bursty Lambda connections so RDS/Aurora never crashes with too many connections', tip: 'Also cuts RDS failover time by up to 66%.' },
+          { term: 'API Gateway Caching', def: 'Caches GET responses with a TTL to slash repeated Lambda invocations on static/semi-static data', tip: 'Reduces both latency and Lambda bills.' },
+          { term: 'AWS Step Functions', def: 'Visual state machine orchestrating multi-step workflows, retries, and human approvals up to 1 year', tip: 'Use when workflow exceeds 15-minute Lambda limit.' },
+          { term: 'Lambda Container Image Limit', def: 'Supports container images up to 10 GB stored in Amazon ECR (ZIP deployment max is 50 MB / 250 MB unzipped)', tip: 'Great for large ML/data science libraries.' }
+        ]
+      },
+      waf_dr: {
+        id: 'waf_dr', name: 'Well-Architected & DR Papers', weight: 'TIER 1 WP',
+        pairs: [
+          { term: 'DR: Backup & Restore', def: 'Lowest cost, hours RTO/RPO — snapshots in S3/AWS Backup, rebuild infra from IaC', tip: 'Cheapest DR tier.' },
+          { term: 'DR: Pilot Light', def: 'Core DB replicates live in DR Region while EC2 app servers stay OFF until failover (tens of mins RTO)', tip: 'App servers are stopped; DB is live.' },
+          { term: 'DR: Warm Standby', def: 'Scaled-down full stack runs 24/7 in DR Region and scales out rapidly on failover (minutes RTO)', tip: 'Faster than Pilot Light, cheaper than Active-Active.' },
+          { term: 'DR: Multi-Site Active-Active', def: 'Full production runs simultaneously in 2+ Regions for near-zero RTO and RPO', tip: 'Highest resilience, highest cost.' },
+          { term: 'AWS Elastic Disaster Recovery (DRS)', def: 'Continuous block-level replication from on-prem/VMware for rapid automated failover to EC2', tip: 'Replaces CloudEndure DR.' },
+          { term: 'AWS Backup Vault Lock', def: 'Enforces WORM immutability on cross-Region backups so ransomware/compromised admins cannot delete them', tip: 'Use Compliance mode for strict immutability.' },
+          { term: 'Operational Excellence Pillar', def: 'Operations as code, small reversible changes, game days, and learning from failures', tip: 'Processes & automation.' },
+          { term: 'Reliability Pillar', def: 'Multi-AZ auto-recovery, horizontal scaling, loose coupling, and testing recovery procedures', tip: 'Surviving and recovering from outages.' },
+          { term: 'Sustainability Pillar', def: 'Maximize utilization, serverless architectures, and energy-efficient AWS Graviton processors', tip: 'Minimizing environmental/carbon impact.' },
+          { term: 'Multi-AZ vs. Multi-Region', def: 'Multi-AZ = High Availability (data center outage) | Multi-Region = Disaster Recovery (regional outage)', tip: 'HA is not DR!' }
+        ]
+      },
+      vpc_multi: {
+        id: 'vpc_multi', name: 'Multi-VPC & Multi-Account WP', weight: 'TIER 2 WP',
+        pairs: [
+          { term: 'Gateway VPC Endpoint (FREE)', def: 'Zero-cost Route Table entry for private S3 & DynamoDB access eliminating NAT Gateway data charges', tip: 'Strictly S3 and DynamoDB.' },
+          { term: 'Interface VPC Endpoint (PrivateLink)', def: 'Private ENI inside your subnet for SQS, Secrets Manager, SSM, or partner SaaS without CIDR overlap', tip: 'Secured by VPC Security Groups.' },
+          { term: 'AWS Transit Gateway', def: 'Regional transitive hub-and-spoke router replacing non-transitive full-mesh VPC Peering', tip: 'Connects hundreds of VPCs + Direct Connect.' },
+          { term: 'Direct Connect + VPN Backup', def: 'Dedicated private fiber for consistent throughput backed by encrypted Site-to-Site VPN BGP failover', tip: 'Low-cost resilience for single DX fiber.' },
+          { term: 'Service Control Policies (SCPs)', def: 'Organizations OU guardrails setting max permissions (override member root, never grant permissions)', tip: 'Do not apply to the management account.' },
+          { term: 'AWS Organizations CloudTrail', def: 'Single management-account trail logging API calls across all current and future member accounts', tip: 'Enable Log File Integrity Validation for tamper proof.' },
+          { term: 'AWS Control Tower', def: 'Automates a secure multi-account landing zone with guardrails, centralized logging, and Account Factory', tip: 'Fastest best-practice multi-account setup.' },
+          { term: 'AWS RAM (Resource Access Manager)', def: 'Shares VPC subnets and Transit Gateways across accounts without duplicating VPCs', tip: 'Eliminates cross-VPC data transfer charges.' },
+          { term: 'NACL Ephemeral Port Rule', def: 'Stateless subnet firewall requires outbound ALLOW TCP 1024-65535 for return HTTPS traffic', tip: 'Security Groups are stateful and auto-allow return traffic.' },
+          { term: 'AWS Network Firewall', def: 'Managed stateful VPC IPS supporting deep Layer 3-7 inspection and FQDN domain-name egress filtering', tip: 'Use when you must allowlist *.github.com outbound.' }
+        ]
+      },
+      db_storage: {
+        id: 'db_storage', name: 'RDS, DynamoDB & Storage Guides', weight: 'FAQs',
+        pairs: [
+          { term: 'Encrypting Existing Unencrypted RDS', def: 'Take Snapshot -> Copy Snapshot with KMS encryption -> Restore new encrypted RDS instance', tip: 'Cannot toggle storage_encrypted in place!' },
+          { term: 'RDS Multi-AZ vs. Read Replicas', def: 'Multi-AZ = synchronous HA failover (no reads) | Read Replicas = async read scaling & cross-Region DR', tip: 'Offload reporting reads to Read Replicas.' },
+          { term: 'Aurora Global Database', def: 'Sub-second cross-Region storage replication with <1 minute DR failover and local secondary reads', tip: 'Up to 5 secondary Regions.' },
+          { term: 'DynamoDB Accelerator (DAX)', def: 'Drop-in in-memory cache cutting DynamoDB read latency from milliseconds to microseconds', tip: 'Strictly for DynamoDB.' },
+          { term: 'ElastiCache Redis vs. Memcached', def: 'Redis = Multi-AZ failover, persistence, Pub/Sub, leaderboards | Memcached = simple volatile cache', tip: 'Pick Redis for HA or persistence.' },
+          { term: 'EBS gp3 vs. io2 vs. st1', def: 'gp3 = default SSD (20% cheaper than gp2) | io2 = 256k IOPS & Multi-Attach | st1 = sequential HDD (Kafka)', tip: 'st1/sc1 cannot be boot volumes.' },
+          { term: 'Amazon FSx for Lustre', def: 'Sub-ms, hundreds-of-GB/s parallel POSIX file system for HPC/ML synced natively with S3', tip: 'Windows SMB + AD + DFSR = FSx for Windows.' },
+          { term: 'AWS DataSync vs. Transfer Family', def: 'DataSync = automated fast online NFS/SMB migration | Transfer Family = managed SFTP/FTPS to S3', tip: 'Partner SFTP uploads = Transfer Family.' },
+          { term: 'SQS Visibility Timeout', def: 'Increase above worker processing time so another worker does not process the same message twice', tip: 'Default is only 30 seconds.' },
+          { term: 'SQS Long Polling (20s)', def: 'Waits for messages before returning, eliminating empty receives and cutting SQS request bills', tip: 'Set ReceiveMessageWaitTimeSeconds up to 20.' }
+        ]
+      },
+      limits: {
+        id: 'limits', name: 'Hard Limits & Numbers Blitz', weight: 'EXAM GOLD',
+        pairs: [
+          { term: '5 IPs per VPC Subnet', def: 'Number of IP addresses AWS always reserves in every subnet (e.g., /26 = 64 - 5 = 59 usable)', tip: 'Smallest AWS subnet is /28 (11 usable IPs).' },
+          { term: '15 Minutes (900 sec)', def: 'Maximum execution timeout for a single AWS Lambda invocation', tip: 'Longer workloads -> ECS/Fargate or AWS Batch.' },
+          { term: '5 TB / 5 GB (Amazon S3)', def: '5 TB max single object size in S3; 5 GB max single PUT (use Multipart Upload >100 MB)', tip: '11 nines (99.999999999%) durability.' },
+          { term: 'Max 7 Instances per AZ', def: 'Limit for an EC2 Spread Placement Group to guarantee strictly distinct physical racks', tip: 'Cluster = same rack HPC; Partition = big data.' },
+          { term: '20 Seconds (SQS)', def: 'Maximum ReceiveMessageWaitTimeSeconds for SQS Long Polling to cut empty receive costs', tip: 'Default short polling = 0 seconds.' },
+          { term: '16 Nitro EC2 Instances', def: 'Maximum Linux instances in the same AZ that can attach to one EBS io2 Multi-Attach volume', tip: 'Requires a cluster-aware file system.' },
+          { term: '2-Minute Interruption Warning', def: 'Advance notice AWS gives before reclaiming an up-to-90%-off EC2 Spot Instance', tip: 'Use Mixed Instances ASG for stateless bursts.' },
+          { term: '12–48 Hours Retrieval', def: 'Standard/Bulk restore window for S3 Glacier Deep Archive (lowest-cost AWS storage)', tip: '7-10 year compliance archives.' },
+          { term: '66% vs. 72% Savings Plans', def: 'Compute Savings Plans = up to 66% (EC2/Fargate/Lambda/Regions) | EC2 Instance SP = up to 72% (1 family/Region)', tip: 'Compute SP is most flexible.' },
+          { term: 'Up to 8 Healthy IPs', def: 'Maximum healthy IP records returned randomly by Route 53 Multivalue Answer routing', tip: 'Includes DNS health checks.' }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'aws_saa_c03_wp_matching_srs_v1';
+    const state = {
+      deckId: 's3_faq', rounds: [], roundIndex: 0, currentPairs: [], leftItems: [], rightItems: [],
+      selectedLeft: null, selectedRight: null, matchedIds: new Set(), attempts: 0, correct: 0, streak: 0,
+      missedThisDeck: new Map(), isMissedDrill: false, focusDue: false, autoNarrate: false, locked: false,
+      srs: loadSrs()
+    };
+
+    function loadSrs() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } }
+    function saveSrs() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.srs)); } catch {} }
+    function getBox(d, t) { return (state.srs[d] && state.srs[d][t]) || 1; }
+    function setBox(d, t, b) { if (!state.srs[d]) state.srs[d] = {}; state.srs[d][t] = Math.max(1, Math.min(3, b)); saveSrs(); }
+    function speak(txt) { if (!('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.rate = 1.05; window.speechSynthesis.speak(u); }
+    function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+    function renderTabs() {
+      const c = document.getElementById('domainTabs'); c.innerHTML = '';
+      Object.values(DECKS).forEach(d => {
+        const m = d.pairs.filter(p => getBox(d.id, p.term) === 3).length;
+        const pct = Math.round((m / d.pairs.length) * 100);
+        const b = document.createElement('button');
+        b.className = `tab-btn ${state.deckId === d.id ? 'active' : ''}`;
+        b.innerHTML = `<div class="tab-top"><span class="tab-label">${d.name}</span><span class="tab-weight">${d.weight}</span></div><div class="tab-meta"><span>${d.pairs.length} pairs</span><span>${pct}% mastered</span></div><div class="tab-progress-bar"><div class="tab-progress-fill" style="width:${pct}%"></div></div>`;
+        b.onclick = () => selectDeck(d.id);
+        c.appendChild(b);
+      });
+    }
+
+    function updateRing() {
+      const pairs = DECKS[state.deckId].pairs;
+      const m = pairs.filter(p => getBox(state.deckId, p.term) === 3).length;
+      const pct = Math.round((m / pairs.length) * 100);
+      document.getElementById('ringFill').style.strokeDashoffset = 131.95 * (1 - pct / 100);
+      document.getElementById('ringPct').textContent = `${pct}%`;
+    }
+
+    function selectDeck(deckId, custom = null) {
+      state.deckId = deckId; state.isMissedDrill = Boolean(custom);
+      let pool = custom ? [...custom] : [...DECKS[deckId].pairs];
+      if (!custom && state.focusDue) { const due = pool.filter(p => getBox(deckId, p.term) < 3); if (due.length) pool = due; }
+      const ordered = [...shuffle(pool.filter(p => getBox(deckId, p.term) === 1)), ...shuffle(pool.filter(p => getBox(deckId, p.term) === 2)), ...shuffle(pool.filter(p => getBox(deckId, p.term) === 3))];
+      state.rounds = []; for (let i = 0; i < ordered.length; i += 6) state.rounds.push(ordered.slice(i, i + 6));
+      state.roundIndex = 0; if (!custom) state.missedThisDeck.clear();
+      renderTabs(); updateRing(); loadRound(0);
+    }
+
+    function loadRound(idx) {
+      state.roundIndex = idx;
+      state.currentPairs = state.rounds[idx].map((p, i) => ({ ...p, uid: i, missed: false }));
+      state.leftItems = shuffle(state.currentPairs); state.rightItems = shuffle(state.currentPairs);
+      state.selectedLeft = null; state.selectedRight = null; state.matchedIds = new Set();
+      state.attempts = 0; state.correct = 0; state.streak = 0; state.locked = false;
+      document.getElementById('summaryPanel').classList.remove('visible');
+      document.getElementById('btnNextRound').disabled = true;
+      setFeedback('neutral', `Round ${idx + 1} of ${state.rounds.length} — Match each concept to its Whitepaper/Dev Guide exam fact.`);
+      renderBoard(); updateHud();
+    }
+
+    function setFeedback(type, txt) {
+      const b = document.getElementById('feedbackBanner');
+      b.className = 'feedback-banner' + (type === 'match' ? ' match' : type === 'mismatch' ? ' mismatch' : '');
+      document.getElementById('feedbackText').textContent = txt;
+    }
+
+    function updateHud() {
+      const acc = state.attempts ? Math.round((state.correct / state.attempts) * 100) : 100;
+      document.getElementById('hudRound').textContent = state.isMissedDrill ? 'MISSES' : `${state.roundIndex + 1} / ${state.rounds.length}`;
+      document.getElementById('hudMatched').textContent = `${state.matchedIds.size} / ${state.currentPairs.length}`;
+      document.getElementById('hudAcc').textContent = `${acc}%`;
+      document.getElementById('hudStreak').textContent = state.streak;
+      const mc = state.missedThisDeck.size;
+      const bm = document.getElementById('btnRetryMissed'); bm.textContent = `Drill Missed (${mc})`; bm.disabled = mc === 0;
+    }
+
+    function renderBoard() {
+      const lc = document.getElementById('leftColumn'), rc = document.getElementById('rightColumn');
+      lc.innerHTML = ''; rc.innerHTML = '';
+      document.getElementById('leftCount').textContent = `${state.leftItems.length} terms`;
+      document.getElementById('rightCount').textContent = `${state.rightItems.length} rules`;
+
+      state.leftItems.forEach((it, idx) => {
+        const b = document.createElement('button');
+        const matched = state.matchedIds.has(it.uid), sel = state.selectedLeft === it.uid;
+        b.className = `match-card ${matched ? 'matched' : ''} ${sel ? 'selected' : ''}`;
+        b.dataset.side = 'left'; b.dataset.uid = it.uid; b.disabled = matched;
+        b.innerHTML = `<span class="key-tag">${matched ? '✓' : idx + 1}</span><span class="term-text">${it.term}</span><span class="box-dot">B${getBox(state.deckId, it.term)}</span>`;
+        b.onclick = () => select('left', it.uid);
+        lc.appendChild(b);
+      });
+      const letters = 'ABCDEFGH';
+      state.rightItems.forEach((it, idx) => {
+        const b = document.createElement('button');
+        const matched = state.matchedIds.has(it.uid), sel = state.selectedRight === it.uid;
+        b.className = `match-card ${matched ? 'matched' : ''} ${sel ? 'selected' : ''}`;
+        b.dataset.side = 'right'; b.dataset.uid = it.uid; b.disabled = matched;
+        b.innerHTML = `<span class="key-tag">${matched ? '✓' : letters[idx]}</span><span class="def-text">${it.def}</span>`;
+        b.onclick = () => select('right', it.uid);
+        rc.appendChild(b);
+      });
+    }
+
+    function select(side, uid) {
+      if (state.locked || state.matchedIds.has(uid)) return;
+      if (side === 'left') state.selectedLeft = state.selectedLeft === uid ? null : uid;
+      else state.selectedRight = state.selectedRight === uid ? null : uid;
+      if (state.selectedLeft !== null && state.selectedRight !== null) evaluate(state.selectedLeft, state.selectedRight);
+      else renderBoard();
+    }
+
+    function evaluate(lu, ru) {
+      state.attempts++;
+      const lp = state.currentPairs.find(p => p.uid === lu);
+      if (lu === ru) {
+        state.correct++; state.streak++; state.matchedIds.add(lu);
+        state.selectedLeft = null; state.selectedRight = null;
+        if (!lp.missed) setBox(state.deckId, lp.term, getBox(state.deckId, lp.term) + 1);
+        setFeedback('match', `Matched! ${lp.term} (Box ${getBox(state.deckId, lp.term)}) — ${lp.tip}`);
+        if (state.autoNarrate) speak(`${lp.term}. ${lp.tip}`);
+        renderBoard(); renderTabs(); updateRing(); updateHud();
+        if (state.matchedIds.size === state.currentPairs.length) finishRound();
+      } else {
+        state.streak = 0; state.locked = true; lp.missed = true;
+        setBox(state.deckId, lp.term, 1); state.missedThisDeck.set(lp.term, lp);
+        setFeedback('mismatch', `Mismatch (requeued to Box 1) — Hint for ${lp.term}: ${lp.tip}`);
+        if (state.autoNarrate) speak(`Hint for ${lp.term}: ${lp.tip}`);
+        renderBoard(); updateRing(); updateHud();
+        document.querySelector(`.match-card[data-side="left"][data-uid="${lu}"]`)?.classList.add('mismatch');
+        document.querySelector(`.match-card[data-side="right"][data-uid="${ru}"]`)?.classList.add('mismatch');
+        setTimeout(() => { state.selectedLeft = null; state.selectedRight = null; state.locked = false; renderBoard(); }, 420);
+      }
+    }
+
+    function finishRound() {
+      const hasNext = state.roundIndex < state.rounds.length - 1;
+      const missedNow = state.currentPairs.filter(p => p.missed);
+      if (missedNow.length && hasNext) {
+        missedNow.forEach(mp => { if (!state.rounds[state.roundIndex + 1].some(x => x.term === mp.term)) state.rounds[state.roundIndex + 1].unshift(mp); });
+      }
+      document.getElementById('btnNextRound').disabled = !hasNext;
+      document.getElementById('summaryPanel').classList.add('visible');
+      document.getElementById('summaryTitle').textContent = hasNext ? `Round ${state.roundIndex + 1} Complete!` : `${DECKS[state.deckId].name} Cleared!`;
+      document.getElementById('summaryStats').textContent = `Accuracy: ${Math.round((state.correct / state.attempts) * 100)}% (${state.correct}/${state.attempts}) • Requeued misses: ${missedNow.length}`;
+      const sn = document.getElementById('btnSumNext');
+      sn.textContent = hasNext ? `Start Round ${state.roundIndex + 2}` : 'Play Deck Again';
+      sn.onclick = () => hasNext ? loadRound(state.roundIndex + 1) : selectDeck(state.deckId);
+      const mArr = Array.from(state.missedThisDeck.values());
+      document.getElementById('btnSumMissed').style.display = mArr.length ? 'inline-flex' : 'none';
+      document.getElementById('missedBox').innerHTML = mArr.map(m => `<div class="missed-item"><strong>${m.term}:</strong> <span style="color:var(--text-secondary);">${m.def}</span></div>`).join('');
+    }
+
+    document.getElementById('btnVoice').onclick = (e) => { state.autoNarrate = !state.autoNarrate; e.target.textContent = `Auto-Narrate: ${state.autoNarrate ? 'ON' : 'OFF'}`; e.target.classList.toggle('toggled', state.autoNarrate); };
+    document.getElementById('btnDue').onclick = (e) => { state.focusDue = !state.focusDue; e.target.textContent = `Box 1-2 Only: ${state.focusDue ? 'ON' : 'OFF'}`; e.target.classList.toggle('toggled', state.focusDue); selectDeck(state.deckId); };
+    document.getElementById('btnShuffle').onclick = () => selectDeck(state.deckId);
+    document.getElementById('btnNextRound').onclick = () => { if (state.roundIndex < state.rounds.length - 1) loadRound(state.roundIndex + 1); };
+    document.getElementById('btnRetryMissed').onclick = () => { const m = Array.from(state.missedThisDeck.values()); if (m.length) selectDeck(state.deckId, m); };
+    document.getElementById('btnSumMissed').onclick = () => { const m = Array.from(state.missedThisDeck.values()); if (m.length) selectDeck(state.deckId, m); };
+
+    document.addEventListener('keydown', (e) => {
+      const k = e.key.toUpperCase();
+      if (k === 'R') { selectDeck(state.deckId); return; }
+      if (/^[1-8]$/.test(k)) { const i = Number(k) - 1; if (state.leftItems[i]) select('left', state.leftItems[i].uid); }
+      else if (/^[A-H]$/.test(k)) { const i = k.charCodeAt(0) - 65; if (state.rightItems[i]) select('right', state.rightItems[i].uid); }
+    });
+
+    selectDeck('s3_faq');
+  </script>
+</body>
+</html>

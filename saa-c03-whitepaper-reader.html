@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS SAA-C03 Whitepaper &amp; Developer Guide Reader</title>
+  <style>
+    :root {
+      --bg-canvas: #0d1117;
+      --bg-surface: #161b22;
+      --bg-elevated: #1c222b;
+      --bg-hover: #212834;
+      --border-default: #30363d;
+      --border-strong: #484f58;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --text-body: #d0d7de;
+      --aws-orange: #ff9900;
+      --aws-orange-dim: rgba(255, 153, 0, 0.14);
+      --accent-blue: #58a6ff;
+      --accent-blue-dim: rgba(88, 166, 255, 0.14);
+      --success: #2ea043;
+      --success-bright: #3fb950;
+      --success-dim: rgba(46, 160, 67, 0.16);
+      --danger: #f85149;
+      --radius: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border-default); }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-default);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      max-height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 7px;
+      background: var(--aws-orange-dim); border: 1px solid var(--aws-orange);
+      color: var(--aws-orange); display: grid; place-items: center;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+    .brand p { font-size: 11.5px; color: var(--text-secondary); }
+
+    .search-input {
+      width: 100%; padding: 8px 10px; border-radius: 6px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      color: var(--text-primary); font-size: 12.5px; outline: none;
+    }
+    .search-input:focus { border-color: var(--aws-orange); }
+
+    .progress-box {
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      border-radius: 6px; padding: 10px; font-size: 11.5px;
+    }
+    .progress-top { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--text-secondary); }
+    .progress-track { height: 5px; background: var(--bg-elevated); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--success-bright); width: 0%; transition: width 0.25s ease; }
+
+    .chapter-list { display: flex; flex-direction: column; gap: 5px; }
+    .chap-btn {
+      width: 100%; text-align: left; background: transparent;
+      border: 1px solid transparent; border-radius: 6px;
+      padding: 9px 10px; color: var(--text-body); cursor: pointer;
+      display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .chap-btn:hover { background: var(--bg-elevated); }
+    .chap-btn.active {
+      background: var(--aws-orange-dim); border-color: rgba(255,153,0,0.55);
+      color: var(--text-primary); font-weight: 600;
+    }
+    .chap-num {
+      font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);
+      min-width: 20px; margin-top: 1px;
+    }
+    .chap-btn.done .chap-num { color: var(--success-bright); font-weight: 700; }
+
+    .sidebar-links {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-default);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    /* Main Content */
+    .main { padding: 24px 32px 64px; max-width: 920px; width: 100%; margin: 0 auto; }
+    @media (max-width: 700px) { .main { padding: 18px 16px 48px; } }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 14px; border-radius: var(--radius);
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      margin-bottom: 22px; position: sticky; top: 12px; z-index: 10;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-elevated); border: 1px solid var(--border-default);
+      color: var(--text-primary); padding: 6px 11px; border-radius: 6px;
+      font-size: 12px; font-weight: 500; cursor: pointer; text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--aws-orange); border-color: var(--aws-orange); color: #0d1117; font-weight: 600; }
+    .btn-primary:hover:not(:disabled) { background: #ffad33; }
+    .btn-done.is-done { background: var(--success-dim); border-color: var(--success); color: var(--success-bright); }
+
+    .article-header { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border-default); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .pill {
+      font-size: 11px; font-family: var(--font-mono); padding: 2px 8px; border-radius: 4px;
+      background: var(--bg-surface); border: 1px solid var(--border-default); color: var(--text-secondary);
+    }
+    .pill.accent { border-color: rgba(255,153,0,0.45); color: var(--aws-orange); }
+    .article-header h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 6px; }
+    .article-header p { font-size: 13.5px; color: var(--text-secondary); }
+    .source-links { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; }
+    .source-links a { color: var(--accent-blue); text-decoration: none; }
+    .source-links a:hover { text-decoration: underline; }
+
+    .section-card {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px;
+    }
+    .section-card h3 {
+      font-size: 15px; font-weight: 700; color: var(--aws-orange);
+      margin-bottom: 10px; letter-spacing: -0.01em;
+    }
+    .section-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+    .section-card li { font-size: 13.5px; color: var(--text-body); }
+    .section-card li strong { color: var(--text-primary); }
+    .section-card code {
+      font-family: var(--font-mono); font-size: 12px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      padding: 1px 5px; border-radius: 4px; color: #ffa657;
+    }
+
+    .trap-box {
+      background: rgba(248, 81, 73, 0.08); border: 1px solid rgba(248, 81, 73, 0.45);
+      border-radius: var(--radius); padding: 14px 16px; margin-top: 14px;
+    }
+    .trap-box h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #ff7b72; margin-bottom: 6px; }
+    .trap-box p { font-size: 13px; color: var(--text-body); }
+
+    .chapter-footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-default);
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">DOC</div>
+        <div>
+          <h1>SAA-C03 Whitepaper &amp; Dev Guide Reader</h1>
+          <p>11 Distilled Exam Chapters + Audio</p>
+        </div>
+      </div>
+
+      <input type="search" id="searchInput" class="search-input" placeholder="Search rules (e.g. Iceberg, OAC, 15 min)...">
+
+      <div class="progress-box">
+        <div class="progress-top">
+          <span>Reading Progress</span>
+          <strong id="progressLabel" style="font-family:var(--font-mono); color:var(--success-bright);">0 / 11</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <nav class="chapter-list" id="chapterList"></nav>
+
+      <div class="sidebar-links">
+        <a href="saa-c03-whitepaper-matching.html" class="btn btn-primary" style="justify-content:center;">Open Whitepaper Matching Game</a>
+        <a href="saa-c03-exam-simulator.html" class="btn" style="justify-content:center;">Open 130-Min Exam Simulator</a>
+        <a href="saa-c03-matching-arena.html" class="btn" style="justify-content:center;">Open Architecture Decision Trees</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button class="btn btn-primary" id="btnListen">Read Chapter Aloud</button>
+          <button class="btn" id="btnStopAudio">Stop Audio</button>
+          <select id="speechRate" class="btn" title="Audio reading speed">
+            <option value="0.9">0.9x</option>
+            <option value="1.05" selected>1.05x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.45">1.45x</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn btn-done" id="btnMarkDone">Mark Chapter Read</button>
+        </div>
+      </div>
+
+      <article id="articleBody"></article>
+
+      <div class="chapter-footer">
+        <button class="btn" id="btnPrevChap">&larr; Previous Chapter</button>
+        <button class="btn btn-primary" id="btnNextChap">Next Chapter &rarr;</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const CHAPTERS = [
+      {
+        id: 'waf',
+        title: 'Well-Architected Framework (6 Pillars)',
+        domain: 'All 4 Domains',
+        sourceType: 'Whitepaper',
+        summary: 'Design principles and architectural trade-offs that drive the wording of every SAA-C03 scenario.',
+        links: [
+          { label: 'Well-Architected Framework', url: 'https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html' }
+        ],
+        sections: [
+          {
+            heading: 'The 6 Pillars & Their Exact Exam Triggers',
+            bullets: [
+              '<strong>Operational Excellence:</strong> Operations as code (CloudFormation/Terraform), frequent small reversible changes, game days, automate responses to operational events.',
+              '<strong>Security:</strong> Strong identity foundation (least privilege, temporary STS/IAM Roles), traceability (CloudTrail/Config), security at all layers, protect data in transit & at rest.',
+              '<strong>Reliability:</strong> Automatically recover from failure, test recovery procedures, scale horizontally across Multi-AZ, stop guessing capacity, manage change in automation.',
+              '<strong>Performance Efficiency:</strong> Democratize advanced technologies, go global in minutes, use serverless architectures, experiment often, mechanical sympathy (right storage/DB/compute).',
+              '<strong>Cost Optimization:</strong> Cloud Financial Management, consumption model (pay-as-you-go), measure overall efficiency, analyze/attribute spend (tags), use managed services.',
+              '<strong>Sustainability:</strong> Maximize hardware utilization (rightsizing/serverless), adopt energy-efficient hardware (<strong>AWS Graviton</strong>), minimize downstream data transfer.'
+            ]
+          },
+          {
+            heading: 'How to Decode SAA-C03 Question Constraints',
+            bullets: [
+              '<strong>"LEAST operational overhead"</strong> &rarr; Pick fully managed / serverless services (Fargate, Lambda, Aurora Serverless, Data Firehose, Managed NAT Gateway, S3 Intelligent-Tiering).',
+              '<strong>"MOST cost-effective"</strong> &rarr; Eliminate NAT Gateway fees with free S3/DynamoDB Gateway Endpoints; use Spot for fault-tolerant batch; use S3 Lifecycle / EFS-IA / gp3 / Graviton.',
+              '<strong>"HIGHEST availability / fault-tolerant"</strong> &rarr; Multi-AZ everywhere (ALB, Auto Scaling, RDS Multi-AZ, 1 NAT Gateway per AZ, DynamoDB Global Tables / Aurora Global).'
+            ]
+          }
+        ],
+        trap: 'Never pick a self-managed EC2 solution (like self-hosted Kafka, self-hosted NAT instance, or SSH bastion) when the question asks for LEAST operational overhead.'
+      },
+      {
+        id: 'security',
+        title: 'Security Pillar & Multi-Account Governance',
+        domain: 'Domain 1 (30%)',
+        sourceType: 'Whitepaper + IAM/KMS Dev Guides',
+        summary: 'IAM policies, cross-account STS, Organizations SCPs, encryption (KMS vs CloudHSM), secrets, and threat detection.',
+        links: [
+          { label: 'Security Pillar', url: 'https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html' },
+          { label: 'Multi-Account Strategy', url: 'https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html' }
+        ],
+        sections: [
+          {
+            heading: 'IAM, Cross-Account & Organizations Guardrails',
+            bullets: [
+              '<strong>IAM Roles + STS AssumeRole:</strong> Always use temporary credentials for EC2, Lambda, ECS, and cross-account partner access (add <code>ExternalId</code> to prevent confused deputy).',
+              '<strong>Service Control Policies (SCPs):</strong> Attached to AWS Organizations OUs/accounts. Set the <strong>maximum permissions boundary</strong> — never grant permissions by themselves, override even member account root users, do NOT apply to the management account.',
+              '<strong>IAM Permission Boundaries:</strong> Cap the maximum permissions a developer-created IAM user/role can ever get.',
+              '<strong>AWS Control Tower:</strong> Automates a multi-account landing zone with prebuilt SCPs, Config guardrails, centralized logging, and Account Factory.',
+              '<strong>IAM Identity Center (SSO) vs. Cognito:</strong> IAM Identity Center = internal workforce/Okta/Entra ID accessing AWS accounts; Cognito = millions of external web/mobile app end-users.'
+            ]
+          },
+          {
+            heading: 'Encryption, Secrets & Zero-Bastion Access',
+            bullets: [
+              '<strong>AWS KMS vs. CloudHSM:</strong> KMS = managed multi-tenant HSM (annual automatic key rotation, CloudTrail audit logs). CloudHSM = dedicated <strong>single-tenant</strong> FIPS 140-2 Level 3 HSM where customer has sole key control.',
+              '<strong>Secrets Manager vs. SSM Parameter Store:</strong> Secrets Manager = paid, native <strong>automatic DB password rotation</strong>. Parameter Store Standard = free config strings/secrets without native auto-rotation.',
+              '<strong>SSM Session Manager:</strong> Audited shell access to private EC2s via IAM with <strong>NO port 22, NO SSH keys, and NO bastion hosts</strong>.',
+              '<strong>Detection & Perimeter:</strong> GuardDuty (ML threat detection on logs), Inspector (EC2/Lambda/ECR CVE scans), Macie (S3 PII discovery), Security Hub (central dashboard), WAF (Layer 7 SQLi/XSS), Shield Standard (free L3/L4 DDoS) vs. Advanced (24/7 SRT + cost protection), Firewall Manager (multi-account WAF/Shield).'
+            ]
+          }
+        ],
+        trap: 'Cross-account access to KMS-encrypted S3 objects requires permissions in THREE places: Account A IAM Role, Account B S3 Bucket Policy, AND Account B KMS Key Policy!'
+      },
+      {
+        id: 'dr',
+        title: 'Disaster Recovery & Reliability Pillar',
+        domain: 'Domain 2 (26%)',
+        sourceType: 'DR Whitepaper + Reliability Pillar',
+        summary: 'The 4 AWS DR tiers (RTO/RPO/Cost), Multi-AZ vs. Multi-Region, AWS DRS, and immutable backups.',
+        links: [
+          { label: 'Disaster Recovery Whitepaper', url: 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html' },
+          { label: 'Reliability Pillar', url: 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html' }
+        ],
+        sections: [
+          {
+            heading: 'The 4 DR Strategies (Lowest Cost -> Fastest Recovery)',
+            bullets: [
+              '<strong>1. Backup and Restore ($ — Hours RTO/RPO):</strong> Store snapshots/backups in S3/AWS Backup; rebuild infrastructure from IaC during a disaster.',
+              '<strong>2. Pilot Light ($$ — Tens of Minutes RTO):</strong> Core database replicates continuously in DR Region (RDS Read Replica / Aurora Global), while <strong>EC2 app servers remain OFF/stopped</strong> until failover.',
+              '<strong>3. Warm Standby ($$$ — Minutes RTO/RPO):</strong> A <strong>scaled-down, fully functional copy</strong> of the entire stack runs 24/7 in DR Region and scales out rapidly via Auto Scaling on failover.',
+              '<strong>4. Multi-Site Active-Active ($$$$ — Near-Zero RTO/RPO):</strong> Full production capacity serves live traffic simultaneously in 2+ Regions (Route 53 + DynamoDB Global Tables / Aurora Global).'
+            ]
+          },
+          {
+            heading: 'Resilience & Backup Services',
+            bullets: [
+              '<strong>AWS Elastic Disaster Recovery (AWS DRS):</strong> Continuous block-level replication from on-premises/VMware into AWS for rapid automated failover to EC2.',
+              '<strong>AWS Backup + Vault Lock (Compliance Mode):</strong> Centralized backup policies across EBS, RDS, DynamoDB, EFS; Vault Lock enforces WORM immutability against ransomware.',
+              '<strong>High Availability != Disaster Recovery:</strong> Multi-AZ protects against single data-center failure (HA); Multi-Region protects against regional disasters (DR).'
+            ]
+          }
+        ],
+        trap: 'Always distinguish Pilot Light (app servers OFF) from Warm Standby (scaled-down app servers RUNNING 24/7). This distinction appears on almost every SAA-C03 exam.'
+      },
+      {
+        id: 'vpc',
+        title: 'Multi-VPC Networking, Connectivity & Edge',
+        domain: 'Domains 1, 2 & 3',
+        sourceType: 'Multi-VPC & Connectivity Whitepapers + VPC/Route 53 FAQs',
+        summary: 'Subnets, NAT Gateways, VPC Endpoints, Transit Gateway, Direct Connect + VPN, Route 53 7 policies, CloudFront OAC, and Global Accelerator.',
+        links: [
+          { label: 'Multi-VPC Whitepaper', url: 'https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/welcome.html' },
+          { label: 'VPC Connectivity Options', url: 'https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/introduction.html' },
+          { label: 'VPC FAQs', url: 'https://aws.amazon.com/vpc/faqs/' }
+        ],
+        sections: [
+          {
+            heading: 'VPC Core, Endpoints & Multi-VPC Topology',
+            bullets: [
+              '<strong>Subnet Math:</strong> AWS reserves <strong>5 IPs per subnet</strong> (<code>/24</code> = 251 usable; <code>/26</code> = 59 usable; smallest allowed = <code>/28</code> = 11 usable).',
+              '<strong>NAT Gateway HA:</strong> NAT Gateways are AZ-scoped — deploy <strong>one NAT Gateway per AZ</strong> for Multi-AZ resilience.',
+              '<strong>Gateway VPC Endpoints (FREE):</strong> Strictly for <strong>Amazon S3 & DynamoDB</strong> via Route Tables; eliminates NAT Gateway data processing charges.',
+              '<strong>Interface VPC Endpoints (AWS PrivateLink):</strong> Private ENI inside your subnet for all other AWS services (SQS, Secrets Manager, SSM) or exposing a private SaaS API across customer VPCs without CIDR overlap.',
+              '<strong>VPC Peering vs. Transit Gateway:</strong> VPC Peering is <strong>non-transitive</strong> (A-B + B-C does NOT connect A-C). Use <strong>AWS Transit Gateway</strong> as a regional hub-and-spoke router for 10–100+ VPCs + Direct Connect.',
+              '<strong>Security Groups vs. NACLs vs. Network Firewall:</strong> SG = instance-level, stateful, allow-only (supports SG-to-SG referencing). NACL = subnet-level, stateless, explicit deny (must allow return ephemeral ports <code>1024-65535</code>!). AWS Network Firewall = stateful L3-7 IPS + <strong>FQDN domain-name egress filtering</strong>.'
+            ]
+          },
+          {
+            heading: 'Hybrid Connectivity, Route 53 & Edge Delivery',
+            bullets: [
+              '<strong>Direct Connect + Site-to-Site VPN:</strong> Direct Connect = dedicated private fiber (consistent bandwidth, weeks to provision). Add an encrypted Site-to-Site VPN over internet with BGP for low-cost failover.',
+              '<strong>Route 53 Policies:</strong> Failover (active-passive DR w/ health check), Latency (lowest ping Region), Geolocation (country/legal compliance), Geoproximity (distance + configurable bias), Weighted (canary/A-B %), Multivalue Answer (up to 8 healthy IPs).',
+              '<strong>CloudFront vs. Global Accelerator:</strong> CloudFront caches HTTP/HTTPS content at Edge Locations (use <strong>OAC</strong> to lock down S3 origins; <strong>CloudFront Functions</strong> for sub-ms header/URL rewrites). Global Accelerator uses <strong>2 static Anycast IPs</strong> over AWS backbone for TCP/UDP & instant cross-Region failover without DNS TTL wait.'
+            ]
+          }
+        ],
+        trap: 'Remember: S3 to CloudFront data transfer is FREE ($0), and Gateway VPC Endpoints for S3/DynamoDB are FREE ($0). Both are top SAA-C03 cost answers.'
+      },
+      {
+        id: 's3',
+        title: 'Amazon S3 & S3 Tables (FAQ + Dev Guide)',
+        domain: 'Domains 1, 3 & 4',
+        sourceType: 'Amazon S3 FAQs & Developer Guide',
+        summary: 'Storage classes, S3 Tables (Apache Iceberg), security/WORM, replication, performance acceleration, and cost controls.',
+        links: [
+          { label: 'Amazon S3 FAQs (incl. S3 Tables)', url: 'https://aws.amazon.com/s3/faqs/#s3-tables--1rsfeuh' }
+        ],
+        sections: [
+          {
+            heading: 'S3 Core Limits, Storage Classes & S3 Tables (Apache Iceberg)',
+            bullets: [
+              '<strong>Hard Limits:</strong> 99.999999999% (11 nines) durability; max single object = <strong>5 TB</strong>; single PUT max = <strong>5 GB</strong> (use Multipart Upload >100 MB, required >5 GB).',
+              '<strong>Storage Classes:</strong> Standard (frequent) &rarr; <strong>Intelligent-Tiering</strong> (unknown/changing access, zero retrieval fees) &rarr; Standard-IA (30-day min) &rarr; <strong>One Zone-IA</strong> (20% cheaper, recreatable data, 1 AZ) &rarr; Glacier Instant (ms) &rarr; Glacier Flexible (mins-hrs) &rarr; <strong>Glacier Deep Archive</strong> (lowest cost, 12-48 hrs).',
+              '<strong>Amazon S3 Tables (Table Buckets):</strong> Specialized S3 bucket type built natively for <strong>Apache Iceberg</strong> tabular analytics data lakes. Delivers up to <strong>10x higher TPS</strong> than general-purpose buckets + <strong>automated table maintenance</strong> (file compaction, snapshot expiration, unreferenced file cleanup) queried concurrently with ACID transactions by Athena, Redshift, and EMR.'
+            ]
+          },
+          {
+            heading: 'Security, Replication & Performance Features',
+            bullets: [
+              '<strong>Account-Level S3 Block Public Access:</strong> Single strongest control preventing any bucket from ever becoming public.',
+              '<strong>Encryption:</strong> SSE-S3 (AWS-managed) vs. <strong>SSE-KMS</strong> (CloudTrail audit trail + separate IAM key permissions) vs. <strong>SSE-C</strong> (customer manages keys off-AWS, passes key on every request).',
+              '<strong>S3 Object Lock (WORM):</strong> <strong>Compliance Mode</strong> blocks even the AWS account root user from deleting objects before retention expires; Governance Mode allows privileged IAM override.',
+              '<strong>Replication (CRR / SRR):</strong> Requires <strong>S3 Versioning enabled on BOTH source and destination buckets</strong>; replicates only newly uploaded objects by default (use S3 Batch Replication for existing objects).',
+              '<strong>Performance & Cost:</strong> S3 Transfer Acceleration (global uploads via CloudFront Edge), S3 Presigned URLs (temporary private upload/download), S3 Requester Pays (shifts download cost to caller), S3 Storage Lens (org-wide analytics & incomplete multipart cleanup).'
+            ]
+          }
+        ],
+        trap: 'If a question mentions high-frequency tabular data lake updates, Apache Iceberg, or eliminating manual Parquet file compaction jobs, pick Amazon S3 Tables.'
+      },
+      {
+        id: 'storage',
+        title: 'EBS, EFS, FSx & Hybrid Storage Dev Guides',
+        domain: 'Domains 3 & 4',
+        sourceType: 'Storage Developer Guides & FAQs',
+        summary: 'Block storage types, Multi-Attach, Instance Store NVMe, EFS vs. FSx variants, Storage Gateway, DataSync, and Transfer Family.',
+        links: [
+          { label: 'Amazon EBS User Guide', url: 'https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html' }
+        ],
+        sections: [
+          {
+            heading: 'Block Storage (EBS & Instance Store)',
+            bullets: [
+              '<strong>EBS gp3:</strong> Default general-purpose SSD — 20% cheaper than gp2, 3,000 baseline IOPS, decouples IOPS & throughput from volume size.',
+              '<strong>EBS io2 / io2 Block Express:</strong> Mission-critical databases needing sub-ms latency, up to 256,000 IOPS, 99.999% durability, and <strong>EBS Multi-Attach</strong> (up to 16 Linux Nitro EC2s in the same AZ).',
+              '<strong>EBS st1 vs. sc1:</strong> <code>st1</code> = Throughput Optimized HDD for frequent sequential I/O (Kafka, Big Data, logs — <strong>non-boot</strong>). <code>sc1</code> = Cold HDD (lowest-cost HDD, non-boot).',
+              '<strong>EC2 Instance Store:</strong> Physically attached local NVMe (millions of IOPS) — <strong>ephemeral</strong> (data permanently lost on stop/terminate; survives reboot only).',
+              '<strong>EBS Encryption by Default:</strong> Regional account setting ensuring no unencrypted EBS volume can ever be created.'
+            ]
+          },
+          {
+            heading: 'Shared File Systems & Hybrid Transfer',
+            bullets: [
+              '<strong>Amazon EFS:</strong> Serverless elastic <strong>Linux NFS</strong> mounted across multiple AZs. Use <strong>Elastic Throughput</strong> for unpredictable spikes and <strong>EFS-IA Lifecycle</strong> to cut costs up to 92% on older files.',
+              '<strong>Amazon FSx Family:</strong> <strong>FSx for Lustre</strong> (sub-ms HPC/ML parallel POSIX synced with S3), <strong>FSx for Windows File Server</strong> (native SMB + Active Directory + DFSR), <strong>FSx for NetApp ONTAP</strong> (multiprotocol NFS/SMB/iSCSI + deduplication).',
+              '<strong>Hybrid & Transfer:</strong> <strong>AWS Storage Gateway</strong> (on-prem local cache backed by S3), <strong>AWS DataSync</strong> (fast automated online NFS/SMB transfer over Direct Connect/internet), <strong>AWS Transfer Family</strong> (managed serverless SFTP/FTPS/FTP backed by S3), <strong>AWS Snowball Edge</strong> (80 TB offline physical shipping).'
+            ]
+          }
+        ],
+        trap: 'EBS volumes are locked to a SINGLE Availability Zone. To move an EBS volume to another AZ or Region, take a snapshot (stored in S3) and create a new volume in the target AZ/Region.'
+      },
+      {
+        id: 'compute',
+        title: 'EC2, Auto Scaling & Load Balancers',
+        domain: 'Domains 2, 3 & 4',
+        sourceType: 'EC2 & ELB FAQs / User Guides',
+        summary: 'Placement Groups, ALB vs. NLB vs. GWLB, Auto Scaling policies, EC2 pricing models, and ENA/EFA networking.',
+        links: [
+          { label: 'Amazon EC2 FAQs', url: 'https://aws.amazon.com/ec2/faqs/' },
+          { label: 'ELB FAQs', url: 'https://aws.amazon.com/elasticloadbalancing/faqs/' }
+        ],
+        sections: [
+          {
+            heading: 'EC2 Placement Groups & Enhanced Networking',
+            bullets: [
+              '<strong>Cluster Placement Group:</strong> Single AZ, same rack — 10 Gbps+ ultra-low-latency HPC networking (high rack-failure blast radius). Pair with <strong>Elastic Fabric Adapter (EFA)</strong> for OS-bypass MPI/ML jobs.',
+              '<strong>Spread Placement Group:</strong> Strictly distinct physical hardware racks (<strong>max 7 instances per AZ</strong>) for critical apps minimizing simultaneous failures.',
+              '<strong>Partition Placement Group:</strong> Isolates large distributed clusters (HDFS, Cassandra, Kafka, HBase) across logical rack partitions with topology awareness.',
+              '<strong>EC2 Automatic Recovery:</strong> CloudWatch Recover alarm migrates an instance off failed host hardware preserving Instance ID, IPs, and EBS volumes.'
+            ]
+          },
+          {
+            heading: 'Elastic Load Balancing, Auto Scaling & Pricing',
+            bullets: [
+              '<strong>ALB (Layer 7):</strong> HTTP/HTTPS, path/host routing (<code>/api</code>, <code>/img</code>), WebSockets, Lambda/ECS targets, AWS WAF.',
+              '<strong>NLB (Layer 4):</strong> Millions of TCP/UDP req/sec, ultra-low latency, <strong>static Elastic IP per AZ</strong> for firewall allowlisting.',
+              '<strong>GWLB (Layer 3/4):</strong> Transparent GENEVE bump-in-the-wire scaling for third-party virtual firewalls / IDS / IPS.',
+              '<strong>Auto Scaling:</strong> <strong>Scheduled Scaling</strong> for predictable calendar spikes (1st of month); <strong>Target Tracking</strong> for steady CPU/ALB request metrics; set <strong>Health Check Grace Period</strong> (e.g., 240s) so slow-booting instances are not killed early; <strong>Mixed Instances Policy</strong> (On-Demand baseline + diversified Spot burst).',
+              '<strong>Pricing Models:</strong> <strong>Compute Savings Plans</strong> (up to 66% off — EC2 families, Regions, Fargate, Lambda) vs. <strong>EC2 Instance Savings Plans</strong> (up to 72% off — 1 family/Region) vs. <strong>Spot</strong> (up to 90% off, 2-min notice) vs. <strong>Dedicated Hosts</strong> (physical socket/core BYOL).'
+            ]
+          }
+        ],
+        trap: 'Never store user shopping-cart sessions on local EC2 memory or rely on ALB Sticky Sessions for resilience — externalize session state to ElastiCache Redis or DynamoDB!'
+      },
+      {
+        id: 'lambda',
+        title: 'AWS Lambda & Serverless Lens (Dev Guide)',
+        domain: 'Domains 2, 3 & 4',
+        sourceType: 'Lambda Developer Guide + Serverless Lens',
+        summary: 'Exact Lambda hard limits, Reserved vs. Provisioned Concurrency, Sync/Async/Event Source Mapping, VPC networking, and RDS Proxy.',
+        links: [
+          { label: 'AWS Lambda Developer Guide', url: 'https://docs.aws.amazon.com/lambda/latest/dg/welcome.html' },
+          { label: 'Serverless Applications Lens', url: 'https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/welcome.html' }
+        ],
+        sections: [
+          {
+            heading: 'Lambda Hard Limits & Performance Tuning',
+            bullets: [
+              '<strong>Execution Timeout:</strong> Max <strong>15 minutes (900 seconds)</strong> — if a batch job takes 45 minutes, use <strong>ECS/Fargate</strong> or <strong>AWS Batch</strong> instead!',
+              '<strong>Memory & CPU:</strong> Configurable from <strong>128 MB to 10,240 MB (10 GB)</strong>. Increasing memory <strong>linearly scales vCPU</strong> (1,769 MB = 1 full vCPU).',
+              '<strong>Storage & Package:</strong> Ephemeral <code>/tmp</code> disk up to <strong>10 GB</strong> (attach <strong>Amazon EFS</strong> if you need shared persistent storage). Deployment ZIP max = <strong>50 MB zipped / 250 MB unzipped</strong> (or up to <strong>10 GB container image</strong> in ECR).',
+              '<strong>Reserved vs. Provisioned Concurrency:</strong> <strong>Reserved Concurrency</strong> guarantees a dedicated slice of account concurrency AND caps max scale (prevents overwhelming downstream DBs). <strong>Provisioned Concurrency</strong> keeps environments pre-warmed to <strong>eliminate cold starts</strong>.'
+            ]
+          },
+          {
+            heading: 'Invocation Models, VPC, & Serverless Ecosystem',
+            bullets: [
+              '<strong>3 Invocation Models:</strong> (1) <strong>Synchronous</strong> (API Gateway, ALB — caller waits), (2) <strong>Asynchronous</strong> (S3, SNS, EventBridge — AWS retries 2x; configure a <strong>DLQ</strong> or <strong>Lambda Destination</strong> for failures), (3) <strong>Event Source Mapping / Polling</strong> (SQS, Kinesis, DynamoDB Streams).',
+              '<strong>Lambda in a Private VPC:</strong> Needs a <strong>NAT Gateway</strong> in a public subnet (<code>0.0.0.0/0</code> route) to call external internet APIs, or VPC Endpoints for AWS services.',
+              '<strong>Lambda + SQL Databases:</strong> High Lambda concurrency bursts exhaust RDS connections &rarr; always insert <strong>Amazon RDS Proxy</strong>.',
+              '<strong>API Gateway & Step Functions:</strong> Enable <strong>API Gateway Caching</strong> (TTL) to slash repeated Lambda invocations; use <strong>AWS Step Functions</strong> to orchestrate multi-step workflows, parallel branches, retries, and human approvals up to 1 year.'
+            ]
+          }
+        ],
+        trap: 'If a scenario says a Lambda function inside a VPC is timing out trying to reach a third-party HTTPS API, the missing piece is almost always a NAT Gateway in a public subnet!'
+      },
+      {
+        id: 'databases',
+        title: 'Databases & Caching (RDS, Aurora, DynamoDB, ElastiCache)',
+        domain: 'Domains 2, 3 & 4',
+        sourceType: 'RDS & DynamoDB FAQs / Dev Guides',
+        summary: 'RDS Multi-AZ vs. Read Replicas, Aurora Global & Serverless v2, DynamoDB modes/DAX/Global Tables, and ElastiCache Redis vs. Memcached.',
+        links: [
+          { label: 'Amazon RDS FAQs', url: 'https://aws.amazon.com/rds/faqs/' },
+          { label: 'Amazon DynamoDB FAQs', url: 'https://aws.amazon.com/dynamodb/faqs/' }
+        ],
+        sections: [
+          {
+            heading: 'Relational Databases (RDS & Aurora)',
+            bullets: [
+              '<strong>RDS Multi-AZ:</strong> Synchronous standby in another AZ, RPO = 0, automatic DNS failover (60–120s). Strictly for <strong>High Availability</strong> — standby <strong>cannot serve read traffic</strong>!',
+              '<strong>RDS Read Replicas:</strong> Asynchronous replication (up to 5 on RDS; up to 15 on Aurora) to offload heavy read/reporting queries or promote in another Region for DR.',
+              '<strong>Encrypting an Existing Unencrypted RDS DB:</strong> Cannot toggle in place! Take Snapshot &rarr; Copy Snapshot with KMS encryption &rarr; Restore new encrypted RDS instance.',
+              '<strong>Aurora Global Database:</strong> &lt;1 sec cross-Region storage replication, &lt;1 min DR failover, local secondary Region reads.',
+              '<strong>Aurora Serverless v2:</strong> Auto-scales SQL capacity up and down in fine-grained increments for intermittent/dev/business-hours workloads.'
+            ]
+          },
+          {
+            heading: 'NoSQL, Purpose-Built DBs & Caching Layers',
+            bullets: [
+              '<strong>DynamoDB Capacity:</strong> <strong>On-Demand</strong> for unpredictable/spiky workloads; <strong>Provisioned + Auto Scaling</strong> for predictable steady traffic.',
+              '<strong>DynamoDB Features:</strong> <strong>Global Tables</strong> (active-active multi-Region writes/reads), <strong>DynamoDB Streams</strong> (CDC triggers to Lambda), <strong>DAX</strong> (drop-in in-memory microsecond read cache).',
+              '<strong>ElastiCache Redis vs. Memcached:</strong> <strong>Redis</strong> = Multi-AZ failover, persistence, Pub/Sub, sorted sets (leaderboards). <strong>Memcached</strong> = simple, multi-threaded, volatile object cache with zero persistence.',
+              '<strong>Purpose-Built DBs:</strong> <strong>DocumentDB</strong> (MongoDB-compatible JSON), <strong>Neptune</strong> (Graph — fraud/social), <strong>Timestream</strong> (serverless IoT time-series), <strong>OpenSearch</strong> (full-text search & autocomplete), <strong>Redshift + Redshift Spectrum</strong> (petabyte data warehouse + direct S3 Parquet SQL joins).'
+            ]
+          }
+        ],
+        trap: 'Never use DAX in front of RDS, and never use RDS Multi-AZ to solve read-latency bottlenecks!'
+      },
+      {
+        id: 'decoupling',
+        title: 'Decoupling, Containers & Data Analytics',
+        domain: 'Domains 2 & 3',
+        sourceType: 'Microservices Whitepaper + SQS/Kinesis Dev Guides',
+        summary: 'SQS internals (FIFO, DLQ, Visibility Timeout, Long Polling), SNS Fan-Out, EventBridge, ECS/Fargate/App Runner, and Streaming/Data Lakes.',
+        links: [
+          { label: 'Microservices on AWS', url: 'https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/microservices-on-aws.html' }
+        ],
+        sections: [
+          {
+            heading: 'SQS, SNS & EventBridge Patterns',
+            bullets: [
+              '<strong>SQS Standard vs. FIFO:</strong> Standard = unlimited throughput, at-least-once delivery. <strong>FIFO</strong> = strict ordering & exactly-once processing (up to 3,000 msg/s with batching).',
+              '<strong>SQS Visibility Timeout:</strong> If workers take 4 minutes to process a message but Visibility Timeout is 30 seconds, another worker picks it up twice! Always set Visibility Timeout &gt; max processing time.',
+              '<strong>SQS Long Polling:</strong> Set <code>ReceiveMessageWaitTimeSeconds</code> up to <strong>20 seconds</strong> to eliminate empty receives and reduce SQS API costs.',
+              '<strong>SQS Dead-Letter Queue (DLQ):</strong> Isolates poison-pill messages failing after <code>maxReceiveCount</code> retries.',
+              '<strong>SNS + SQS Fan-Out:</strong> Publish once to SNS &rarr; pushes to multiple independent SQS queues so each microservice scales and retries independently.',
+              '<strong>Amazon EventBridge:</strong> Serverless event bus natively integrating AWS services, custom apps, and 3rd-party SaaS partners (Zendesk, Datadog).'
+            ]
+          },
+          {
+            heading: 'Containers & Streaming / Data Lakes',
+            bullets: [
+              '<strong>ECS/EKS + AWS Fargate:</strong> Serverless containers with zero EC2 nodes to patch; use ECS Service Auto Scaling (Target Tracking) + Secrets Manager via ECS Task Execution Role.',
+              '<strong>AWS App Runner:</strong> Fastest zero-infrastructure way to deploy containerized web APIs directly from GitHub/ECR with built-in HTTPS & scaling.',
+              '<strong>Kinesis Data Streams vs. Amazon Data Firehose:</strong> Data Streams = real-time custom consumers & shard replay; <strong>Data Firehose</strong> = zero-management near-real-time delivery straight to S3/Redshift/OpenSearch.',
+              '<strong>Data Lake Governance:</strong> <strong>AWS Glue</strong> (serverless ETL + Data Catalog), <strong>Amazon Athena</strong> (serverless SQL on S3), <strong>AWS Lake Formation</strong> (centralized column/row-level SQL permissions across Athena, Redshift, EMR), <strong>AWS DMS</strong> (continuous CDC replication to S3/RDS).'
+            ]
+          }
+        ],
+        trap: 'When an exam question says "near-real-time streaming to S3/Redshift with LEAST operational overhead", pick Amazon Data Firehose — NOT Kinesis Data Streams.'
+      },
+      {
+        id: 'cost',
+        title: 'Cost Optimization & FinOps Pillar',
+        domain: 'Domain 4 (20%)',
+        sourceType: 'Cost Optimization Pillar Whitepaper',
+        summary: 'Every high-frequency SAA-C03 cost-saving pattern across networking, storage, compute, databases, and multi-account billing.',
+        links: [
+          { label: 'Cost Optimization Pillar', url: 'https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html' }
+        ],
+        sections: [
+          {
+            heading: 'Top Network, Storage & Compute Cost Levers',
+            bullets: [
+              '<strong>Network Cost Killers:</strong> (1) Add <strong>free Gateway VPC Endpoints</strong> for S3/DynamoDB to kill NAT Gateway fees, (2) Put <strong>CloudFront</strong> in front of S3 (S3&rarr;CloudFront transfer is $0), (3) Keep chatty temporary analytics nodes in the <strong>same AZ</strong> to avoid cross-AZ fees.',
+              '<strong>Storage Savings:</strong> S3 Intelligent-Tiering (unknown access), S3 Lifecycle Policies (Standard &rarr; IA &rarr; Glacier Deep Archive &rarr; Expiration), S3 Requester Pays, EFS-IA Lifecycle, migrate EBS <code>gp2</code> &rarr; <code>gp3</code> (20% cheaper + 3,000 baseline IOPS).',
+              '<strong>Compute Savings:</strong> Auto Scaling Mixed Instances (On-Demand baseline + diversified <strong>Spot</strong> burst), <strong>EMR Spot Task Nodes</strong> (keep Primary/Core on On-Demand), <strong>AWS Graviton</strong> (up to 40% better price-performance), <strong>Compute vs. EC2 Instance Savings Plans</strong>, Serverless (Lambda/Aurora Serverless v2) for intermittent workloads.'
+            ]
+          },
+          {
+            heading: 'Multi-Account Billing & Governance Tools',
+            bullets: [
+              '<strong>AWS Organizations Consolidated Billing:</strong> Automatically shares unused Reserved Instances and Savings Plans across member accounts in the same Region + pools volume tier discounts.',
+              '<strong>Cost Allocation Tags:</strong> Must apply tags consistently AND explicitly <strong>activate user-defined Cost Allocation Tags</strong> in the Billing Console to group spend in Cost Explorer & CUR.',
+              '<strong>Optimization Tools:</strong> <strong>AWS Compute Optimizer</strong> (free ML rightsizing for EC2/EBS/Fargate/Lambda), <strong>AWS Trusted Advisor</strong> (flags idle Elastic IPs, unattached EBS, idle LBs), <strong>AWS Budgets</strong> (actual/forecasted spend alerts), <strong>AWS CUR</strong> (most granular line-item CSV/Parquet in S3).'
+            ]
+          }
+        ],
+        trap: 'Remember: On Amazon EMR, NEVER put Primary or Core nodes on Spot Instances if cluster stability matters — put ONLY Task nodes on Spot!'
+      }
+    ];
+
+    const READ_KEY = 'aws_saa_c03_wp_reader_done_v1';
+    const state = {
+      index: 0,
+      done: new Set(loadDone()),
+      filter: ''
+    };
+
+    function loadDone() {
+      try { return JSON.parse(localStorage.getItem(READ_KEY)) || []; }
+      catch { return []; }
+    }
+    function saveDone() {
+      try { localStorage.setItem(READ_KEY, JSON.stringify(Array.from(state.done))); }
+      catch {}
+    }
+
+    function stopAudio() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function speakChapter() {
+      if (!('speechSynthesis' in window)) { alert('Web Speech API is not supported in this browser.'); return; }
+      stopAudio();
+      const ch = CHAPTERS[state.index];
+      const temp = document.createElement('div');
+      const parts = [ch.title + '. ' + ch.summary];
+      ch.sections.forEach(s => {
+        parts.push(s.heading + '.');
+        s.bullets.forEach(b => { temp.innerHTML = b; parts.push(temp.textContent); });
+      });
+      parts.push('Exam trap to remember: ' + ch.trap);
+      const u = new SpeechSynthesisUtterance(parts.join(' '));
+      u.rate = Number(document.getElementById('speechRate').value || 1.05);
+      window.speechSynthesis.speak(u);
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('chapterList');
+      list.innerHTML = '';
+      const q = state.filter.trim().toLowerCase();
+
+      CHAPTERS.forEach((ch, idx) => {
+        const haystack = (ch.title + ' ' + ch.summary + ' ' + ch.trap + ' ' + ch.sections.map(s => s.heading + ' ' + s.bullets.join(' ')).join(' ')).toLowerCase();
+        if (q && !haystack.includes(q)) return;
+        const isDone = state.done.has(ch.id);
+        const btn = document.createElement('button');
+        btn.className = `chap-btn ${idx === state.index ? 'active' : ''} ${isDone ? 'done' : ''}`;
+        btn.innerHTML = `<span class="chap-num">${isDone ? '✓' : String(idx + 1).padStart(2, '0')}</span><span>${ch.title}</span>`;
+        btn.onclick = () => { state.index = idx; stopAudio(); renderAll(); };
+        list.appendChild(btn);
+      });
+
+      const pct = Math.round((state.done.size / CHAPTERS.length) * 100);
+      document.getElementById('progressLabel').textContent = `${state.done.size} / ${CHAPTERS.length} (${pct}%)`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+    }
+
+    function renderArticle() {
+      const ch = CHAPTERS[state.index];
+      const isDone = state.done.has(ch.id);
+      const btnDone = document.getElementById('btnMarkDone');
+      btnDone.classList.toggle('is-done', isDone);
+      btnDone.textContent = isDone ? 'Completed ✓' : 'Mark Chapter Read';
+
+      document.getElementById('btnPrevChap').disabled = state.index === 0;
+      document.getElementById('btnNextChap').disabled = state.index === CHAPTERS.length - 1;
+
+      const body = document.getElementById('articleBody');
+      body.innerHTML = `
+        <div class="article-header">
+          <div class="tag-row">
+            <span class="pill accent">Chapter ${state.index + 1} of ${CHAPTERS.length}</span>
+            <span class="pill">${ch.domain}</span>
+            <span class="pill">${ch.sourceType}</span>
+          </div>
+          <h2>${ch.title}</h2>
+          <p>${ch.summary}</p>
+          <div class="source-links">
+            ${ch.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">Official AWS Doc: ${l.label} &nearr;</a>`).join('')}
+          </div>
+        </div>
+        ${ch.sections.map(s => `
+          <section class="section-card">
+            <h3>${s.heading}</h3>
+            <ul>${s.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+          </section>
+        `).join('')}
+        <div class="trap-box">
+          <h4>High-Frequency SAA-C03 Exam Trap</h4>
+          <p>${ch.trap}</p>
+        </div>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() { renderSidebar(); renderArticle(); }
+
+    document.getElementById('searchInput').oninput = (e) => { state.filter = e.target.value; renderSidebar(); };
+    document.getElementById('btnListen').onclick = speakChapter;
+    document.getElementById('btnStopAudio').onclick = stopAudio;
+    document.getElementById('btnMarkDone').onclick = () => {
+      const id = CHAPTERS[state.index].id;
+      if (state.done.has(id)) state.done.delete(id); else state.done.add(id);
+      saveDone(); renderAll();
+    };
+    document.getElementById('btnPrevChap').onclick = () => { if (state.index > 0) { state.index--; stopAudio(); renderAll(); } };
+    document.getElementById('btnNextChap').onclick = () => { if (state.index < CHAPTERS.length - 1) { state.index++; stopAudio(); renderAll(); } };
+
+    renderAll();
+  </script>
+</body>
+</html>
