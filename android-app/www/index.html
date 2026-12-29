@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AWS Cert Suite — SAA-C03 &amp; SCS-C03</title>
+  <style>
+    :root {
+      --bg: #0d1117; --surface: #161b22; --elev: #1c222b;
+      --border: #30363d; --text: #f0f6fc; --muted: #8b949e;
+      --orange: #ff9900; --emerald: #10b981; --blue: #58a6ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      padding: env(safe-area-inset-top, 16px) 16px 36px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding-top: 14px; }
+    .hero {
+      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      padding: 3px 8px; border-radius: 999px; margin-bottom: 8px;
+      background: rgba(255,153,0,0.14); border: 1px solid var(--orange); color: var(--orange);
+    }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .hero p { font-size: 13px; color: var(--muted); }
+    .section-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin: 18px 0 10px; font-weight: 700;
+    }
+    .grid { display: grid; gap: 10px; }
+    .card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 15px 16px; color: var(--text); text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .card:active { background: var(--elev); border-color: var(--orange); }
+    .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+    .card p { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+    .pill {
+      flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 4px 8px;
+      border-radius: 6px; background: var(--bg); border: 1px solid var(--border);
+      color: var(--orange); font-family: ui-monospace, monospace;
+    }
+    .card.sec .pill { color: var(--emerald); border-color: rgba(16,185,129,0.4); }
+    .card.yt .pill { color: var(--blue); border-color: rgba(88,166,255,0.4); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="badge">100% OFFLINE STUDY SUITE</span>
+      <h1>AWS Cert Suite</h1>
+      <p>Solutions Architect Associate (SAA-C03) &amp; Security Specialty (SCS-C03) — Built for Chase Hamilton</p>
+    </header>
+
+    <div class="section-title">AWS Solutions Architect – Associate (SAA-C03)</div>
+    <div class="grid">
+      <a class="card" href="saa-c03-exam-simulator.html">
+        <div>
+          <h2>130-Minute Exam Simulator</h2>
+          <p>130 clean scenario questions (2 full 65-Q mocks), Study Mode &amp; per-domain scoring (Pass: 720).</p>
+        </div>
+        <span class="pill">130 Qs</span>
+      </a>
+      <a class="card" href="saa-c03-whitepaper-reader.html">
+        <div>
+          <h2>Whitepaper &amp; Dev Guide Reader</h2>
+          <p>12 chapters covering 100% of the official 130-service rubric + S3 Tables &amp; Lambda + Read Aloud.</p>
+        </div>
+        <span class="pill">12 CH</span>
+      </a>
+      <a class="card" href="saa-c03-matching-arena.html">
+        <div>
+          <h2>Architecture Matching &amp; 5 Decision Trees</h2>
+          <p>Leitner SRS matching decks + ALB/NLB, DR, Route 53, EBS/FSx, &amp; VPC/Caching visual trees.</p>
+        </div>
+        <span class="pill">74 PAIRS</span>
+      </a>
+      <a class="card" href="saa-c03-whitepaper-matching.html">
+        <div>
+          <h2>Whitepaper &amp; Hard Limits Matching</h2>
+          <p>6 decks covering S3 FAQ, Lambda Dev Guide, DR Whitepaper, &amp; Hard Limits Blitz.</p>
+        </div>
+        <span class="pill">64 PAIRS</span>
+      </a>
+    </div>
+
+    <div class="section-title">AWS Security – Specialty (SCS-C03)</div>
+    <div class="grid">
+      <a class="card sec" href="scs-c03-matching-arena.html">
+        <div>
+          <h2>SCS-C03 Security Matching &amp; Trees</h2>
+          <p>All 6 domains (IAM 20%, Deep KMS, OCSF, GenAI Security) + IAM Eval &amp; EC2 Forensics trees.</p>
+        </div>
+        <span class="pill">6 DOM</span>
+      </a>
+    </div>
+
+    <div class="section-title">Verified YouTube Video Playlist (Online)</div>
+    <div class="grid">
+      <a class="card yt" href="https://www.youtube.com/watch_videos?video_ids=c3Cn4xYfxJY,ub-7Kkgl02I,ZKl2Y4QA9Ro,l7pKj3G1Kyw,I7fdWafTcPY,WK2BvjOYTCQ,nuQtFrewR0o,Hs_X_6uJD08,ZP_U8eKBy2g" target="_blank">
+        <div>
+          <h2>Open 9-Video SAA + SCS + AI-102 Playlist</h2>
+          <p>Opens all 9 verified 2026 courses in YouTube — tap Save to add to your YouTube playlists.</p>
+        </div>
+        <span class="pill">YOUTUBE</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

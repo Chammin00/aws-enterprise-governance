@@ -186,7 +186,7 @@
         <div class="brand-badge">DOC</div>
         <div>
           <h1>SAA-C03 Whitepaper &amp; Dev Guide Reader</h1>
-          <p>11 Distilled Exam Chapters + Audio</p>
+          <p>12 Complete Rubric Chapters + Audio</p>
         </div>
       </div>
 
@@ -588,6 +588,39 @@
           }
         ],
         trap: 'Remember: On Amazon EMR, NEVER put Primary or Core nodes on Spot Instances if cluster stability matters — put ONLY Task nodes on Spot!'
+      },
+      {
+        id: 'gap_closure',
+        title: 'Official Rubric Complete Coverage (Edge & Deep Patterns)',
+        domain: 'All 4 Domains (100% Rubric)',
+        sourceType: 'Official SAA-C03 Exam Guide Appendix',
+        summary: 'Closes every remaining official SAA-C03 service and deep architectural pattern: IPv6 Egress-Only IGW, Route 53 Resolver, Signed Cookies, Aurora Backtrack/Clone, GSI/LSI, Amazon MQ, AppFlow, MSK, Keyspaces, QLDB, Client VPN, X-Ray, Grafana/Prometheus, and AI/ML.',
+        links: [
+          { label: 'Official SAA-C03 Exam Guide (PDF)', url: 'https://d1.awsstatic.com/training-and-certification/docs-sa-assoc/AWS-Certified-Solutions-Architect-Associate_Exam-Guide.pdf' }
+        ],
+        sections: [
+          {
+            heading: 'Deep Networking, ELB, Compute & Database Patterns',
+            bullets: [
+              '<strong>IPv6 Egress-Only Internet Gateway:</strong> NAT Gateways are IPv4 ONLY — private IPv6 subnets use an <strong>Egress-Only Internet Gateway</strong> for outbound-only internet.',
+              '<strong>Route 53 Resolver Inbound &amp; Outbound Endpoints:</strong> Inbound lets on-prem resolve private AWS DNS; Outbound lets VPC resolve on-prem corporate DNS.',
+              '<strong>CloudFront Signed URLs vs. Signed Cookies &amp; Field-Level Encryption:</strong> Signed URL = 1 private file; Signed Cookie = multiple restricted files/streams; Field-Level Encryption encrypts sensitive POST fields right at the Edge.',
+              '<strong>ELB &amp; ASG Internals:</strong> <strong>Cross-Zone Load Balancing</strong> (on by default for ALB, off for NLB), <strong>Connection Draining / Deregistration Delay</strong> (finishes in-flight requests cleanly), <strong>Launch Templates</strong> (replaces Launch Configurations), <strong>EC2 Spot Fleet</strong>.',
+              '<strong>Advanced DB &amp; Storage Patterns:</strong> <strong>RDS Multi-AZ DB Cluster</strong> (1 writer + 2 readable standbys), <strong>RDS Blue/Green Deployments</strong> (zero-downtime upgrades), <strong>Aurora Backtrack</strong> (rewind in place), <strong>Aurora Fast Cloning</strong> (copy-on-write staging DB), <strong>DynamoDB LSI vs. GSI</strong> (LSI = creation time, same PK; GSI = add anytime, new PK), <strong>S3 Glacier Vault Lock</strong>, <strong>FSx for OpenZFS</strong>, <strong>AWS Glue Crawler</strong>, <strong>CloudWatch Contributor Insights</strong>, <strong>AWS Cost Anomaly Detection</strong>, <strong>AWS Cost Categories</strong>.'
+            ]
+          },
+          {
+            heading: 'Specialized In-Scope Services (Messaging, Hybrid, DBs & Observability)',
+            bullets: [
+              '<strong>Messaging &amp; SaaS:</strong> <strong>Amazon MQ</strong> (managed ActiveMQ/RabbitMQ for legacy JMS/AMQP apps without rewriting for SQS), <strong>Amazon AppFlow</strong> (serverless bidirectional Salesforce/SAP/ServiceNow &harr; S3/Redshift), <strong>Amazon MSK</strong> (managed Apache Kafka), <strong>AWS Data Exchange</strong> (3rd-party datasets), <strong>AWS Data Pipeline</strong>.',
+              '<strong>Hybrid, Edge &amp; Containers:</strong> <strong>AWS Outposts</strong> (AWS racks on-prem), <strong>AWS Wavelength</strong> (5G carrier edge), <strong>VMware Cloud on AWS</strong> (Relocate), <strong>Amazon ECS Anywhere / EKS Anywhere / EKS Distro</strong> (on-prem containers), <strong>AWS Serverless Application Repository</strong>.',
+              '<strong>Specialized DBs:</strong> <strong>Amazon Keyspaces</strong> (serverless Apache Cassandra), <strong>Amazon Quantum Ledger Database (QLDB)</strong> (cryptographically verifiable immutable ledger).',
+              '<strong>Networking, Security &amp; Ops:</strong> <strong>AWS Client VPN</strong> (managed OpenVPN for remote employees), <strong>AWS Certificate Manager (ACM)</strong>, <strong>Amazon Detective</strong>, <strong>AWS X-Ray</strong> (distributed microservice tracing), <strong>Amazon Managed Grafana &amp; Amazon Managed Service for Prometheus</strong>, <strong>AWS License Manager</strong> (BYOL tracking), <strong>AWS Proton</strong>, <strong>AWS Well-Architected Tool</strong>, <strong>AWS Health Dashboard</strong>, <strong>AWS CLI</strong>, <strong>AWS Application Discovery Service</strong>, <strong>AWS Application Migration Service (MGN)</strong>, <strong>AWS Snow Family</strong>.',
+              '<strong>Media, Frontend &amp; AI/ML:</strong> <strong>Amazon Elastic Transcoder</strong> (S3 video conversion), <strong>Amazon Kinesis Video Streams</strong> (live video ingestion), <strong>AWS Amplify</strong>, <strong>AWS Device Farm</strong>, <strong>Amazon Pinpoint</strong> (marketing push/SMS/email), <strong>Amazon Fraud Detector</strong> (real-time online fraud ML), <strong>SageMaker, Comprehend, Kendra, Polly, Rekognition, Textract, Transcribe</strong>.'
+            ]
+          }
+        ],
+        trap: 'Remember the two classic legacy-migration answers: migrating on-prem JMS/RabbitMQ without code changes = Amazon MQ; private IPv6 outbound-only internet = Egress-Only Internet Gateway (NOT NAT Gateway!).'
       }
     ];
 

@@ -1,0 +1,10 @@
+{
+  "name": "aws-cert-suite-android",
+  "version": "1.0.0",
+  "description": "Offline AWS SAA-C03 & SCS-C03 Study Suite APK",
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}

@@ -7,3 +7,18 @@ venv/
 .pytest_cache/
 *.log
 .env
+.env.*
+
+# Node & Android build artifacts
+node_modules/
+*.apk
+*.aab
+.gradle/
+build/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
