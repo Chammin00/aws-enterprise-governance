@@ -160,6 +160,8 @@
     .section-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
     .section-card li { font-size: 13.5px; color: var(--text-body); }
     .section-card li strong { color: var(--text-primary); }
+    .section-card a { color: var(--accent-blue); text-decoration: none; font-weight: 500; }
+    .section-card a:hover { text-decoration: underline; }
     .section-card code {
       font-family: var(--font-mono); font-size: 12px;
       background: var(--bg-canvas); border: 1px solid var(--border-default);
@@ -177,7 +179,92 @@
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-default);
     }
+
+    /* Official Rubric Mastery Checklist */
+    .rubric-hud {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px;
+    }
+    .rubric-hud-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .rubric-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .rubric-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .rubric-search {
+      flex: 1 1 220px; padding: 7px 10px; border-radius: 6px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      color: var(--text-primary); font-size: 12.5px; outline: none;
+    }
+    .rubric-search:focus { border-color: var(--aws-orange); }
+    .btn.active-flt { background: var(--aws-orange-dim); border-color: var(--aws-orange); color: var(--aws-orange); font-weight: 600; }
+    .rubric-card {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+    }
+    .rubric-card-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border-default);
+    }
+    .rubric-card-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); }
+    .rubric-subhead {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--aws-orange); font-weight: 700; margin: 10px 0 6px;
+    }
+    .chk-list { display: flex; flex-direction: column; gap: 6px; }
+    .chk-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 10px; border-radius: 6px; cursor: pointer;
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      font-size: 13px; color: var(--text-body); transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .chk-item:hover { border-color: var(--border-strong); background: var(--bg-elevated); }
+    .chk-item.mastered {
+      background: var(--success-dim); border-color: rgba(46, 160, 67, 0.5); color: var(--text-secondary);
+    }
+    .chk-item.mastered span { text-decoration: line-through; opacity: 0.85; }
+    .chk-item input[type="checkbox"] {
+      margin-top: 3px; width: 15px; height: 15px; accent-color: var(--success-bright); cursor: pointer; flex-shrink: 0;
+    }
+    .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 7px; }
+    .map-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 9px 11px; margin-bottom: 12px; border-radius: 6px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      font-size: 11.5px;
+    }
+    .map-label {
+      font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-secondary); margin-right: 2px;
+    }
+    .map-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 500;
+      text-decoration: none; cursor: pointer;
+      background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--text-primary);
+    }
+    .map-pill:hover { border-color: var(--aws-orange); color: var(--aws-orange); }
+    .map-pill.read { border-color: rgba(88,166,255,0.45); color: var(--accent-blue); background: var(--accent-blue-dim); }
+    .map-pill.read:hover { border-color: var(--accent-blue); background: rgba(88,166,255,0.24); color: #fff; }
+    .map-pill.drill { border-color: rgba(255,153,0,0.55); color: #0d1117; background: var(--aws-orange); font-weight: 600; }
+    .map-pill.drill:hover { background: #ffad33; color: #0d1117; }
+    .map-pill.kw { border-color: rgba(46,160,67,0.45); color: var(--success-bright); background: var(--success-dim); }
+    .svc-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 9px; border-radius: 6px; background: var(--bg-canvas);
+      border: 1px solid var(--border-default); font-size: 12.5px; color: var(--text-body);
+    }
+    .svc-row.mastered { background: var(--success-dim); border-color: rgba(46, 160, 67, 0.5); color: var(--text-secondary); }
+    .svc-row.mastered .svc-name { text-decoration: line-through; opacity: 0.85; }
+    .svc-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; min-width: 0; }
+    .svc-left input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--success-bright); cursor: pointer; flex-shrink: 0; }
+    .svc-q-link {
+      flex-shrink: 0; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      padding: 2px 6px; border-radius: 4px; text-decoration: none;
+      background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--aws-orange);
+    }
+    .svc-q-link:hover { border-color: var(--aws-orange); background: var(--aws-orange-dim); }
   </style>
+  <script src="sonic-sfx.js" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -186,7 +273,7 @@
         <div class="brand-badge">DOC</div>
         <div>
           <h1>SAA-C03 Whitepaper &amp; Dev Guide Reader</h1>
-          <p>12 Complete Rubric Chapters + Audio</p>
+          <p>14 Chapters + Official Rubric Checklist</p>
         </div>
       </div>
 
@@ -195,7 +282,7 @@
       <div class="progress-box">
         <div class="progress-top">
           <span>Reading Progress</span>
-          <strong id="progressLabel" style="font-family:var(--font-mono); color:var(--success-bright);">0 / 11</strong>
+          <strong id="progressLabel" style="font-family:var(--font-mono); color:var(--success-bright);">0 / 14</strong>
         </div>
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       </div>
@@ -203,8 +290,11 @@
       <nav class="chapter-list" id="chapterList"></nav>
 
       <div class="sidebar-links">
-        <a href="saa-c03-whitepaper-matching.html" class="btn btn-primary" style="justify-content:center;">Open Whitepaper Matching Game</a>
-        <a href="saa-c03-exam-simulator.html" class="btn" style="justify-content:center;">Open 130-Min Exam Simulator</a>
+        <button type="button" id="btnJumpRubric" class="btn btn-primary" style="justify-content:center;">Official Rubric Mastery Checklist</button>
+        <a href="saa-c03-car-mode.html" class="btn" style="justify-content:center; border-color:rgba(255,153,0,0.55); color:var(--aws-orange);">Car Mode: OFF &rarr; Turn ON</a>
+        <a href="saa-c03-keyword-decoder.html" class="btn" style="justify-content:center;">Open Keyword Decoder (74 Rules)</a>
+        <a href="saa-c03-exam-simulator.html" class="btn" style="justify-content:center;">Open 130-Min Exam Simulator (195 Qs)</a>
+        <a href="saa-c03-whitepaper-matching.html" class="btn" style="justify-content:center;">Open Whitepaper Matching Game</a>
         <a href="saa-c03-matching-arena.html" class="btn" style="justify-content:center;">Open Architecture Decision Trees</a>
       </div>
     </aside>
@@ -222,6 +312,7 @@
           </select>
         </div>
         <div class="toolbar-group">
+          <button class="btn" id="btnReturnRubric" style="display:none; border-color:var(--accent-blue); color:var(--accent-blue);">&larr; Back to Rubric</button>
           <button class="btn btn-done" id="btnMarkDone">Mark Chapter Read</button>
         </div>
       </div>
@@ -235,6 +326,8 @@
     </main>
   </div>
 
+  <script src="saa-tts-polyfill.js"></script>
+  <script src="saa-exam-data.js"></script>
   <script>
     const CHAPTERS = [
       {
@@ -583,7 +676,7 @@
             bullets: [
               '<strong>AWS Organizations Consolidated Billing:</strong> Automatically shares unused Reserved Instances and Savings Plans across member accounts in the same Region + pools volume tier discounts.',
               '<strong>Cost Allocation Tags:</strong> Must apply tags consistently AND explicitly <strong>activate user-defined Cost Allocation Tags</strong> in the Billing Console to group spend in Cost Explorer & CUR.',
-              '<strong>Optimization Tools:</strong> <strong>AWS Compute Optimizer</strong> (free ML rightsizing for EC2/EBS/Fargate/Lambda), <strong>AWS Trusted Advisor</strong> (flags idle Elastic IPs, unattached EBS, idle LBs), <strong>AWS Budgets</strong> (actual/forecasted spend alerts), <strong>AWS CUR</strong> (most granular line-item CSV/Parquet in S3).'
+              '<strong>Optimization Tools:</strong> <strong>AWS Compute Optimizer</strong> (free ML rightsizing for EC2/EBS/Fargate/Lambda), <strong>AWS Trusted Advisor</strong> (flags idle Elastic IPs, unattached EBS, idle LBs), <strong>AWS Budgets</strong> (actual/forecasted spend alerts), <strong>AWS Cost and Usage Report (CUR)</strong> (most granular line-item CSV/Parquet in S3).'
             ]
           }
         ],
@@ -621,8 +714,381 @@
           }
         ],
         trap: 'Remember the two classic legacy-migration answers: migrating on-prem JMS/RabbitMQ without code changes = Amazon MQ; private IPv6 outbound-only internet = Egress-Only Internet Gateway (NOT NAT Gateway!).'
+      },
+      {
+        id: 'keyword_decoder',
+        title: 'Instant Keyword Decoder & 5.5-Hr Marathon Clues (rbVhe5gJrZs Audit)',
+        domain: 'All 4 Domains (Tasks 1.1–4.4)',
+        sourceType: 'Exam Decoder + Full Video Audit',
+        summary: 'Fast phrase-to-service rules for instant answer elimination, every extra clue mined from the 5.5-hour SAA-C03 marathon (rbVhe5gJrZs), and the 25 official rubric topics the video missed.',
+        links: [
+          { label: 'Official SAA-C03 Exam Guide (PDF)', url: 'https://d1.awsstatic.com/training-and-certification/docs-sa-assoc/AWS-Certified-Solutions-Architect-Associate_Exam-Guide.pdf' },
+          { label: 'SAA-C03 5.5-Hr Marathon Timestamp (3:08:24)', url: 'https://www.youtube.com/watch?v=rbVhe5gJrZs&t=11304s' },
+          { label: 'Open Full 28-Video Blind-Spot Playlist on YouTube', url: 'https://www.youtube.com/watch_videos?video_ids=3pc4SNOl8Ho,1iGbHA9ZZ70,RoKAEzdcr7k,iuU9Vih52XI,zCIpWFYDJ8s,Uo5coLy7OB0,EAWWTjjQWz8,gpquYmcpZpo,ULRnn6tIYu8,tkfqKCYgSks,tYk-ksdhkZ4,jJQphRoySe8,KtWFGnB_dOs,1fPtTJONELQ,OIRdStmrfX4,XQVm0ebdz3E,WhZGMsaNCgU,zxi3M_rIE2k,Cz7LTWuS0kM,0OV73JiEUTg,LVFu4cPhR2Y,fW2LOqHDUNM,Ueh7vyXNtog,ikL5Axehutk,LjZkCuyHkqY,7wA3ay3HXu4,6E30Yr2UATw,hZcDK8HFDrc' }
+        ],
+        sections: [
+          {
+            heading: 'Exact Clues from Your Timestamp (3:08:24 — Q133 to Q137) & Full 5.5-Hr Audit',
+            bullets: [
+              '<strong>Q133 ("unknown, changing, or unpredictable access patterns"):</strong> Instantly choose <strong>Amazon S3 Intelligent-Tiering</strong> (auto-moves tiers with zero retrieval fees).',
+              '<strong>Q134 ("EC2 &rarr; S3 + protected from internet + ONLY allow VPC"):</strong> Instantly choose <strong>Gateway VPC Endpoint for S3 (FREE) + S3 Bucket Policy (<code>aws:SourceVpce</code>)</strong>. Never pick Interface Endpoint (paid) or NAT Gateway (internet route + per-GB charges).',
+              '<strong>Q135 ("report takes up to 5 minutes + web app becomes unresponsive"):</strong> 5 minutes &lt; 15-minute Lambda hard limit &rarr; decouple with <strong>Amazon SQS + AWS Lambda</strong>. (If &gt;15 minutes, choose <strong>ECS/Fargate</strong> or <strong>AWS Batch</strong>.)',
+              '<strong>Q136 ("highly available SSH bastion host + minimal maintenance"):</strong> When SSH bastion is explicitly required, choose <strong>Network Load Balancer (TCP 22) + Multi-AZ Auto Scaling Group</strong>. (When removing SSH/bastions entirely is allowed, choose <strong>SSM Session Manager</strong>.)',
+              '<strong>Q137 ("decoupled with SQS + peak-time delays"):</strong> Scale consumers using <strong>EC2 Auto Scaling based on SQS Queue Depth</strong>.',
+              '<strong>5 Extra Marathon Clues Mined Across Q1–Q240:</strong> <strong>"cloud-agnostic / portable to Azure or on-prem"</strong> &rarr; <strong>Amazon EKS</strong> (eliminates ECS); <strong>"least operational overhead"</strong> &rarr; <strong>Managed NAT Gateway</strong> (eliminates EC2 NAT Instance); <strong>"large temporary files + highest local performance"</strong> &rarr; <strong>EC2 Instance Store NVMe</strong>; <strong>"Spark / Hadoop big data"</strong> &rarr; <strong>Amazon EMR</strong>; <strong>"immediate connectivity + low bandwidth"</strong> &rarr; <strong>AWS Site-to-Site VPN</strong> (eliminates Direct Connect which takes weeks/months).'
+            ]
+          },
+          {
+            heading: 'Highest-Yield Automatic Trigger Pairs (All 4 Domains)',
+            bullets: [
+              '<strong>Networking:</strong> Private <strong>S3/DynamoDB</strong> = Gateway Endpoint (free); Private <strong>SQS/Secrets/KMS/SaaS</strong> = Interface Endpoint (PrivateLink); Private <strong>IPv6 outbound-only</strong> = Egress-Only IGW; <strong>Overlapping CIDRs</strong> = PrivateLink; <strong>20+ VPCs hub-and-spoke</strong> = Transit Gateway; <strong>Explicit IP DENY</strong> = NACL; <strong>FQDN filtering</strong> = AWS Network Firewall; <strong>Global TCP/UDP + 2 static Anycast IPs</strong> = Global Accelerator.',
+              '<strong>Storage &amp; Databases:</strong> <strong>WORM / even root cannot delete</strong> = S3 Object Lock Compliance Mode; <strong>Block direct S3 bypass</strong> = CloudFront OAC; <strong>Iceberg auto-compaction</strong> = S3 Tables; <strong>Windows SMB + AD</strong> = FSx for Windows; <strong>Sub-ms HPC</strong> = FSx for Lustre; <strong>Heavy reads slowing RDS</strong> = Read Replica (NOT Multi-AZ!); <strong>Lambda crashing RDS connections</strong> = RDS Proxy; <strong>DynamoDB microseconds</strong> = DAX; <strong>Redis vs. Memcached</strong> = HA/persistence/sorted sets = Redis.',
+              '<strong>Compute, Messaging &amp; Security:</strong> <strong>Path/host routing or Lambda target</strong> = ALB (L7); <strong>Millions of TCP/UDP req/s or Static EIPs</strong> = NLB (L4); <strong>Inline 3rd-party firewall</strong> = GWLB; <strong>Legacy ActiveMQ/RabbitMQ/JMS</strong> = Amazon MQ; <strong>Salesforce/SAP sync</strong> = AppFlow; <strong>Org-wide hard guardrails</strong> = SCPs; <strong>Auto-rotate RDS passwords</strong> = Secrets Manager; <strong>DB live, app OFF</strong> = Pilot Light vs. <strong>scaled-down stack ON</strong> = Warm Standby.'
+            ]
+          },
+          {
+            heading: 'Audit Verdict: What the 5.5-Hr Video Missed (Covered in Our Exam 03 & Chapters 1–12)',
+            bullets: [
+              '<strong>Does rbVhe5gJrZs cover the entire official SAA-C03 rubric? NO.</strong> Full transcript analysis (45,355 words, Q1–Q240) shows heavy repetition of classic ELB/FSx/Route 53/Kinesis questions, but <strong>0–2 mentions</strong> across <strong>25 official rubric areas</strong>.',
+              '<strong>Completely Missing (0 mentions in video):</strong> AI/ML managed suite (Textract/Comprehend/Rekognition/Kendra/Polly/Transcribe/SageMaker/Fraud Detector), <strong>Amazon MQ</strong>, <strong>Amazon AppFlow</strong>, <strong>Cognito / IAM Identity Center</strong>, <strong>DynamoDB DAX</strong>, <strong>EFS-IA</strong>, <strong>Egress-Only IGW (IPv6)</strong>, <strong>EventBridge</strong>, <strong>Lambda@Edge &amp; CloudFront Functions</strong>, <strong>S3 Object Lock / Glacier Vault Lock</strong>, <strong>RDS Proxy</strong>, <strong>S3 Tables (Iceberg)</strong>, <strong>SSM Session Manager &amp; Parameter Store</strong>, <strong>Step Functions</strong>, <strong>VPC Peering</strong>, and <strong>X-Ray / Prometheus / Grafana / License Manager / Cost Anomaly Detection</strong>.',
+              '<strong>Barely Touched (1–2 mentions in video):</strong> <strong>ElastiCache</strong>, <strong>AWS WAF</strong>, <strong>CloudFront OAC</strong>, <strong>SQS Queue Depth scaling</strong>, <strong>Specialized DBs (Neptune/Timestream/Keyspaces/QLDB)</strong>, and <strong>Hybrid/Edge (Outposts/Wavelength/Local Zones)</strong>. Every single one of these gaps is now drilled in <strong>Practice Exam 03</strong> inside the Exam Simulator!'
+            ]
+          },
+          {
+            heading: '25 Blind-Spot Remediation Videos (28 Verified YouTube Lessons)',
+            bullets: [
+              '<strong>One-Click YouTube Playlist (All 28 Videos):</strong> <a href="https://www.youtube.com/watch_videos?video_ids=3pc4SNOl8Ho,1iGbHA9ZZ70,RoKAEzdcr7k,iuU9Vih52XI,zCIpWFYDJ8s,Uo5coLy7OB0,EAWWTjjQWz8,gpquYmcpZpo,ULRnn6tIYu8,tkfqKCYgSks,tYk-ksdhkZ4,jJQphRoySe8,KtWFGnB_dOs,1fPtTJONELQ,OIRdStmrfX4,XQVm0ebdz3E,WhZGMsaNCgU,zxi3M_rIE2k,Cz7LTWuS0kM,0OV73JiEUTg,LVFu4cPhR2Y,fW2LOqHDUNM,Ueh7vyXNtog,ikL5Axehutk,LjZkCuyHkqY,7wA3ay3HXu4,6E30Yr2UATw,hZcDK8HFDrc" target="_blank" rel="noopener">Launch Complete 25 Blind-Spot Playlist on YouTube &nearr;</a>',
+              '<strong>AI/ML Suite &amp; Specialized DBs:</strong> <a href="https://www.youtube.com/watch?v=3pc4SNOl8Ho" target="_blank" rel="noopener">Textract &amp; Comprehend (24m)</a> &middot; <a href="https://www.youtube.com/watch?v=1iGbHA9ZZ70" target="_blank" rel="noopener">SageMaker, Polly, Transcribe, Rekognition (3m)</a> &middot; <a href="https://www.youtube.com/watch?v=6E30Yr2UATw" target="_blank" rel="noopener">Neptune, Timestream, Keyspaces &amp; QLDB — KodeKloud (33m)</a>',
+              '<strong>Integration, Messaging &amp; Decoupling:</strong> <a href="https://www.youtube.com/watch?v=RoKAEzdcr7k" target="_blank" rel="noopener">SQS vs SNS vs EventBridge (22m)</a> &middot; <a href="https://www.youtube.com/watch?v=iuU9Vih52XI" target="_blank" rel="noopener">Amazon MQ vs SQS/SNS/EventBridge (11m)</a> &middot; <a href="https://www.youtube.com/watch?v=zCIpWFYDJ8s" target="_blank" rel="noopener">AWS Step Functions (13m)</a> &middot; <a href="https://www.youtube.com/watch?v=Uo5coLy7OB0" target="_blank" rel="noopener">Amazon AppFlow Official (5m)</a> &middot; <a href="https://www.youtube.com/watch?v=7wA3ay3HXu4" target="_blank" rel="noopener">SQS Queue Depth Auto Scaling (13m)</a>',
+              '<strong>Caching &amp; Database Performance:</strong> <a href="https://www.youtube.com/watch?v=ULRnn6tIYu8" target="_blank" rel="noopener">Amazon RDS Proxy Official (12m)</a> &middot; <a href="https://www.youtube.com/watch?v=tkfqKCYgSks" target="_blank" rel="noopener">DynamoDB DAX (9m)</a> &middot; <a href="https://www.youtube.com/watch?v=tYk-ksdhkZ4" target="_blank" rel="noopener">ElastiCache Redis vs Memcached (5m)</a>',
+              '<strong>Edge, Networking &amp; Hybrid:</strong> <a href="https://www.youtube.com/watch?v=jJQphRoySe8" target="_blank" rel="noopener">Lambda@Edge vs CloudFront Functions (26m)</a> &middot; <a href="https://www.youtube.com/watch?v=KtWFGnB_dOs" target="_blank" rel="noopener">CloudFront OAC (16m)</a> &middot; <a href="https://www.youtube.com/watch?v=1fPtTJONELQ" target="_blank" rel="noopener">Global Edge, OAC &amp; AWS WAF (15m)</a> &middot; <a href="https://www.youtube.com/watch?v=0OV73JiEUTg" target="_blank" rel="noopener">IPv6 &amp; Egress-Only IGW (31m)</a> &middot; <a href="https://www.youtube.com/watch?v=LVFu4cPhR2Y" target="_blank" rel="noopener">VPC Peering vs Transit Gateway (7m)</a> &middot; <a href="https://www.youtube.com/watch?v=hZcDK8HFDrc" target="_blank" rel="noopener">Outposts, Wavelength &amp; Local Zones (6m)</a>',
+              '<strong>Storage, Identity, Observability &amp; Cost:</strong> <a href="https://www.youtube.com/watch?v=OIRdStmrfX4" target="_blank" rel="noopener">S3 Tables / Apache Iceberg (14m)</a> &middot; <a href="https://www.youtube.com/watch?v=XQVm0ebdz3E" target="_blank" rel="noopener">S3 Object Lock Official (12m)</a> &middot; <a href="https://www.youtube.com/watch?v=WhZGMsaNCgU" target="_blank" rel="noopener">S3/EBS/EFS Data Protection &amp; EFS-IA (10m)</a> &middot; <a href="https://www.youtube.com/watch?v=EAWWTjjQWz8" target="_blank" rel="noopener">Amazon Cognito (3m)</a> &middot; <a href="https://www.youtube.com/watch?v=gpquYmcpZpo" target="_blank" rel="noopener">IAM Identity Center (6m)</a> &middot; <a href="https://www.youtube.com/watch?v=zxi3M_rIE2k" target="_blank" rel="noopener">SSM Parameter Store — Maarek (7m)</a> &middot; <a href="https://www.youtube.com/watch?v=Cz7LTWuS0kM" target="_blank" rel="noopener">SSM Session Manager (4m)</a> &middot; <a href="https://www.youtube.com/watch?v=Ueh7vyXNtog" target="_blank" rel="noopener">AWS X-Ray (7m)</a> &middot; <a href="https://www.youtube.com/watch?v=fW2LOqHDUNM" target="_blank" rel="noopener">Managed Prometheus &amp; Grafana Official (4m)</a> &middot; <a href="https://www.youtube.com/watch?v=ikL5Axehutk" target="_blank" rel="noopener">AWS License Manager Official (7m)</a> &middot; <a href="https://www.youtube.com/watch?v=LjZkCuyHkqY" target="_blank" rel="noopener">Cost Anomaly Detection (7m)</a>'
+            ]
+          }
+        ],
+        trap: 'Never assume one 5.5-hour YouTube marathon covers the full official SAA-C03 rubric! Always pair the marathon keywords with Practice Exam 03 (which specifically drills all 25 video-blindspot topics) and check your weak Task Statements (T1.1–T4.4) in the simulator score report.'
+      },
+      {
+        id: 'official_rubric',
+        type: 'rubric',
+        title: 'Official SAA-C03 Exam Rubric & Mastery Checklist (14 Tasks · 130 Services)',
+        domain: 'All 4 Domains (100% Official PDF)',
+        sourceType: 'Official SAA-C03 Exam Guide Checklist',
+        summary: 'Every single Domain, Task Statement (T1.1–T4.4), Knowledge/Skills objective (189 items), and In-Scope Appendix AWS service (130 services) from the official AWS SAA-C03 Exam Guide. Check off items as you master them — progress saves automatically.',
+        links: [
+          { label: 'Official SAA-C03 Exam Guide (PDF)', url: 'https://d1.awsstatic.com/training-and-certification/docs-sa-assoc/AWS-Certified-Solutions-Architect-Associate_Exam-Guide.pdf' }
+        ],
+        sections: [],
+        trap: 'Every single one of these 14 Task Statements and 130 in-scope AWS services is covered across Chapters 1–13, our 195 Task-Aligned Exam Questions, and the 28-video Blind-Spot Playlist. Focus your final review strictly on Unmastered items!'
       }
     ];
+
+    const OFFICIAL_RUBRIC = {"tasks": [{"id": "T1.1", "domain": "Domain 1: Design Secure Architectures", "title": "Design secure access to AWS resources", "knowledge": ["Access controls and management across multiple accounts", "AWS federated access and identity services (for example, AWS Identity and Access Management [IAM], AWS IAM Identity Center [AWS Single Sign-On])", "AWS global infrastructure (for example, Availability Zones, AWS Regions)", "AWS security best practices (for example, the principle of least privilege)", "The AWS shared responsibility model"], "skills": ["Applying AWS security best practices to IAM users and root users (for example, multi-factor authentication [MFA])", "Designing a flexible authorization model that includes IAM users, groups, roles, and policies", "Designing a role-based access control strategy (for example, AWS Security Token Service [AWS STS], role switching, cross-account access)", "Designing a security strategy for multiple AWS accounts (for example, AWS Control Tower, service control policies [SCPs])", "Determining the appropriate use of resource policies for AWS services", "Determining when to federate a directory service with IAM roles"]}, {"id": "T1.2", "domain": "Domain 1: Design Secure Architectures", "title": "Design secure workloads and applications", "knowledge": ["Application configuration and credentials security", "AWS service endpoints", "Control ports, protocols, and network traffic on AWS", "Secure application access", "Security services with appropriate use cases (for example, Amazon Cognito, Amazon GuardDuty, Amazon Macie)", "Threat vectors external to AWS (for example, DDoS, SQL injection)"], "skills": ["Designing VPC architectures with security components (for example, security groups, route tables, network ACLs, NAT gateways)", "Determining network segmentation strategies (for example, using public subnets and private subnets)", "Integrating AWS services to secure applications (for example, AWS Shield, AWS WAF, IAM Identity Center, AWS Secrets Manager)", "Securing external network connections to and from the AWS Cloud (for example, VPN, AWS Direct Connect)"]}, {"id": "T1.3", "domain": "Domain 1: Design Secure Architectures", "title": "Determine appropriate data security controls", "knowledge": ["Data access and governance", "Data recovery", "Data retention and classification", "Encryption and appropriate key management"], "skills": ["Aligning AWS technologies to meet compliance requirements", "Encrypting data at rest (for example, AWS Key Management Service [AWS KMS])", "Encrypting data in transit (for example, AWS Certificate Manager [ACM] using TLS)", "Implementing access policies for encryption keys", "Implementing data backups and replications", "Implementing policies for data access, lifecycle, and protection", "Rotating encryption keys and renewing certificates"]}, {"id": "T2.1", "domain": "Domain 2: Design Resilient Architectures", "title": "Design scalable and loosely coupled architectures", "knowledge": ["API creation and management (for example, Amazon API Gateway, REST API)", "AWS managed services with appropriate use cases (for example, AWS Transfer Family, Amazon Simple Queue Service [Amazon SQS], Secrets Manager)", "Caching strategies", "Design principles for microservices (for example, stateless workloads compared with stateful workloads)", "Event-driven architectures", "Horizontal scaling and vertical scaling", "How to appropriately use edge accelerators (for example, content delivery network [CDN])", "How to migrate applications into containers", "Load balancing concepts (for example, Application Load Balancer)", "Multi-tier architectures", "Queuing and messaging concepts (for example, publish/subscribe)", "Serverless technologies and patterns (for example, AWS Fargate, AWS Lambda)", "Storage types with associated characteristics (for example, object, file, block)", "The orchestration of containers (for example, Amazon Elastic Container Service [Amazon ECS], Amazon Elastic Kubernetes Service [Amazon EKS])", "When to use read replicas", "Workflow orchestration (for example, AWS Step Functions)"], "skills": ["Designing event-driven, microservice, and/or multi-tier architectures based on requirements", "Determining scaling strategies for components used in an architecture design", "Determining the AWS services required to achieve loose coupling based on requirements", "Determining when to use containers", "Determining when to use serverless technologies and patterns", "Recommending appropriate compute, storage, networking, and database technologies based on requirements", "Using purpose-built AWS services for workloads"]}, {"id": "T2.2", "domain": "Domain 2: Design Resilient Architectures", "title": "Design highly available and/or fault-tolerant architectures", "knowledge": ["AWS global infrastructure (for example, Availability Zones, AWS Regions, Amazon Route 53)", "AWS managed services with appropriate use cases (for example, Amazon Comprehend, Amazon Polly)", "Basic networking concepts (for example, route tables)", "Disaster recovery (DR) strategies (for example, backup and restore, pilot light, warm standby, active-active failover, recovery point objective [RPO], recovery time objective [RTO])", "Distributed design patterns", "Failover strategies", "Immutable infrastructure", "Load balancing concepts (for example, Application Load Balancer)", "Proxy concepts (for example, Amazon RDS Proxy)", "Service quotas and throttling (for example, how to configure the service quotas for a workload in a standby environment)", "Storage options and characteristics (for example, durability, replication)", "Workload visibility (for example, AWS X-Ray)"], "skills": ["Determining automation strategies to ensure infrastructure integrity", "Determining the AWS services required to provide a highly available and/or fault-tolerant architecture across AWS Regions or Availability Zones", "Identifying metrics based on business requirements to deliver a highly available solution", "Implementing designs to mitigate single points of failure", "Implementing strategies to ensure the durability and availability of data (for example, backups)", "Selecting an appropriate DR strategy to meet business requirements", "Using AWS services that improve the reliability of legacy applications and applications not built for the cloud (for example, when application changes are not possible)", "Using purpose-built AWS services for workloads"]}, {"id": "T3.1", "domain": "Domain 3: Design High-Performing Architectures", "title": "Determine high-performing and/or scalable storage solutions", "knowledge": ["Hybrid storage solutions to meet business requirements", "Storage services with appropriate use cases (for example, Amazon S3, Amazon Elastic File System [Amazon EFS], Amazon Elastic Block Store [Amazon EBS])", "Storage types with associated characteristics (for example, object, file, block)"], "skills": ["Determining storage services and configurations that meet performance demands", "Determining storage services that can scale to accommodate future needs"]}, {"id": "T3.2", "domain": "Domain 3: Design High-Performing Architectures", "title": "Design high-performing and elastic compute solutions", "knowledge": ["AWS compute services with appropriate use cases (for example, AWS Batch, Amazon EMR, Fargate)", "Distributed computing concepts supported by AWS global infrastructure and edge services", "Queuing and messaging concepts (for example, publish/subscribe)", "Scalability capabilities with appropriate use cases (for example, Amazon EC2 Auto Scaling, AWS Auto Scaling)", "Serverless technologies and patterns (for example, Lambda, Fargate)", "The orchestration of containers (for example, Amazon ECS, Amazon EKS)"], "skills": ["Decoupling workloads so that components can scale independently", "Identifying metrics and conditions to perform scaling actions", "Selecting the appropriate compute options and features (for example, EC2 instance types) to meet business requirements", "Selecting the appropriate resource type and size (for example, the amount of Lambda memory) to meet business requirements"]}, {"id": "T3.3", "domain": "Domain 3: Design High-Performing Architectures", "title": "Determine high-performing database solutions", "knowledge": ["AWS global infrastructure (for example, Availability Zones, AWS Regions)", "Caching strategies and services (for example, Amazon ElastiCache)", "Data access patterns (for example, read-intensive compared with write- intensive)", "Database capacity planning (for example, capacity units, instance types, Provisioned IOPS)", "Database connections and proxies", "Database engines with appropriate use cases (for example, heterogeneous migrations, homogeneous migrations)", "Database replication (for example, read replicas)", "Database types and services (for example, serverless, relational compared with non-relational, in-memory)"], "skills": ["Configuring read replicas to meet business requirements", "Designing database architectures", "Determining an appropriate database engine (for example, MySQL compared with PostgreSQL)", "Determining an appropriate database type (for example, Amazon Aurora, Amazon DynamoDB)", "Integrating caching to meet business requirements"]}, {"id": "T3.4", "domain": "Domain 3: Design High-Performing Architectures", "title": "Determine high-performing and/or scalable network architectures", "knowledge": ["Edge networking services with appropriate use cases (for example, Amazon CloudFront, AWS Global Accelerator)", "How to design network architecture (for example, subnet tiers, routing, IP addressing)", "Load balancing concepts (for example, Application Load Balancer)", "Network connection options (for example, AWS VPN, Direct Connect, AWS PrivateLink)"], "skills": ["Creating a network topology for various architectures (for example, global, hybrid, multi-tier)", "Determining network configurations that can scale to accommodate future needs", "Determining the appropriate placement of resources to meet business requirements", "Selecting the appropriate load balancing strategy"]}, {"id": "T3.5", "domain": "Domain 3: Design High-Performing Architectures", "title": "Determine high-performing data ingestion and transformation solutions", "knowledge": ["Data analytics and visualization services with appropriate use cases (for example, Amazon Athena, AWS Lake Formation, Amazon QuickSight)", "Data ingestion patterns (for example, frequency)", "Data transfer services with appropriate use cases (for example, AWS DataSync, AWS Storage Gateway)", "Data transformation services with appropriate use cases (for example, AWS Glue)", "Secure access to ingestion access points", "Sizes and speeds needed to meet business requirements", "Streaming data services with appropriate use cases (for example, Amazon Kinesis)"], "skills": ["Building and securing data lakes", "Designing data streaming architectures", "Designing data transfer solutions", "Implementing visualization strategies", "Selecting appropriate compute options for data processing (for example, Amazon EMR)", "Selecting appropriate configurations for ingestion", "Transforming data between formats (for example, .csv to .parquet)"]}, {"id": "T4.1", "domain": "Domain 4: Design Cost-Optimized Architectures", "title": "Design cost-optimized storage solutions", "knowledge": ["Access options (for example, an S3 bucket with Requester Pays object storage)", "AWS cost management service features (for example, cost allocation tags, multi-account billing)", "AWS cost management tools with appropriate use cases (for example, AWS Cost Explorer, AWS Budgets, AWS Cost and Usage Report)", "AWS storage services with appropriate use cases (for example, Amazon FSx, Amazon EFS, Amazon S3, Amazon EBS)", "Backup strategies", "Block storage options (for example, hard disk drive [HDD] volume types, solid state drive [SSD] volume types)", "Data lifecycles", "Hybrid storage options (for example, DataSync, Transfer Family, Storage Gateway)", "Storage access patterns", "Storage tiering (for example, cold tiering for object storage)", "Storage types with associated characteristics (for example, object, file, block)"], "skills": ["Designing appropriate storage strategies (for example, batch uploads to Amazon S3 compared with individual uploads)", "Determining the correct storage size for a workload", "Determining the lowest cost method of transferring data for a workload to AWS storage", "Determining when storage auto scaling is required", "Managing S3 object lifecycles", "Selecting the appropriate backup and/or archival solution", "Selecting the appropriate service for data migration to storage services", "Selecting the appropriate storage tier", "Selecting the correct data lifecycle for storage", "Selecting the most cost-effective storage service for a workload"]}, {"id": "T4.2", "domain": "Domain 4: Design Cost-Optimized Architectures", "title": "Design cost-optimized compute solutions", "knowledge": ["AWS cost management service features (for example, cost allocation tags, multi-account billing)", "AWS cost management tools with appropriate use cases (for example, Cost Explorer, AWS Budgets, AWS Cost and Usage Report)", "AWS global infrastructure (for example, Availability Zones, AWS Regions)", "AWS purchasing options (for example, Spot Instances, Reserved Instances, Savings Plans)", "Distributed compute strategies (for example, edge processing)", "Hybrid compute options (for example, AWS Outposts, AWS Snowball Edge)", "Instance types, families, and sizes (for example, memory optimized, compute optimized, virtualization)", "Optimization of compute utilization (for example, containers, serverless computing, microservices)", "Scaling strategies (for example, auto scaling, hibernation)"], "skills": ["Determining an appropriate load balancing strategy (for example, Application Load Balancer [Layer 7] compared with Network Load Balancer [Layer 4] compared with Gateway Load Balancer)", "Determining appropriate scaling methods and strategies for elastic workloads (for example, horizontal compared with vertical, EC2 hibernation)", "Determining cost-effective AWS compute services with appropriate use cases (for example, Lambda, Amazon EC2, Fargate)", "Determining the required availability for different classes of workloads (for example, production workloads, non-production workloads)", "Selecting the appropriate instance family for a workload", "Selecting the appropriate instance size for a workload"]}, {"id": "T4.3", "domain": "Domain 4: Design Cost-Optimized Architectures", "title": "Design cost-optimized database solutions", "knowledge": ["AWS cost management service features (for example, cost allocation tags, multi-account billing)", "AWS cost management tools with appropriate use cases (for example, Cost Explorer, AWS Budgets, AWS Cost and Usage Report)", "Caching strategies", "Data retention policies", "Database capacity planning (for example, capacity units)", "Database connections and proxies", "Database engines with appropriate use cases (for example, heterogeneous migrations, homogeneous migrations)", "Database replication (for example, read replicas)", "Database types and services (for example, relational compared with non- relational, Aurora, DynamoDB)"], "skills": ["Designing appropriate backup and retention policies (for example, snapshot frequency)", "Determining an appropriate database engine (for example, MySQL compared with PostgreSQL)", "Determining cost-effective AWS database services with appropriate use cases (for example, DynamoDB compared with Amazon RDS, serverless)", "Determining cost-effective AWS database types (for example, time series format, columnar format)", "Migrating database schemas and data to different locations and/or different database engines"]}, {"id": "T4.4", "domain": "Domain 4: Design Cost-Optimized Architectures", "title": "Design cost-optimized network architectures", "knowledge": ["AWS cost management service features (for example, cost allocation tags, multi-account billing)", "AWS cost management tools with appropriate use cases (for example, Cost Explorer, AWS Budgets, AWS Cost and Usage Report)", "Load balancing concepts (for example, Application Load Balancer)", "NAT gateways (for example, NAT instance costs compared with NAT gateway costs)", "Network connectivity (for example, private lines, dedicated lines, VPNs)", "Network routing, topology, and peering (for example, AWS Transit Gateway, VPC peering)", "Network services with appropriate use cases (for example, DNS)"], "skills": ["Configuring appropriate NAT gateway types for a network (for example, a single shared NAT gateway compared with NAT gateways for each Availability Zone)", "Configuring appropriate network connections (for example, Direct Connect compared with VPN compared with internet)", "Configuring appropriate network routes to minimize network transfer costs (for example, Region to Region, Availability Zone to Availability Zone, private to public, Global Accelerator, VPC endpoints)", "Determining strategic needs for content delivery networks (CDNs) and edge caching", "Reviewing existing workloads for network optimizations", "Selecting an appropriate throttling strategy", "Selecting the appropriate bandwidth allocation for a network device (for example, a single VPN compared with multiple VPNs, Direct Connect speed)"]}], "categories": {"Analytics": ["Amazon Athena", "AWS Data Exchange", "AWS Data Pipeline", "Amazon EMR", "AWS Glue", "Amazon Kinesis", "AWS Lake Formation", "Amazon Managed Streaming for Apache Kafka (Amazon MSK)", "Amazon OpenSearch Service", "Amazon QuickSight", "Amazon Redshift"], "Application Integration": ["Amazon AppFlow", "AWS AppSync", "Amazon EventBridge", "Amazon MQ", "Amazon Simple Notification Service (Amazon SNS)", "Amazon Simple Queue Service (Amazon SQS)", "AWS Step Functions"], "AWS Cost Management": ["AWS Budgets", "AWS Cost and Usage Report", "AWS Cost Explorer", "Savings Plans"], "Compute": ["AWS Batch", "Amazon EC2", "Amazon EC2 Auto Scaling", "AWS Elastic Beanstalk", "AWS Outposts", "AWS Serverless Application Repository", "VMware Cloud on AWS", "AWS Wavelength"], "Containers": ["Amazon ECS Anywhere", "Amazon EKS Anywhere", "Amazon EKS Distro", "Amazon Elastic Container Registry (Amazon ECR)", "Amazon Elastic Container Service (Amazon ECS)", "Amazon Elastic Kubernetes Service (Amazon EKS)"], "Database": ["Amazon Aurora", "Amazon Aurora Serverless", "Amazon DocumentDB (with MongoDB compatibility)", "Amazon DynamoDB", "Amazon ElastiCache", "Amazon Keyspaces (for Apache Cassandra)", "Amazon Neptune", "Amazon Quantum Ledger Database (Amazon QLDB)", "Amazon RDS", "Amazon Redshift"], "Developer Tools": ["AWS X-Ray"], "Front-End Web and Mobile": ["AWS Amplify", "Amazon API Gateway", "AWS Device Farm", "Amazon Pinpoint"], "Machine Learning": ["Amazon Comprehend", "Amazon Forecast", "Amazon Fraud Detector", "Amazon Kendra", "Amazon Lex", "Amazon Polly", "Amazon Rekognition", "Amazon SageMaker", "Amazon Textract", "Amazon Transcribe", "Amazon Translate"], "Management and Governance": ["AWS Auto Scaling", "AWS CloudFormation", "AWS CloudTrail", "Amazon CloudWatch", "AWS Command Line Interface (AWS CLI)", "AWS Compute Optimizer", "AWS Config", "AWS Control Tower", "AWS Health Dashboard", "AWS License Manager", "Amazon Managed Grafana", "Amazon Managed Service for Prometheus", "AWS Management Console", "AWS Organizations", "AWS Proton", "AWS Service Catalog", "AWS Systems Manager", "AWS Trusted Advisor", "AWS Well-Architected Tool"], "Media Services": ["Amazon Elastic Transcoder", "Amazon Kinesis Video Streams"], "Migration and Transfer": ["AWS Application Discovery Service", "AWS Application Migration Service", "AWS Database Migration Service (AWS DMS)", "AWS DataSync", "AWS Migration Hub", "AWS Snow Family", "AWS Transfer Family"], "Networking and Content Delivery": ["AWS Client VPN", "Amazon CloudFront", "AWS Direct Connect", "Elastic Load Balancing (ELB)", "AWS Global Accelerator", "AWS PrivateLink", "Amazon Route 53", "AWS Site-to-Site VPN", "AWS Transit Gateway", "Amazon VPC"], "Security, Identity, and Compliance": ["AWS Artifact", "AWS Audit Manager", "AWS Certificate Manager (ACM)", "AWS CloudHSM", "Amazon Cognito", "Amazon Detective", "AWS Directory Service", "AWS Firewall Manager", "Amazon GuardDuty", "AWS IAM Identity Center (AWS Single Sign-On)", "AWS Identity and Access Management (IAM)", "Amazon Inspector", "AWS Key Management Service (AWS KMS)", "Amazon Macie", "AWS Network Firewall", "AWS Resource Access Manager (AWS RAM)", "AWS Secrets Manager", "AWS Security Hub", "AWS Shield", "AWS WAF"], "Serverless": ["AWS AppSync", "AWS Fargate", "AWS Lambda"], "Storage": ["AWS Backup", "Amazon Elastic Block Store (Amazon EBS)", "Amazon Elastic File System (Amazon EFS)", "Amazon FSx (for all types)", "Amazon S3", "Amazon S3 Glacier", "AWS Storage Gateway"]}};
+    const RUBRIC_TASK_MAP = {
+      'T1.1': { chapters: ['security', 'waf', 'gap_closure'], kwCat: 'Security & DR' },
+      'T1.2': { chapters: ['security', 'vpc', 'gap_closure'], kwCat: 'Networking' },
+      'T1.3': { chapters: ['security', 's3', 'storage', 'gap_closure'], kwCat: 'Storage & S3' },
+      'T2.1': { chapters: ['compute', 'lambda', 'decoupling', 'keyword_decoder'], kwCat: 'Serverless & Data' },
+      'T2.2': { chapters: ['dr', 'vpc', 'databases', 'compute'], kwCat: 'Compute & ELB' },
+      'T3.1': { chapters: ['s3', 'storage', 'gap_closure'], kwCat: 'Storage & S3' },
+      'T3.2': { chapters: ['compute', 'lambda', 'keyword_decoder'], kwCat: 'Compute & ELB' },
+      'T3.3': { chapters: ['databases', 'gap_closure'], kwCat: 'Databases' },
+      'T3.4': { chapters: ['vpc', 'gap_closure', 'keyword_decoder'], kwCat: 'Networking' },
+      'T3.5': { chapters: ['s3', 'decoupling', 'gap_closure'], kwCat: 'Serverless & Data' },
+      'T4.1': { chapters: ['s3', 'storage', 'cost'], kwCat: 'Storage & S3' },
+      'T4.2': { chapters: ['compute', 'cost', 'keyword_decoder'], kwCat: 'Security & DR' },
+      'T4.3': { chapters: ['databases', 'cost'], kwCat: 'Databases' },
+      'T4.4': { chapters: ['vpc', 'cost', 'keyword_decoder'], kwCat: 'Networking' }
+    };
+    const RUBRIC_CAT_MAP = {
+      'Analytics': { chapters: ['decoupling', 's3', 'gap_closure'], kwCat: 'Serverless & Data', qTerm: 'Athena|EMR|Glue|Kinesis|Redshift|OpenSearch|QuickSight|Lake Formation|MSK' },
+      'Application Integration': { chapters: ['decoupling', 'lambda', 'gap_closure'], kwCat: 'Serverless & Data', qTerm: 'SQS|SNS|EventBridge|Step Functions|AppFlow|Amazon MQ|AppSync' },
+      'AWS Cost Management': { chapters: ['cost', 'gap_closure'], kwCat: 'Security & DR', qTerm: 'Savings Plans|Cost Explorer|Budgets|Cost Anomaly|Cost and Usage' },
+      'Compute': { chapters: ['compute', 'gap_closure'], kwCat: 'Compute & ELB', qTerm: 'EC2|Auto Scaling|Batch|Beanstalk|Outposts|Wavelength|Placement Group' },
+      'Containers': { chapters: ['decoupling', 'compute', 'gap_closure'], kwCat: 'Compute & ELB', qTerm: 'ECS|EKS|Fargate|ECR|App Runner' },
+      'Database': { chapters: ['databases', 'gap_closure'], kwCat: 'Databases', qTerm: 'RDS|Aurora|DynamoDB|ElastiCache|Redshift|Neptune|DocumentDB|Keyspaces|QLDB' },
+      'Developer Tools': { chapters: ['gap_closure', 'lambda'], kwCat: 'Serverless & Data', qTerm: 'X-Ray' },
+      'Front-End Web and Mobile': { chapters: ['lambda', 'gap_closure'], kwCat: 'Serverless & Data', qTerm: 'API Gateway|Amplify|Pinpoint|Device Farm' },
+      'Machine Learning': { chapters: ['gap_closure', 'keyword_decoder'], kwCat: 'Serverless & Data', qTerm: 'Textract|Comprehend|Rekognition|SageMaker|Kendra|Polly|Transcribe|Fraud Detector|Lex|Forecast|Translate' },
+      'Management and Governance': { chapters: ['security', 'cost', 'gap_closure'], kwCat: 'Security & DR', qTerm: 'CloudWatch|CloudTrail|Config|Organizations|Control Tower|Systems Manager|SSM|Trusted Advisor|Compute Optimizer|CloudFormation|Prometheus|Grafana|License Manager' },
+      'Media Services': { chapters: ['gap_closure', 'decoupling'], kwCat: 'Serverless & Data', qTerm: 'Transcoder|Kinesis Video' },
+      'Migration and Transfer': { chapters: ['storage', 'gap_closure'], kwCat: 'Storage & S3', qTerm: 'DataSync|DMS|Snow|Transfer Family|Application Migration|MGN|Discovery' },
+      'Networking and Content Delivery': { chapters: ['vpc', 'gap_closure'], kwCat: 'Networking', qTerm: 'VPC|CloudFront|Route 53|Transit Gateway|Direct Connect|PrivateLink|Global Accelerator|ELB|ALB|NLB|GWLB|Client VPN|Site-to-Site VPN' },
+      'Security, Identity, and Compliance': { chapters: ['security', 'gap_closure'], kwCat: 'Security & DR', qTerm: 'IAM|KMS|WAF|Shield|GuardDuty|Macie|Inspector|Secrets Manager|Cognito|Identity Center|SCP|ACM|Firewall|Detective|Artifact|Audit Manager' },
+      'Serverless': { chapters: ['lambda', 'decoupling'], kwCat: 'Serverless & Data', qTerm: 'Lambda|Fargate|API Gateway|EventBridge|Step Functions|SQS|SNS' },
+      'Storage': { chapters: ['s3', 'storage', 'gap_closure'], kwCat: 'Storage & S3', qTerm: 'S3|EBS|EFS|FSx|Storage Gateway|Glacier|Backup|Instance Store' }
+    };
+    const TASK_SCORES_KEY = 'aws_saa_c03_task_scores_v1';
+    function loadTaskScores() {
+      try { return JSON.parse(localStorage.getItem(TASK_SCORES_KEY)) || {}; } catch { return {}; }
+    }
+    function getQuestionsByTask(taskId) {
+      const out = { total: 0, byExam: [] };
+      Object.values(window.SAA_EXAMS || {}).forEach((ex, i) => {
+        const ids = ex.questions.filter(q => q.task === taskId).map(q => q.id);
+        out.total += ids.length;
+        if (ids.length) out.byExam.push(`Ex${i + 1}: ${ids.length}`);
+      });
+      return out;
+    }
+    function getServiceSearchTerm(svcName) {
+      const paren = svcName.match(/\(([^)]+)\)/);
+      if (paren && paren[1].length <= 16 && !paren[1].toLowerCase().includes('with ') && !paren[1].toLowerCase().includes('for ')) {
+        return paren[1].replace(/^(Amazon|AWS)\s+/i, '').trim();
+      }
+      return svcName.replace(/\s*\([^)]*\)/g, '').replace(/^(Amazon|AWS)\s+/i, '').trim();
+    }
+    function countMatchingQuestions(termExpr) {
+      const terms = termExpr.toLowerCase().split('|').map(s => s.trim()).filter(Boolean);
+      let n = 0;
+      Object.values(window.SAA_EXAMS || {}).forEach(ex => {
+        ex.questions.forEach(q => {
+          const hay = (q.prompt + ' ' + q.rationale + ' ' + q.options.map(o => o.text).join(' ')).toLowerCase();
+          if (terms.some(t => hay.includes(t))) n++;
+        });
+      });
+      return n;
+    }
+    function renderChapterPills(chapIds) {
+      return (chapIds || []).map(cid => {
+        const idx = CHAPTERS.findIndex(c => c.id === cid);
+        if (idx < 0) return '';
+        const shortTitle = CHAPTERS[idx].title.split('(')[0].trim();
+        return `<button type="button" class="map-pill read" data-jump-chap="${idx}">Ch ${String(idx + 1).padStart(2, '0')}: ${escHtml(shortTitle)}</button>`;
+      }).join('');
+    }
+    const MASTERY_KEY = 'aws_saa_c03_rubric_mastery_v1';
+    const rubricState = {
+      mastered: new Set((() => { try { return JSON.parse(localStorage.getItem(MASTERY_KEY)) || []; } catch { return []; } })()),
+      filter: 'all',
+      view: 'all',
+      query: ''
+    };
+    function saveMastery() {
+      try { localStorage.setItem(MASTERY_KEY, JSON.stringify(Array.from(rubricState.mastered))); } catch {}
+    }
+    function getAllRubricIds() {
+      const ids = [];
+      OFFICIAL_RUBRIC.tasks.forEach(t => {
+        t.knowledge.forEach((_, i) => ids.push(`${t.id}_k_${i}`));
+        t.skills.forEach((_, i) => ids.push(`${t.id}_s_${i}`));
+      });
+      Object.entries(OFFICIAL_RUBRIC.categories).forEach(([cat, svcs]) => {
+        svcs.forEach((_, i) => ids.push(`svc_${cat}_${i}`));
+      });
+      return ids;
+    }
+    function escHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function renderRubricChecklist() {
+      const allIds = getAllRubricIds();
+      const masteredTotal = allIds.filter(id => rubricState.mastered.has(id)).length;
+      const pct = allIds.length ? Math.round((masteredTotal / allIds.length) * 100) : 0;
+
+      const domBuckets = { '1': [0, 0], '2': [0, 0], '3': [0, 0], '4': [0, 0] };
+      OFFICIAL_RUBRIC.tasks.forEach(t => {
+        const d = t.id.charAt(1);
+        t.knowledge.forEach((_, i) => { domBuckets[d][1]++; if (rubricState.mastered.has(`${t.id}_k_${i}`)) domBuckets[d][0]++; });
+        t.skills.forEach((_, i) => { domBuckets[d][1]++; if (rubricState.mastered.has(`${t.id}_s_${i}`)) domBuckets[d][0]++; });
+      });
+      let svcDone = 0, svcTotal = 0;
+      Object.entries(OFFICIAL_RUBRIC.categories).forEach(([cat, svcs]) => {
+        svcs.forEach((_, i) => { svcTotal++; if (rubricState.mastered.has(`svc_${cat}_${i}`)) svcDone++; });
+      });
+
+      const q = rubricState.query.trim().toLowerCase();
+      const matchItem = (id, text) => {
+        const isM = rubricState.mastered.has(id);
+        if (rubricState.filter === 'unmastered' && isM) return false;
+        if (rubricState.filter === 'mastered' && !isM) return false;
+        if (q && !text.toLowerCase().includes(q)) return false;
+        return true;
+      };
+
+      let tasksHtml = '';
+      if (rubricState.view === 'all' || rubricState.view === 'tasks') {
+        OFFICIAL_RUBRIC.tasks.forEach(t => {
+          const tIds = [
+            ...t.knowledge.map((_, i) => `${t.id}_k_${i}`),
+            ...t.skills.map((_, i) => `${t.id}_s_${i}`)
+          ];
+          const tDone = tIds.filter(id => rubricState.mastered.has(id)).length;
+          const kItems = t.knowledge.map((txt, i) => ({ id: `${t.id}_k_${i}`, txt })).filter(x => matchItem(x.id, t.id + ' ' + t.title + ' ' + x.txt));
+          const sItems = t.skills.map((txt, i) => ({ id: `${t.id}_s_${i}`, txt })).filter(x => matchItem(x.id, t.id + ' ' + t.title + ' ' + x.txt));
+          if (!kItems.length && !sItems.length) return;
+          const allChecked = tDone === tIds.length;
+          const tMap = RUBRIC_TASK_MAP[t.id] || { chapters: [], kwCat: '' };
+          const qInfo = getQuestionsByTask(t.id);
+          const simScores = loadTaskScores();
+          const simRec = simScores[t.id];
+          const simPill = simRec
+            ? `<span class="pill" style="border-color:${simRec.pct >= 72 ? 'var(--success)' : 'var(--danger)'}; color:${simRec.pct >= 72 ? 'var(--success-bright)' : '#ff7b72'};">Sim Best: ${simRec.pct}% (${simRec.c}/${simRec.t})</span>`
+            : '';
+          tasksHtml += `
+            <section class="rubric-card">
+              <div class="rubric-card-head">
+                <div>
+                  <div style="font-size:11px; color:var(--text-secondary); margin-bottom:2px;">${escHtml(t.domain)}</div>
+                  <div class="rubric-card-title"><span style="font-family:var(--font-mono); color:var(--aws-orange);">${t.id}</span> &middot; ${escHtml(t.title)}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  ${simPill}
+                  <span class="pill ${allChecked ? 'accent' : ''}" style="${allChecked ? 'border-color:var(--success); color:var(--success-bright);' : ''}">${tDone} / ${tIds.length} Mastered</span>
+                  <button type="button" class="btn" data-toggle-group="${t.id}">${allChecked ? 'Uncheck Task' : 'Check All in Task'}</button>
+                </div>
+              </div>
+              <div class="map-bar">
+                <span class="map-label">Readings:</span>
+                ${renderChapterPills(tMap.chapters)}
+                <span class="map-label" style="margin-left:4px;">Practice:</span>
+                <a class="map-pill drill" href="saa-c03-exam-simulator.html?task=${t.id}">Drill ${qInfo.total} Mock Qs (${qInfo.byExam.join(' · ')}) &rarr;</a>
+                ${tMap.kwCat ? `<a class="map-pill kw" href="saa-c03-keyword-decoder.html?cat=${encodeURIComponent(tMap.kwCat)}">Keywords: ${escHtml(tMap.kwCat)}</a>` : ''}
+              </div>
+              ${kItems.length ? `<div class="rubric-subhead">Knowledge of (${kItems.length})</div><div class="chk-list">${kItems.map(x => `<label class="chk-item ${rubricState.mastered.has(x.id) ? 'mastered' : ''}"><input type="checkbox" data-rubric-id="${x.id}" ${rubricState.mastered.has(x.id) ? 'checked' : ''}><span>${escHtml(x.txt)}</span></label>`).join('')}</div>` : ''}
+              ${sItems.length ? `<div class="rubric-subhead">Skills in (${sItems.length})</div><div class="chk-list">${sItems.map(x => `<label class="chk-item ${rubricState.mastered.has(x.id) ? 'mastered' : ''}"><input type="checkbox" data-rubric-id="${x.id}" ${rubricState.mastered.has(x.id) ? 'checked' : ''}><span>${escHtml(x.txt)}</span></label>`).join('')}</div>` : ''}
+            </section>`;
+        });
+      }
+
+      let svcsHtml = '';
+      if (rubricState.view === 'all' || rubricState.view === 'services') {
+        Object.entries(OFFICIAL_RUBRIC.categories).forEach(([cat, svcs]) => {
+          const cIds = svcs.map((_, i) => `svc_${cat}_${i}`);
+          const cDone = cIds.filter(id => rubricState.mastered.has(id)).length;
+          const visible = svcs.map((name, i) => ({ id: `svc_${cat}_${i}`, name })).filter(x => matchItem(x.id, cat + ' ' + x.name));
+          if (!visible.length) return;
+          const allChecked = cDone === cIds.length;
+          const cMap = RUBRIC_CAT_MAP[cat] || { chapters: ['gap_closure'], kwCat: '', qTerm: '' };
+          const catQCount = cMap.qTerm ? countMatchingQuestions(cMap.qTerm) : 0;
+          svcsHtml += `
+            <section class="rubric-card">
+              <div class="rubric-card-head">
+                <div class="rubric-card-title">Appendix Services: ${escHtml(cat)}</div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="pill" style="${allChecked ? 'border-color:var(--success); color:var(--success-bright);' : ''}">${cDone} / ${cIds.length} Mastered</span>
+                  <button type="button" class="btn" data-toggle-cat="${escHtml(cat)}">${allChecked ? 'Uncheck Category' : 'Check All'}</button>
+                </div>
+              </div>
+              <div class="map-bar">
+                <span class="map-label">Readings:</span>
+                ${renderChapterPills(cMap.chapters)}
+                ${catQCount ? `<a class="map-pill drill" href="saa-c03-exam-simulator.html?q=${encodeURIComponent(cMap.qTerm)}&label=${encodeURIComponent(cat)}">Drill ${catQCount} Related Qs &rarr;</a>` : ''}
+                ${cMap.kwCat ? `<a class="map-pill kw" href="saa-c03-keyword-decoder.html?cat=${encodeURIComponent(cMap.kwCat)}">Keywords</a>` : ''}
+              </div>
+              <div class="svc-grid">
+                ${visible.map(x => {
+                  const sTerm = getServiceSearchTerm(x.name);
+                  const sq = countMatchingQuestions(sTerm);
+                  const isM = rubricState.mastered.has(x.id);
+                  return `<div class="svc-row ${isM ? 'mastered' : ''}">
+                    <label class="svc-left"><input type="checkbox" data-rubric-id="${escHtml(x.id)}" ${isM ? 'checked' : ''}><span class="svc-name">${escHtml(x.name)}</span></label>
+                    ${sq ? `<a class="svc-q-link" href="saa-c03-exam-simulator.html?q=${encodeURIComponent(sTerm)}&label=${encodeURIComponent(x.name)}" title="Drill ${sq} mock question(s) covering ${escHtml(x.name)}">${sq} Q${sq > 1 ? 's' : ''}</a>` : ''}
+                  </div>`;
+                }).join('')}
+              </div>
+            </section>`;
+        });
+      }
+
+      const container = document.getElementById('rubricMount');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="rubric-hud">
+          <div class="rubric-hud-top">
+            <div>
+              <strong style="font-size:15px;">Official SAA-C03 Mastery Tracker (100% Exam Guide Coverage)</strong>
+              <div style="font-size:12px; color:var(--text-secondary);">Checkmark each official Knowledge, Skill, and In-Scope Service as you master it (auto-saved locally).</div>
+            </div>
+            <strong style="font-family:var(--font-mono); font-size:16px; color:var(--success-bright);">${masteredTotal} / ${allIds.length} (${pct}%)</strong>
+          </div>
+          <div class="progress-track" style="height:8px;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          <div class="rubric-stats">
+            <span class="pill">D1 Secure (30%): ${domBuckets['1'][0]}/${domBuckets['1'][1]}</span>
+            <span class="pill">D2 Resilient (26%): ${domBuckets['2'][0]}/${domBuckets['2'][1]}</span>
+            <span class="pill">D3 Perf (24%): ${domBuckets['3'][0]}/${domBuckets['3'][1]}</span>
+            <span class="pill">D4 Cost (20%): ${domBuckets['4'][0]}/${domBuckets['4'][1]}</span>
+            <span class="pill accent">130 Services: ${svcDone}/${svcTotal}</span>
+          </div>
+          <div class="rubric-controls">
+            <input type="search" id="rubricSearchInput" class="rubric-search" value="${escHtml(rubricState.query)}" placeholder="Filter rubric topics or AWS services (e.g. KMS, IPv6, DAX, Iceberg)...">
+            <button type="button" class="btn ${rubricState.filter === 'all' ? 'active-flt' : ''}" data-rflt="all">All</button>
+            <button type="button" class="btn ${rubricState.filter === 'unmastered' ? 'active-flt' : ''}" data-rflt="unmastered">Unmastered</button>
+            <button type="button" class="btn ${rubricState.filter === 'mastered' ? 'active-flt' : ''}" data-rflt="mastered">Mastered</button>
+            <button type="button" class="btn ${rubricState.view === 'all' ? 'active-flt' : ''}" data-rview="all">Tasks + Services</button>
+            <button type="button" class="btn ${rubricState.view === 'tasks' ? 'active-flt' : ''}" data-rview="tasks">14 Tasks Only</button>
+            <button type="button" class="btn ${rubricState.view === 'services' ? 'active-flt' : ''}" data-rview="services">130 Services Only</button>
+            <button type="button" class="btn" id="btnResetRubric" style="color:#ff7b72; border-color:rgba(248,81,73,0.4);">Reset</button>
+          </div>
+        </div>
+        ${tasksHtml}
+        ${svcsHtml}
+        ${(!tasksHtml && !svcsHtml) ? '<div class="rubric-card"><p style="color:var(--text-secondary);">No rubric items match the current filter.</p></div>' : ''}
+      `;
+
+      const sInp = document.getElementById('rubricSearchInput');
+      if (sInp) {
+        sInp.oninput = (e) => {
+          const pos = e.target.selectionStart;
+          rubricState.query = e.target.value;
+          renderRubricChecklist();
+          const next = document.getElementById('rubricSearchInput');
+          if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+        };
+      }
+      container.querySelectorAll('[data-rflt]').forEach(b => {
+        b.onclick = () => { rubricState.filter = b.dataset.rflt; renderRubricChecklist(); };
+      });
+      container.querySelectorAll('[data-rview]').forEach(b => {
+        b.onclick = () => { rubricState.view = b.dataset.rview; renderRubricChecklist(); };
+      });
+      container.querySelectorAll('input[data-rubric-id]').forEach(cb => {
+        cb.onchange = () => {
+          const id = cb.dataset.rubricId;
+          if (cb.checked) rubricState.mastered.add(id); else rubricState.mastered.delete(id);
+          saveMastery();
+          renderRubricChecklist();
+        };
+      });
+      container.querySelectorAll('[data-toggle-group]').forEach(btn => {
+        btn.onclick = () => {
+          const t = OFFICIAL_RUBRIC.tasks.find(x => x.id === btn.dataset.toggleGroup);
+          if (!t) return;
+          const ids = [...t.knowledge.map((_, i) => `${t.id}_k_${i}`), ...t.skills.map((_, i) => `${t.id}_s_${i}`)];
+          const allOn = ids.every(id => rubricState.mastered.has(id));
+          ids.forEach(id => allOn ? rubricState.mastered.delete(id) : rubricState.mastered.add(id));
+          saveMastery();
+          renderRubricChecklist();
+        };
+      });
+      container.querySelectorAll('[data-toggle-cat]').forEach(btn => {
+        btn.onclick = () => {
+          const cat = btn.dataset.toggleCat;
+          const svcs = OFFICIAL_RUBRIC.categories[cat] || [];
+          const ids = svcs.map((_, i) => `svc_${cat}_${i}`);
+          const allOn = ids.every(id => rubricState.mastered.has(id));
+          ids.forEach(id => allOn ? rubricState.mastered.delete(id) : rubricState.mastered.add(id));
+          saveMastery();
+          renderRubricChecklist();
+        };
+      });
+      container.querySelectorAll('[data-jump-chap]').forEach(btn => {
+        btn.onclick = () => {
+          state.index = Number(btn.dataset.jumpChap);
+          stopAudio();
+          renderAll();
+        };
+      });
+      const rst = document.getElementById('btnResetRubric');
+      if (rst) {
+        rst.onclick = () => {
+          if (!confirm('Reset all rubric mastery checkmarks?')) return;
+          rubricState.mastered.clear();
+          saveMastery();
+          renderRubricChecklist();
+        };
+      }
+    }
 
     const READ_KEY = 'aws_saa_c03_wp_reader_done_v1';
     const state = {
@@ -650,10 +1116,21 @@
       const ch = CHAPTERS[state.index];
       const temp = document.createElement('div');
       const parts = [ch.title + '. ' + ch.summary];
-      ch.sections.forEach(s => {
-        parts.push(s.heading + '.');
-        s.bullets.forEach(b => { temp.innerHTML = b; parts.push(temp.textContent); });
-      });
+      if (ch.type === 'rubric') {
+        const unmastered = [];
+        OFFICIAL_RUBRIC.tasks.forEach(t => {
+          t.skills.forEach((sk, i) => {
+            if (!rubricState.mastered.has(`${t.id}_s_${i}`)) unmastered.push(`${t.id}: ${sk}`);
+          });
+        });
+        if (!unmastered.length) parts.push('Congratulations! You have mastered every official SAA-C03 rubric skill.');
+        else parts.push(`Reading your next ${Math.min(12, unmastered.length)} unmastered official rubric skills. ` + unmastered.slice(0, 12).join('. '));
+      } else {
+        ch.sections.forEach(s => {
+          parts.push(s.heading + '.');
+          s.bullets.forEach(b => { temp.innerHTML = b; parts.push(temp.textContent); });
+        });
+      }
       parts.push('Exam trap to remember: ' + ch.trap);
       const u = new SpeechSynthesisUtterance(parts.join(' '));
       u.rate = Number(document.getElementById('speechRate').value || 1.05);
@@ -689,6 +1166,8 @@
       btnDone.textContent = isDone ? 'Completed ✓' : 'Mark Chapter Read';
 
       document.getElementById('btnPrevChap').disabled = state.index === 0;
+      const retRubric = document.getElementById('btnReturnRubric');
+      if (retRubric) retRubric.style.display = ch.type === 'rubric' ? 'none' : 'inline-flex';
       document.getElementById('btnNextChap').disabled = state.index === CHAPTERS.length - 1;
 
       const body = document.getElementById('articleBody');
@@ -705,7 +1184,7 @@
             ${ch.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">Official AWS Doc: ${l.label} &nearr;</a>`).join('')}
           </div>
         </div>
-        ${ch.sections.map(s => `
+        ${ch.type === 'rubric' ? '<div id="rubricMount"></div>' : ch.sections.map(s => `
           <section class="section-card">
             <h3>${s.heading}</h3>
             <ul>${s.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
@@ -716,6 +1195,7 @@
           <p>${ch.trap}</p>
         </div>
       `;
+      if (ch.type === 'rubric') renderRubricChecklist();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -732,6 +1212,18 @@
     document.getElementById('btnPrevChap').onclick = () => { if (state.index > 0) { state.index--; stopAudio(); renderAll(); } };
     document.getElementById('btnNextChap').onclick = () => { if (state.index < CHAPTERS.length - 1) { state.index++; stopAudio(); renderAll(); } };
 
+    const goRubric = () => {
+      const idx = CHAPTERS.findIndex(c => c.id === 'official_rubric');
+      if (idx >= 0) { state.index = idx; stopAudio(); renderAll(); }
+    };
+    const jumpBtn = document.getElementById('btnJumpRubric');
+    if (jumpBtn) jumpBtn.onclick = goRubric;
+    const retRubricBtn = document.getElementById('btnReturnRubric');
+    if (retRubricBtn) retRubricBtn.onclick = goRubric;
+    if (window.location.hash === '#rubric') {
+      const idx = CHAPTERS.findIndex(c => c.id === 'official_rubric');
+      if (idx >= 0) state.index = idx;
+    }
     renderAll();
   </script>
 </body>

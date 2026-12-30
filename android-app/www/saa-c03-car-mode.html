@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AWS SAA-C03 Hands-Free Car Mode</title>
+  <style>
+    :root {
+      --bg-canvas: #090c10;
+      --bg-surface: #12171e;
+      --bg-elevated: #1a212b;
+      --border-default: #2d3643;
+      --border-strong: #485465;
+      --text-primary: #f5f8fc;
+      --text-secondary: #98a4b3;
+      --aws-orange: #ff9900;
+      --aws-orange-dim: rgba(255, 153, 0, 0.16);
+      --accent-blue: #58a6ff;
+      --accent-blue-dim: rgba(88, 166, 255, 0.16);
+      --success: #2ea043;
+      --success-bright: #3fb950;
+      --success-dim: rgba(46, 160, 67, 0.18);
+      --danger: #f85149;
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding: env(safe-area-inset-top, 14px) 16px 40px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell { max-width: 820px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border-default); margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      padding: 6px 10px; border-radius: 8px; background: var(--aws-orange-dim);
+      border: 1px solid var(--aws-orange); color: var(--aws-orange);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--text-secondary); }
+
+    .status-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+    }
+    .pill {
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      padding: 4px 9px; border-radius: 999px; background: var(--bg-surface);
+      border: 1px solid var(--border-default); color: var(--text-secondary);
+    }
+    .pill.on { border-color: var(--success); color: var(--success-bright); background: var(--success-dim); }
+    .pill.accent { border-color: var(--aws-orange); color: var(--aws-orange); background: var(--aws-orange-dim); }
+
+    .safety-banner {
+      background: rgba(255, 153, 0, 0.09); border: 1px solid rgba(255, 153, 0, 0.4);
+      border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #ffd699;
+      margin-bottom: 16px;
+    }
+
+    /* Mode Selector */
+    .deck-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px; margin-bottom: 14px;
+    }
+    .deck-btn {
+      text-align: left; padding: 12px 13px; border-radius: 10px; cursor: pointer;
+      background: var(--bg-surface); border: 1px solid var(--border-default); color: var(--text-primary);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .deck-btn:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
+    .deck-btn.active {
+      background: var(--aws-orange-dim); border-color: var(--aws-orange);
+      box-shadow: inset 0 0 0 1px var(--aws-orange);
+    }
+    .deck-btn strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+    .deck-btn span { font-size: 11.5px; color: var(--text-secondary); }
+
+    /* Now Playing Cockpit */
+    .cockpit {
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+    }
+    .phase-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .phase-tag {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
+      padding: 4px 10px; border-radius: 6px; background: var(--bg-elevated);
+      border: 1px solid var(--border-default); color: var(--accent-blue); text-transform: uppercase;
+    }
+    .phase-tag.thinking { background: var(--aws-orange-dim); border-color: var(--aws-orange); color: var(--aws-orange); }
+    .phase-tag.answer { background: var(--success-dim); border-color: var(--success); color: var(--success-bright); }
+
+    .item-meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
+    .prompt-display {
+      font-size: 19px; font-weight: 600; color: var(--text-primary);
+      margin-bottom: 14px; min-height: 76px;
+    }
+    .answer-display {
+      padding: 14px 16px; border-radius: 10px; background: var(--bg-canvas);
+      border: 1px solid var(--border-default); font-size: 16px; color: var(--success-bright);
+      font-weight: 600; min-height: 64px; margin-bottom: 14px;
+    }
+    .answer-display.hidden-ans { color: var(--text-secondary); font-weight: 500; font-style: italic; }
+    .trap-line { display: block; margin-top: 6px; font-size: 13.5px; color: #ff9e98; font-weight: 500; }
+
+    .countdown-track {
+      height: 8px; background: var(--bg-canvas); border-radius: 999px;
+      overflow: hidden; border: 1px solid var(--border-default); margin-bottom: 18px;
+    }
+    .countdown-fill {
+      height: 100%; width: 0%; background: var(--aws-orange);
+      transition: width 0.1s linear;
+    }
+
+    /* Giant Drive-Safe Controls */
+    .big-controls {
+      display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px;
+    }
+    .ctrl-big {
+      min-height: 72px; border-radius: 12px; border: 1px solid var(--border-strong);
+      background: var(--bg-elevated); color: var(--text-primary);
+      font-size: 16px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .ctrl-big:active { transform: scale(0.98); }
+    .ctrl-big.primary {
+      background: var(--aws-orange); border-color: var(--aws-orange); color: #090c10;
+      font-size: 19px;
+    }
+    .ctrl-big.primary.playing {
+      background: var(--success); border-color: var(--success); color: #ffffff;
+    }
+    .ctrl-sub { font-size: 11px; font-weight: 500; opacity: 0.85; font-family: var(--font-mono); }
+
+    /* Parked Configuration Panel */
+    .settings-panel {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+    }
+    .settings-panel h2 {
+      font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-secondary); margin-bottom: 12px;
+    }
+    .settings-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;
+    }
+    .field label {
+      display: block; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 4px;
+    }
+    .field select, .field button {
+      width: 100%; padding: 9px 10px; border-radius: 8px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      color: var(--text-primary); font-size: 13px; cursor: pointer;
+    }
+    .field button.toggled {
+      border-color: var(--accent-blue); background: var(--accent-blue-dim); color: #a5d6ff; font-weight: 600;
+    }
+
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border-default);
+      color: var(--text-primary); text-decoration: none; font-size: 12px; font-weight: 500;
+    }
+    .nav-btn:hover { border-color: var(--aws-orange); color: var(--aws-orange); }
+    .car-toggle {
+      display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px;
+      border-radius: 999px; background: var(--aws-orange-dim); border: 1px solid var(--aws-orange);
+      color: var(--aws-orange); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .car-toggle:hover { background: rgba(255, 153, 0, 0.24); }
+    .car-switch {
+      width: 38px; height: 22px; border-radius: 999px; background: var(--aws-orange);
+      position: relative; flex-shrink: 0;
+    }
+    .car-switch::after {
+      content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+      border-radius: 50%; background: #090c10; transform: translateX(16px);
+    }
+
+    .mp3-box {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 14px 16px; font-size: 12.5px; color: var(--text-secondary);
+    }
+    .mp3-box strong { color: var(--text-primary); }
+    .mp3-list { margin-top: 8px; display: grid; gap: 6px; }
+    .mp3-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 6px; background: var(--bg-canvas);
+      border: 1px solid var(--border-default); color: var(--text-primary); font-family: var(--font-mono); font-size: 11.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="badge">CAR MODE</span>
+        <div>
+          <h1>AWS SAA-C03 Hands-Free Drive Mode</h1>
+          <p>Auto-Advancing Active Recall &middot; Steering-Wheel Media Controls &middot; Wake Lock</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="car-toggle" id="btnExitCarMode" aria-pressed="true" title="Turn Car Mode OFF and return to normal study mode">
+          <span>Car Mode: ON</span>
+          <span class="car-switch" aria-hidden="true"></span>
+        </button>
+        <a href="index.html?car=0" class="nav-btn" id="linkSuiteHome">Suite Home</a>
+        <a href="saa-c03-exam-simulator.html" class="nav-btn">Simulator</a>
+        <a href="saa-c03-whitepaper-reader.html#rubric" class="nav-btn">Rubric</a>
+      </div>
+    </header>
+
+    <div class="safety-banner">
+      <strong>Drive Safe:</strong> Configure your deck and pause timer while parked, tap <strong>START DRIVE SESSION</strong> once, then keep your eyes on the road. Use your car's steering-wheel <strong>Play/Pause</strong>, <strong>Next</strong>, and <strong>Previous</strong> buttons to control playback hands-free.
+    </div>
+
+    <div class="status-row">
+      <span class="pill" id="wakeStatus">Wake Lock: Standby</span>
+      <span class="pill" id="mediaStatus">Bluetooth / Steering Controls: Ready</span>
+      <span class="pill accent" id="deckCountPill">74 Items Loaded</span>
+    </div>
+
+    <div class="deck-grid" id="deckGrid">
+      <button type="button" class="deck-btn active" data-deck="keywords">
+        <strong>1. Keyword Rapid-Fire</strong>
+        <span>80 Exam Trigger Phrases (Best for Driving)</span>
+      </button>
+      <button type="button" class="deck-btn" data-deck="scenarios">
+        <strong>2. Exam Scenario Quiz</strong>
+        <span>260 Qs &middot; Filter by Exam, Domain, or Weak Task</span>
+      </button>
+      <button type="button" class="deck-btn" data-deck="rubric">
+        <strong>3. Unmastered Rubric</strong>
+        <span>Only Skills You Haven't Checked Off Yet</span>
+      </button>
+      <button type="button" class="deck-btn" data-deck="chapters">
+        <strong>4. Whitepaper Podcast</strong>
+        <span>13 Chapters Back-to-Back Crash Course</span>
+      </button>
+    </div>
+
+    <section class="cockpit">
+      <div class="phase-row">
+        <span class="phase-tag" id="phaseTag">READY</span>
+        <span class="item-meta" id="itemCounter">Item 1 of 74</span>
+      </div>
+
+      <div class="prompt-display" id="promptDisplay">Select a deck and tap START DRIVE SESSION.</div>
+      <div class="answer-display hidden-ans" id="answerDisplay">Answer reveals automatically after your think pause.</div>
+
+      <div class="countdown-track">
+        <div class="countdown-fill" id="countdownFill"></div>
+      </div>
+
+      <div class="big-controls">
+        <button type="button" class="ctrl-big" id="btnRepeat">
+          <span>REPEAT</span>
+          <span class="ctrl-sub">Prev Track</span>
+        </button>
+        <button type="button" class="ctrl-big primary" id="btnPlayPause">
+          <span id="playLabel">START DRIVE SESSION</span>
+          <span class="ctrl-sub" id="playSub">Auto-Advance Hands-Free</span>
+        </button>
+        <button type="button" class="ctrl-big" id="btnNext">
+          <span>NEXT</span>
+          <span class="ctrl-sub">Next Track</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="settings-panel">
+      <h2>Session Settings (Configure While Parked)</h2>
+      <div class="settings-grid">
+        <div class="field" id="subFilterField">
+          <label for="subFilterSelect">Deck Filter</label>
+          <select id="subFilterSelect"></select>
+        </div>
+        <div class="field">
+          <label for="pauseSecSelect">Think Pause Before Answer</label>
+          <select id="pauseSecSelect">
+            <option value="2">2 Seconds (Blitz)</option>
+            <option value="4" selected>4 Seconds (Recommended)</option>
+            <option value="6">6 Seconds (Deep Recall)</option>
+            <option value="8">8 Seconds (Hard Scenarios)</option>
+            <option value="10">10 Seconds (Full Think)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rateSelect">Voice Speed</label>
+          <select id="rateSelect">
+            <option value="0.9">0.9x (Relaxed)</option>
+            <option value="1.0" selected>1.0x (Natural)</option>
+            <option value="1.15">1.15x (Crisp)</option>
+            <option value="1.3">1.3x (Fast Review)</option>
+            <option value="1.45">1.45x (Speed Blitz)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="voiceSelect">Speech Voice</label>
+          <select id="voiceSelect"><option value="">System Default Voice</option></select>
+        </div>
+        <div class="field">
+          <label>Scenario Options</label>
+          <button type="button" id="btnToggleOptions" class="toggled">Full Question (Reads A/B/C/D)</button>
+        </div>
+        <div class="field">
+          <label>Order &amp; Sonic SFX</label>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="btnShuffle" style="flex:1;">Sequential</button>
+            <button type="button" id="btnToggleSfx" style="flex:1;">Sonic SFX: ON</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mp3-box">
+      <strong>Screen-Off / Android Auto Tip:</strong> Mobile browsers can suspend Web Speech if you lock your phone screen completely. For pocket or Android Auto playback with the screen off, copy the 4 generated Neural MP3 episodes from your project's <code>commute-audio/</code> folder onto your phone:
+      <div class="mp3-list">
+        <div class="mp3-item"><span>01-SAA-C03-74-Keyword-Rapid-Fire.mp3</span><span>Active Recall + 4s Pauses</span></div>
+        <div class="mp3-item"><span>02-SAA-C03-25-Blind-Spots-Crash-Course.mp3</span><span>All 25 Marathon Gaps</span></div>
+        <div class="mp3-item"><span>03-SAA-C03-Practice-Exam-03-Audio-Drill.mp3</span><span>65 Gap-Closure Scenarios</span></div>
+        <div class="mp3-item"><span>04-SAA-C03-Top-10-Tie-Breakers-and-Hard-Limits.mp3</span><span>Exam-Day Speed Blitz</span></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="saa-tts-polyfill.js"></script>
+  <script src="sonic-sfx.js"></script>
+  <script src="saa-exam-data.js"></script>
+  <script src="saa-car-data.js"></script>
+  <script>
+    const CAR_STATE_KEY = 'aws_saa_c03_car_mode_v1';
+    const MASTERY_KEY = 'aws_saa_c03_rubric_mastery_v1';
+    const TASK_SCORES_KEY = 'aws_saa_c03_task_scores_v1';
+    const READ_KEY = 'aws_saa_c03_wp_reader_done_v1';
+
+    const state = {
+      deck: 'keywords',
+      subFilter: 'ALL',
+      items: [],
+      index: 0,
+      playing: false,
+      readOptions: true,
+      shuffled: false,
+      pauseSec: 4,
+      rate: 1.0,
+      voiceURI: '',
+      runToken: 0,
+      timerHandle: null,
+      wakeLock: null,
+      audioCtx: null,
+      keepAliveAudio: null
+    };
+
+    function cleanSpeech(str) {
+      return String(str || '')
+        .replace(/\*\*/g, '')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/→|&rarr;/g, ' to ')
+        .replace(/↔|&harr;/g, ' and ')
+        .replace(/&amp;/g, ' and ')
+        .replace(/≥/g, ' at least ')
+        .replace(/≤/g, ' up to ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // Sonic the Hedgehog 16-bit SFX cues (with WebAudio chime fallback)
+    function playChime(type) {
+      if (window.SonicSFX && typeof window.SonicSFX.play === 'function') {
+        window.SonicSFX.play(type === 'think' ? 'checkpoint' : 'ring');
+        return;
+      }
+      try {
+        if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+        const now = state.audioCtx.currentTime;
+        const notes = type === 'think' ? [523.25] : [587.33, 783.99];
+        notes.forEach((freq, i) => {
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.12);
+          gain.gain.setValueAtTime(0.001, now + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.07, now + i * 0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.24);
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.start(now + i * 0.12);
+          osc.stop(now + i * 0.12 + 0.26);
+        });
+      } catch {}
+    }
+
+    // Silent WAV keepalive so Bluetooth / steering-wheel MediaSession controls stay active
+    function createSilentAudio() {
+      if (state.keepAliveAudio) return state.keepAliveAudio;
+      const sampleRate = 8000;
+      const numSamples = sampleRate;
+      const buf = new ArrayBuffer(44 + numSamples);
+      const view = new DataView(buf);
+      const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + numSamples, true); writeStr(8, 'WAVE');
+      writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate, true);
+      view.setUint16(32, 1, true); view.setUint16(34, 8, true); writeStr(36, 'data'); view.setUint32(40, numSamples, true);
+      for (let i = 0; i < numSamples; i++) view.setUint8(44 + i, 128);
+      const blob = new Blob([buf], { type: 'audio/wav' });
+      const a = new Audio(URL.createObjectURL(blob));
+      a.loop = true;
+      a.volume = 0.01;
+      state.keepAliveAudio = a;
+      return a;
+    }
+
+    async function requestWakeLock() {
+      const pill = document.getElementById('wakeStatus');
+      try {
+        const nb = window.NativeTTS || window.RhelStudyBridge;
+        if (nb && typeof nb.setKeepScreenOn === 'function') {
+          nb.setKeepScreenOn(true);
+          pill.textContent = 'Wake Lock: ACTIVE (Native Android)';
+          pill.classList.add('on');
+        }
+      } catch {}
+      if (!('wakeLock' in navigator)) {
+        if (!pill.classList.contains('on')) pill.textContent = 'Wake Lock: Keep screen on manually';
+        return;
+      }
+      try {
+        state.wakeLock = await navigator.wakeLock.request('screen');
+        pill.textContent = 'Wake Lock: ACTIVE';
+        pill.classList.add('on');
+        state.wakeLock.addEventListener('release', () => {
+          pill.textContent = 'Wake Lock: Standby';
+          pill.classList.remove('on');
+        });
+      } catch {
+        pill.textContent = 'Wake Lock: Blocked by OS';
+      }
+    }
+
+    function releaseWakeLock() {
+      try {
+        const nb = window.NativeTTS || window.RhelStudyBridge;
+        if (nb && typeof nb.setKeepScreenOn === 'function') nb.setKeepScreenOn(false);
+      } catch {}
+      if (state.wakeLock) { try { state.wakeLock.release(); } catch {} state.wakeLock = null; }
+      const pill = document.getElementById('wakeStatus');
+      if (pill) { pill.textContent = 'Wake Lock: Standby'; pill.classList.remove('on'); }
+    }
+
+    function setupMediaSession() {
+      const ms = document.getElementById('mediaStatus');
+      if (!('mediaSession' in navigator)) {
+        ms.textContent = 'Bluetooth Controls: Unsupported in this browser';
+        return;
+      }
+      navigator.mediaSession.setActionHandler('play', () => { if (!state.playing) startPlayback(); });
+      navigator.mediaSession.setActionHandler('pause', () => { if (state.playing) pausePlayback(); });
+      navigator.mediaSession.setActionHandler('stop', () => pausePlayback());
+      navigator.mediaSession.setActionHandler('nexttrack', () => skipItem(1));
+      navigator.mediaSession.setActionHandler('previoustrack', () => repeatOrPrev());
+      ms.textContent = 'Steering / Bluetooth Media Controls: ACTIVE';
+      ms.classList.add('on');
+    }
+
+    function updateMediaMetadata(item) {
+      if (!('mediaSession' in navigator) || !item) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: item.shortTitle || `Item ${state.index + 1} of ${state.items.length}`,
+          artist: 'AWS SAA-C03 Car Mode',
+          album: item.album || state.deck.toUpperCase()
+        });
+        navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
+      } catch {}
+    }
+
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const sel = document.getElementById('voiceSelect');
+      const voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+      if (!voices.length) return;
+      const cur = state.voiceURI;
+      sel.innerHTML = '<option value="">System Default English Voice</option>';
+      voices.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.voiceURI === cur) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function populateSubFilter() {
+      const sel = document.getElementById('subFilterSelect');
+      sel.innerHTML = '';
+      if (state.deck === 'keywords') {
+        const cats = ['ALL', ...Array.from(new Set((window.SAA_CAR_RULES || []).map(r => r.cat)))];
+        cats.forEach(c => {
+          const o = document.createElement('option');
+          o.value = c;
+          o.textContent = c === 'ALL' ? 'All 80 Keyword Rules' : c;
+          sel.appendChild(o);
+        });
+      } else if (state.deck === 'scenarios') {
+        const opts = [
+          ['ALL', 'All 260 Exam Questions (Exams 01–04)'],
+          ['WEAK', 'Weak Official Tasks Only (< 72% in Simulator)'],
+          ['saa04', 'Practice Exam 04 (306-Q Blind-Spot & Networking Deep-Dive)'],
+          ['saa03', 'Practice Exam 03 (25 Blind Spots & Marathon Clues)'],
+          ['saa01', 'Practice Exam 01 (Core Architecture)'],
+          ['saa02', 'Practice Exam 02 (Advanced Multi-Service)'],
+          ['D1', 'Domain 1: Secure Architectures (30%)'],
+          ['D2', 'Domain 2: Resilient Architectures (26%)'],
+          ['D3', 'Domain 3: High-Performing Architectures (24%)'],
+          ['D4', 'Domain 4: Cost-Optimized Architectures (20%)']
+        ];
+        Object.entries(window.SAA_TASKS || {}).forEach(([tk, name]) => opts.push([tk, `${tk}: ${name}`]));
+        opts.forEach(([v, label]) => {
+          const o = document.createElement('option'); o.value = v; o.textContent = label; sel.appendChild(o);
+        });
+      } else if (state.deck === 'rubric') {
+        [['UNMASTERED', 'Unmastered Official Skills Only'], ['ALL', 'All 82 Official Rubric Skills']].forEach(([v, l]) => {
+          const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o);
+        });
+      } else {
+        [['UNREAD', 'Unread Chapters Only'], ['ALL', 'All 13 Whitepaper Chapters']].forEach(([v, l]) => {
+          const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o);
+        });
+      }
+      state.subFilter = sel.value;
+    }
+
+    function buildDeck() {
+      let list = [];
+      if (state.deck === 'keywords') {
+        const rules = (window.SAA_CAR_RULES || []).filter(r => state.subFilter === 'ALL' || r.cat === state.subFilter);
+        list = rules.map((r, i) => ({
+          album: `Keyword Rapid-Fire · ${r.cat}`,
+          shortTitle: `Rule ${i + 1}: ${r.cat}`,
+          promptDisplay: `When the exam says: ${r.trigger}`,
+          promptSpeech: `Rule ${i + 1}, ${r.cat}. When the exam says: ${r.trigger}.`,
+          answerDisplay: r.answer,
+          trapDisplay: `Ignore distractor: ${r.trap}`,
+          answerSpeech: `Choose: ${r.answer}. Ignore the distractor: ${r.trap}.`,
+          hasPause: true
+        }));
+      } else if (state.deck === 'scenarios') {
+        let taskScores = {};
+        try { taskScores = JSON.parse(localStorage.getItem(TASK_SCORES_KEY)) || {}; } catch {}
+        const weakTasks = new Set(Object.entries(taskScores).filter(([, st]) => st.pct < 72).map(([tk]) => tk));
+        Object.entries(window.SAA_EXAMS || {}).forEach(([eid, ex]) => {
+          ex.questions.forEach(q => {
+            if (state.subFilter === 'WEAK' && weakTasks.size && !weakTasks.has(q.task)) return;
+            if (['saa01', 'saa02', 'saa03', 'saa04'].includes(state.subFilter) && eid !== state.subFilter) return;
+            if (['D1', 'D2', 'D3', 'D4'].includes(state.subFilter) && q.domain !== state.subFilter) return;
+            if (state.subFilter.startsWith('T') && q.task !== state.subFilter) return;
+            const correctTexts = q.options.filter(o => q.answers.includes(o.key)).map(o => `Option ${o.key}: ${cleanSpeech(o.text)}`).join('. And ');
+            const optSpeech = state.readOptions ? ' ' + q.options.map(o => `Option ${o.key}: ${cleanSpeech(o.text)}`).join('. ') : '';
+            list.push({
+              album: `${ex.title} · ${q.task}`,
+              shortTitle: `${q.task} · Q${q.id}`,
+              promptDisplay: `[${q.task}] ${cleanSpeech(q.prompt)}`,
+              promptSpeech: `Question ${q.id}, ${q.task}. ${cleanSpeech(q.prompt)}.${optSpeech}`,
+              answerDisplay: correctTexts,
+              trapDisplay: cleanSpeech(q.rationale),
+              answerSpeech: `Answer: ${correctTexts}. Why: ${cleanSpeech(q.rationale)}`,
+              hasPause: true
+            });
+          });
+        });
+      } else if (state.deck === 'rubric') {
+        let mastered = new Set();
+        try { mastered = new Set(JSON.parse(localStorage.getItem(MASTERY_KEY)) || []); } catch {}
+        const skills = (window.SAA_CAR_SKILLS || []).filter(s => state.subFilter === 'ALL' || !mastered.has(s.id));
+        list = skills.map((s, i) => ({
+          album: `Official Rubric · ${s.task}`,
+          shortTitle: `${s.task}: ${s.taskTitle}`,
+          promptDisplay: `[${s.task} — ${s.taskTitle}] Can you execute: ${s.text}?`,
+          promptSpeech: `Task ${s.task}, ${s.taskTitle}. Explain to yourself how to handle: ${s.text}.`,
+          answerDisplay: `Self-Check: Name the primary AWS service, HA pattern, and cost optimization for this skill before the next prompt.`,
+          trapDisplay: s.domain,
+          answerSpeech: `Moving to the next official rubric skill.`,
+          hasPause: true
+        }));
+      } else {
+        let done = new Set();
+        try { done = new Set(JSON.parse(localStorage.getItem(READ_KEY)) || []); } catch {}
+        const chaps = (window.SAA_CAR_CHAPTERS || []).filter(c => state.subFilter === 'ALL' || !done.has(c.id));
+        chaps.forEach(c => {
+          c.sections.forEach(sec => {
+            list.push({
+              album: `Ch ${c.num}: ${c.title}`,
+              shortTitle: `Ch ${c.num}: ${sec.heading}`,
+              promptDisplay: `Chapter ${c.num}: ${c.title} — ${sec.heading}`,
+              promptSpeech: `Chapter ${c.num}, ${c.title}. Section: ${sec.heading}. ` + sec.bullets.join('. '),
+              answerDisplay: `Exam Trap: ${c.trap}`,
+              trapDisplay: c.domain,
+              answerSpeech: `Key exam trap to remember: ${c.trap}`,
+              hasPause: false
+            });
+          });
+        });
+      }
+
+      if (state.shuffled && list.length > 1) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+
+      state.items = list;
+      state.index = 0;
+      document.getElementById('deckCountPill').textContent = `${list.length} Audio Item${list.length === 1 ? '' : 's'} Ready`;
+      renderCurrentCard('READY', false);
+    }
+
+    function renderCurrentCard(phase, showAnswer) {
+      const item = state.items[state.index];
+      const tag = document.getElementById('phaseTag');
+      tag.textContent = phase;
+      tag.className = 'phase-tag' + (phase.includes('THINK') ? ' thinking' : phase.includes('ANSWER') ? ' answer' : '');
+
+      if (!item) {
+        document.getElementById('itemCounter').textContent = '0 of 0';
+        document.getElementById('promptDisplay').textContent = 'No items match this filter (great job if all are mastered!). Switch filter above.';
+        document.getElementById('answerDisplay').textContent = '';
+        return;
+      }
+      document.getElementById('itemCounter').textContent = `Item ${state.index + 1} of ${state.items.length} · ${item.album}`;
+      document.getElementById('promptDisplay').textContent = item.promptDisplay;
+
+      const ansBox = document.getElementById('answerDisplay');
+      if (showAnswer) {
+        ansBox.classList.remove('hidden-ans');
+        ansBox.innerHTML = `${item.answerDisplay}<span class="trap-line">${item.trapDisplay || ''}</span>`;
+      } else {
+        ansBox.classList.add('hidden-ans');
+        ansBox.textContent = item.hasPause ? `Thinking pause (${state.pauseSec}s) — answer reveals automatically...` : 'Playing audio section...';
+      }
+      updateMediaMetadata(item);
+    }
+
+    function speakAsync(text, token) {
+      return new Promise(resolve => {
+        if (!('speechSynthesis' in window) || token !== state.runToken) { resolve(); return; }
+        window.speechSynthesis.cancel();
+        // On Android native TTS, pass full text in ONE call (Android queues chunks via QUEUE_ADD natively)
+        const useNativeFull = !!(window.NativeTTS || window.RhelStudyBridge);
+        const chunks = useNativeFull ? [String(text)] : (String(text).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [String(text)]);
+        let idx = 0;
+        const voices = window.speechSynthesis.getVoices();
+        const chosenVoice = state.voiceURI ? voices.find(v => v.voiceURI === state.voiceURI) : null;
+
+        function nextChunk() {
+          if (token !== state.runToken || !state.playing || idx >= chunks.length) { resolve(); return; }
+          const u = new SpeechSynthesisUtterance(chunks[idx++].trim());
+          u.rate = state.rate;
+          if (chosenVoice) u.voice = chosenVoice;
+          u.onend = () => nextChunk();
+          u.onerror = () => nextChunk();
+          window.speechSynthesis.speak(u);
+        }
+        nextChunk();
+      });
+    }
+
+    function waitWithProgress(seconds, token) {
+      return new Promise(resolve => {
+        const fill = document.getElementById('countdownFill');
+        const start = performance.now();
+        const totalMs = seconds * 1000;
+        clearInterval(state.timerHandle);
+        fill.style.width = '0%';
+        state.timerHandle = setInterval(() => {
+          if (token !== state.runToken || !state.playing) {
+            clearInterval(state.timerHandle);
+            fill.style.width = '0%';
+            resolve();
+            return;
+          }
+          const pct = Math.min(100, ((performance.now() - start) / totalMs) * 100);
+          fill.style.width = pct + '%';
+          if (pct >= 100) {
+            clearInterval(state.timerHandle);
+            resolve();
+          }
+        }, 80);
+      });
+    }
+
+    async function runLoop(token) {
+      while (state.playing && token === state.runToken) {
+        if (!state.items.length) { pausePlayback(); return; }
+        const item = state.items[state.index];
+        document.getElementById('countdownFill').style.width = '0%';
+        renderCurrentCard('LISTENING — PROMPT', false);
+        await speakAsync(item.promptSpeech, token);
+        if (!state.playing || token !== state.runToken) return;
+
+        if (item.hasPause) {
+          playChime('think');
+          renderCurrentCard(`THINK NOW (${state.pauseSec}s)`, false);
+          await waitWithProgress(state.pauseSec, token);
+          if (!state.playing || token !== state.runToken) return;
+          playChime('answer');
+        }
+
+        renderCurrentCard('ANSWER REVEAL', true);
+        await speakAsync(item.answerSpeech, token);
+        if (!state.playing || token !== state.runToken) return;
+
+        await waitWithProgress(1.4, token);
+        if (!state.playing || token !== state.runToken) return;
+
+        state.index = (state.index + 1) % state.items.length;
+        try { localStorage.setItem(CAR_STATE_KEY, JSON.stringify({ deck: state.deck, index: state.index })); } catch {}
+      }
+    }
+
+    function startPlayback() {
+      if (!state.items.length) return;
+      state.playing = true;
+      state.runToken++;
+      const btn = document.getElementById('btnPlayPause');
+      btn.classList.add('playing');
+      document.getElementById('playLabel').textContent = 'PAUSE SESSION';
+      document.getElementById('playSub').textContent = 'Eyes on the Road';
+      requestWakeLock();
+      try { createSilentAudio().play().catch(() => {}); } catch {}
+      setupMediaSession();
+      runLoop(state.runToken);
+    }
+
+    function pausePlayback() {
+      state.playing = false;
+      state.runToken++;
+      clearInterval(state.timerHandle);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (state.keepAliveAudio) { try { state.keepAliveAudio.pause(); } catch {} }
+      releaseWakeLock();
+      const btn = document.getElementById('btnPlayPause');
+      btn.classList.remove('playing');
+      document.getElementById('playLabel').textContent = 'START DRIVE SESSION';
+      document.getElementById('playSub').textContent = 'Auto-Advance Hands-Free';
+      document.getElementById('countdownFill').style.width = '0%';
+      renderCurrentCard('PAUSED', false);
+    }
+
+    function skipItem(delta) {
+      if (!state.items.length) return;
+      state.index = (state.index + delta + state.items.length) % state.items.length;
+      if (state.playing) {
+        state.runToken++;
+        clearInterval(state.timerHandle);
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        runLoop(state.runToken);
+      } else {
+        renderCurrentCard('READY', false);
+      }
+    }
+
+    function repeatOrPrev() {
+      if (state.playing) {
+        // Replay current item from start
+        state.runToken++;
+        clearInterval(state.timerHandle);
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        runLoop(state.runToken);
+      } else {
+        skipItem(-1);
+      }
+    }
+
+    // Event bindings
+    document.getElementById('deckGrid').querySelectorAll('.deck-btn').forEach(b => {
+      b.onclick = () => {
+        const wasPlaying = state.playing;
+        if (wasPlaying) pausePlayback();
+        document.getElementById('deckGrid').querySelectorAll('.deck-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        state.deck = b.dataset.deck;
+        populateSubFilter();
+        buildDeck();
+      };
+    });
+
+    document.getElementById('subFilterSelect').onchange = (e) => {
+      if (state.playing) pausePlayback();
+      state.subFilter = e.target.value;
+      buildDeck();
+    };
+    document.getElementById('pauseSecSelect').onchange = (e) => { state.pauseSec = Number(e.target.value); };
+    document.getElementById('rateSelect').onchange = (e) => { state.rate = Number(e.target.value); };
+    document.getElementById('voiceSelect').onchange = (e) => { state.voiceURI = e.target.value; };
+    document.getElementById('btnToggleOptions').onclick = (e) => {
+      state.readOptions = !state.readOptions;
+      e.target.textContent = state.readOptions ? 'Full Question (Reads A/B/C/D)' : 'Stem Only (Skip A/B/C/D)';
+      e.target.classList.toggle('toggled', state.readOptions);
+      if (state.deck === 'scenarios') { if (state.playing) pausePlayback(); buildDeck(); }
+    };
+    document.getElementById('btnShuffle').onclick = (e) => {
+      state.shuffled = !state.shuffled;
+      e.target.textContent = state.shuffled ? 'Shuffled' : 'Sequential';
+      e.target.classList.toggle('toggled', state.shuffled);
+      if (state.playing) pausePlayback();
+      buildDeck();
+    };
+    const sfxBtn = document.getElementById('btnToggleSfx');
+    if (sfxBtn && window.SonicSFX) {
+      const syncSfxLbl = () => {
+        const m = window.SonicSFX.isMuted();
+        sfxBtn.textContent = m ? 'Sonic SFX: OFF' : 'Sonic SFX: ON';
+        sfxBtn.classList.toggle('toggled', !m);
+      };
+      syncSfxLbl();
+      sfxBtn.onclick = () => { window.SonicSFX.toggleMute(); syncSfxLbl(); };
+    }
+
+    document.getElementById('btnPlayPause').onclick = () => state.playing ? pausePlayback() : startPlayback();
+    document.getElementById('btnNext').onclick = () => skipItem(1);
+    document.getElementById('btnRepeat').onclick = () => repeatOrPrev();
+
+    // Persist Car Mode ON while on this page; turning toggle OFF exits cleanly to normal mode
+    const CAR_TOGGLE_KEY = 'aws_saa_c03_car_mode_enabled';
+    try { localStorage.setItem(CAR_TOGGLE_KEY, '1'); } catch {}
+    function exitCarMode() {
+      pausePlayback();
+      try { localStorage.setItem(CAR_TOGGLE_KEY, '0'); } catch {}
+      window.location.href = 'index.html?car=0';
+    }
+    const exitBtn = document.getElementById('btnExitCarMode');
+    if (exitBtn) exitBtn.onclick = exitCarMode;
+    const homeLink = document.getElementById('linkSuiteHome');
+    if (homeLink) homeLink.onclick = () => { pausePlayback(); try { localStorage.setItem(CAR_TOGGLE_KEY, '0'); } catch {} };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.playing) requestWakeLock();
+    });
+
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    populateSubFilter();
+    buildDeck();
+  </script>
+</body>
+</html>

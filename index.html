@@ -1,23 +1,199 @@
-﻿<!DOCTYPE html>
-<html data-dash-theme="nocturne" lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=web-app/index.html">
-  <title>Redirecting to AWS Study Hub...</title>
-  <script>
-    window.location.href = "web-app/index.html";
-  </script>
-
-  <!-- Antigravity Baseline Integration -->
-  <script src="mcp-baseline.js"></script>
-
-  <!-- Antigravity Baseline Integration -->
-  <!-- Chase Studio: Nocturne Atelier + Spatial Glass -->
-  <link rel="stylesheet" href="nocturne-spatial-glass.css" />
-  <script src="nocturne-spatial-glass.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AWS Cert Suite — SAA-C03 &amp; SCS-C03</title>
+  <style>
+    :root {
+      --bg: #0d1117; --surface: #161b22; --elev: #1c222b;
+      --border: #30363d; --text: #f0f6fc; --muted: #8b949e;
+      --orange: #ff9900; --emerald: #10b981; --blue: #58a6ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      padding: env(safe-area-inset-top, 16px) 16px 36px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding-top: 14px; }
+    .hero {
+      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .car-toggle {
+      display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px;
+      border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .car-toggle:hover { border-color: var(--orange); background: var(--elev); }
+    .car-switch {
+      width: 38px; height: 22px; border-radius: 999px; background: #2d3643;
+      position: relative; transition: background 0.15s ease; flex-shrink: 0;
+    }
+    .car-switch::after {
+      content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+      border-radius: 50%; background: var(--muted); transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .car-toggle.on { border-color: var(--orange); background: rgba(255,153,0,0.14); color: var(--orange); }
+    .car-toggle.on .car-switch { background: var(--orange); }
+    .car-toggle.on .car-switch::after { transform: translateX(16px); background: #0d1117; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      padding: 3px 8px; border-radius: 999px; margin-bottom: 8px;
+      background: rgba(255,153,0,0.14); border: 1px solid var(--orange); color: var(--orange);
+    }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .hero p { font-size: 13px; color: var(--muted); }
+    .section-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin: 18px 0 10px; font-weight: 700;
+    }
+    .grid { display: grid; gap: 10px; }
+    .card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 15px 16px; color: var(--text); text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .card:active { background: var(--elev); border-color: var(--orange); }
+    .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+    .card p { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+    .pill {
+      flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 4px 8px;
+      border-radius: 6px; background: var(--bg); border: 1px solid var(--border);
+      color: var(--orange); font-family: ui-monospace, monospace;
+    }
+    .card.sec .pill { color: var(--emerald); border-color: rgba(16,185,129,0.4); }
+    .card.yt .pill { color: var(--blue); border-color: rgba(88,166,255,0.4); }
+  </style>
+  <script src="sonic-sfx.js" defer></script>
 </head>
-<body style="font-family: sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0;">
-  <p>Redirecting to <a href="web-app/index.html" style="color: #ff9900;">AWS Study Hub</a>...</p>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <span class="badge">100% OFFLINE STUDY SUITE</span>
+        <h1>AWS Cert Suite</h1>
+        <p>Solutions Architect Associate (SAA-C03) &amp; Security Specialty (SCS-C03) — Built for Chase Hamilton</p>
+      </div>
+      <button type="button" class="car-toggle" id="carModeToggle" aria-pressed="false">
+        <span id="carToggleText">Car Mode: OFF</span>
+        <span class="car-switch" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <div class="section-title">AWS Solutions Architect – Associate (SAA-C03)</div>
+    <div class="grid">
+      <a class="card" href="saa-c03-car-mode.html" style="border-color: rgba(255,153,0,0.55); background: rgba(255,153,0,0.06);">
+        <div>
+          <h2>Hands-Free Car Mode (Drive Cockpit)</h2>
+          <p>Eyes-free auto-advancing Active Recall (80 Keywords, 260 Qs, Unmastered Rubric &amp; Podcast) + Wake Lock + Sonic SFX.</p>
+        </div>
+        <span class="pill">CAR MODE</span>
+      </a>
+      <a class="card" href="saa-c03-exam-simulator.html">
+        <div>
+          <h2>130-Minute Exam Simulator</h2>
+          <p>260 scenario questions (4 full 65-Q exams aligned to Official Tasks 1.1–4.4), weak-task diagnostics &amp; Study Mode.</p>
+        </div>
+        <span class="pill">260 Qs</span>
+      </a>
+      <a class="card" href="saa-c03-keyword-decoder.html">
+        <div>
+          <h2>Instant Keyword Decoder</h2>
+          <p>80 exam trigger phrases &rarr; automatic AWS answer, distractor traps, Flash-Test Mode &amp; marathon clues.</p>
+        </div>
+        <span class="pill">80 RULES</span>
+      </a>
+      <a class="card" href="saa-c03-whitepaper-reader.html">
+        <div>
+          <h2>Whitepaper &amp; Dev Guide Reader</h2>
+          <p>14 chapters covering 100% of the 130-service rubric, marathon gap audit, S3 Tables, Lambda &amp; Read Aloud.</p>
+        </div>
+        <span class="pill">14 CH</span>
+      </a>
+      <a class="card" href="saa-c03-whitepaper-reader.html#rubric">
+        <div>
+          <h2>Official SAA-C03 Rubric Mastery Checklist</h2>
+          <p>Checkmark every official Task Statement (T1.1&ndash;T4.4), 189 Knowledge/Skills bullets &amp; all 130 services.</p>
+        </div>
+        <span class="pill">319 ITEMS</span>
+      </a>
+      <a class="card" href="saa-c03-matching-arena.html">
+        <div>
+          <h2>Architecture Matching &amp; 5 Decision Trees</h2>
+          <p>Leitner SRS matching decks + ALB/NLB, DR, Route 53, EBS/FSx, &amp; VPC/Caching visual trees.</p>
+        </div>
+        <span class="pill">74 PAIRS</span>
+      </a>
+      <a class="card" href="saa-c03-whitepaper-matching.html">
+        <div>
+          <h2>Whitepaper &amp; Hard Limits Matching</h2>
+          <p>6 decks covering S3 FAQ, Lambda Dev Guide, DR Whitepaper, &amp; Hard Limits Blitz.</p>
+        </div>
+        <span class="pill">64 PAIRS</span>
+      </a>
+    </div>
+
+    <div class="section-title">AWS Security – Specialty (SCS-C03)</div>
+    <div class="grid">
+      <a class="card sec" href="scs-c03-matching-arena.html">
+        <div>
+          <h2>SCS-C03 Security Matching &amp; Trees</h2>
+          <p>All 6 domains (IAM 20%, Deep KMS, OCSF, GenAI Security) + IAM Eval &amp; EC2 Forensics trees.</p>
+        </div>
+        <span class="pill">6 DOM</span>
+      </a>
+    </div>
+
+    <div class="section-title">Verified YouTube Video Playlists (Online)</div>
+    <div class="grid">
+      <a class="card yt" href="https://www.youtube.com/watch_videos?video_ids=3pc4SNOl8Ho,1iGbHA9ZZ70,RoKAEzdcr7k,iuU9Vih52XI,zCIpWFYDJ8s,Uo5coLy7OB0,EAWWTjjQWz8,gpquYmcpZpo,ULRnn6tIYu8,tkfqKCYgSks,tYk-ksdhkZ4,jJQphRoySe8,KtWFGnB_dOs,1fPtTJONELQ,OIRdStmrfX4,XQVm0ebdz3E,WhZGMsaNCgU,zxi3M_rIE2k,Cz7LTWuS0kM,0OV73JiEUTg,LVFu4cPhR2Y,fW2LOqHDUNM,Ueh7vyXNtog,ikL5Axehutk,LjZkCuyHkqY,7wA3ay3HXu4,6E30Yr2UATw,hZcDK8HFDrc" target="_blank" rel="noopener">
+        <div>
+          <h2>25 Blind-Spot Remediation Playlist (SAA-C03)</h2>
+          <p>28 verified videos closing every topic missed by the 5.5-hr marathon: AI/ML, MQ, AppFlow, DAX, RDS Proxy, OAC, WAF, S3 Tables, SSM, IPv6, X-Ray &amp; more.</p>
+        </div>
+        <span class="pill">28 VIDS</span>
+      </a>
+      <a class="card yt" href="https://www.youtube.com/watch_videos?video_ids=Wr_V8vOcH2Y,8-m7hqOqs9Y,weWeaM5-EHc" target="_blank" rel="noopener">
+        <div>
+          <h2>Top 3 High-Yield Videos from Your AWS Playlist</h2>
+          <p>15.5-Hr 306-Q Bank (15/25 blind spots) + Oct 2026 2-Hr AWS Networking Course + 30-Min AWS Glue ETL Lab.</p>
+        </div>
+        <span class="pill">3 GEMS</span>
+      </a>
+      <a class="card yt" href="https://www.youtube.com/watch_videos?video_ids=c3Cn4xYfxJY,ub-7Kkgl02I,ZKl2Y4QA9Ro,l7pKj3G1Kyw,I7fdWafTcPY,WK2BvjOYTCQ,nuQtFrewR0o,Hs_X_6uJD08,ZP_U8eKBy2g" target="_blank" rel="noopener">
+        <div>
+          <h2>Open 9-Video SAA + SCS + AI-102 Full Courses</h2>
+          <p>Opens all 9 verified 2026 full-length courses in YouTube — tap Save to add to your YouTube playlists.</p>
+        </div>
+        <span class="pill">9 FULL</span>
+      </a>
+    </div>
+  </div>
+  <script>
+    (function initCarModeToggle() {
+      const KEY = 'aws_saa_c03_car_mode_enabled';
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('car') === '0') {
+        try { localStorage.setItem(KEY, '0'); } catch {}
+      }
+      let isOn = false;
+      try { isOn = localStorage.getItem(KEY) === '1'; } catch {}
+      if (isOn && params.get('car') !== '0') {
+        window.location.replace('saa-c03-car-mode.html');
+        return;
+      }
+      const btn = document.getElementById('carModeToggle');
+      if (btn) {
+        btn.onclick = () => {
+          try { localStorage.setItem(KEY, '1'); } catch {}
+          window.location.href = 'saa-c03-car-mode.html';
+        };
+      }
+    })();
+  </script>
 </body>
 </html>
-
