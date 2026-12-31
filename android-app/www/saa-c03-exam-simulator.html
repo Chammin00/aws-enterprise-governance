@@ -234,7 +234,8 @@
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button class="btn" id="btnPauseTimer">Pause</button>
-          <button class="btn" id="btnReadQuestion">Read Question</button>
+          <button class="btn" id="btnReadQuestion">Read Full Question</button>
+          <button class="btn" id="btnStopAudio" style="display:none;">Stop Audio</button>
           <button class="btn btn-success" id="btnSubmitExam">Submit &amp; Grade Exam</button>
         </div>
       </div>
@@ -414,26 +415,40 @@
       try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); } catch {}
     }
     function speakText(text) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const cleaned = String(text || '').replace(/<[^>]+>/g, ' ').replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
-      if (!cleaned) return;
-      // On Android native TTS, pass full text directly (Android queues full multi-part speech via QUEUE_ADD)
-      if (window.NativeTTS || window.RhelStudyBridge) {
-        const u = new SpeechSynthesisUtterance(cleaned);
-        u.rate = 1.05;
-        window.speechSynthesis.speak(u);
+      const stopBtn = document.getElementById('btnStopAudio');
+      const readBtn = document.getElementById('btnReadQuestion');
+      if (window.Narrator && window.Narrator.isSupported()) {
+        if (stopBtn) stopBtn.style.display = 'inline-flex';
+        window.Narrator.speak(text, {
+          rate: 1.05,
+          onChunk: (idx, total) => {
+            if (readBtn) readBtn.textContent = `Reading ${idx}/${total}...`;
+          },
+          onEnd: () => {
+            if (stopBtn) stopBtn.style.display = 'none';
+            if (readBtn) readBtn.textContent = 'Read Full Question';
+          }
+        });
         return;
       }
-      // On desktop Chrome, queue sentence chunks cleanly to avoid the 15-second cutoff bug
-      const chunks = cleaned.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleaned];
-      chunks.forEach(part => {
-        const u = new SpeechSynthesisUtterance(part.trim());
-        u.rate = 1.05;
-        window.speechSynthesis.speak(u);
-      });
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text || ''));
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
     }
-    function stopSpeech() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+    function stopSpeech() {
+      if (window.Narrator) window.Narrator.stop();
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const stopBtn = document.getElementById('btnStopAudio');
+      const readBtn = document.getElementById('btnReadQuestion');
+      if (stopBtn) stopBtn.style.display = 'none';
+      if (readBtn) readBtn.textContent = 'Read Full Question';
+    }
+    function formatFullAnswerSpeech(q) {
+      const ansTexts = q.options.filter(o => q.answers.includes(o.key)).map(o => `Option ${o.key}: ${o.text}`).join('. And ');
+      return `Correct answer: ${ansTexts}. Explanation: ${q.rationale}`;
+    }
     function formatClock(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 
     function renderLobby() {
@@ -681,7 +696,7 @@
         list.appendChild(card);
       });
       list.querySelectorAll('[data-speak-q]').forEach(btn => {
-        btn.onclick = () => { const q = state.exam.questions.find(x => x.id === Number(btn.dataset.speakQ)); speakText(`Question ${q.id}. Correct answer: ${q.answers.join(' and ')}. ${q.rationale}`); };
+        btn.onclick = () => { const q = state.exam.questions.find(x => x.id === Number(btn.dataset.speakQ)); speakText(`Question ${q.id}. ${q.prompt}. ${formatFullAnswerSpeech(q)}`); };
       });
     }
 
@@ -705,10 +720,16 @@
     };
     document.getElementById('btnReadQuestion').onclick = () => {
       const q = state.exam.questions[state.index];
+      const multiNote = q.answers.length > 1 ? ` Choose ${q.answers.length} answers.` : '';
       const opts = q.options.map(o => `Option ${o.key}: ${o.text}`).join('. ');
-      speakText(`Question ${q.id}. ${q.prompt}. ${opts}.`);
+      speakText(`Question ${q.id}. ${q.prompt}.${multiNote} ${opts}.`);
     };
-    document.getElementById('btnReadRationale').onclick = () => { const q = state.exam.questions[state.index]; speakText(`Correct answer: ${q.answers.join(' and ')}. ${q.rationale}`); };
+    const stopAudioBtn = document.getElementById('btnStopAudio');
+    if (stopAudioBtn) stopAudioBtn.onclick = stopSpeech;
+    document.getElementById('btnReadRationale').onclick = () => {
+      const q = state.exam.questions[state.index];
+      speakText(formatFullAnswerSpeech(q));
+    };
     document.getElementById('btnPauseTimer').onclick = () => { state.paused = !state.paused; document.getElementById('btnPauseTimer').textContent = state.paused ? 'Resume' : 'Pause'; };
     document.getElementById('btnSubmitExam').onclick = () => {
       const ans = state.exam.questions.filter(q => state.selections[q.id] && state.selections[q.id].size >= q.answers.length).length;

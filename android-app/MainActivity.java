@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
     private String pendingText = null;
     private float pendingRate = 1.0f;
     private String pendingId = "aws_tts";
+    private volatile String activeUtteranceId = null;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -42,8 +43,21 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
             }
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String utteranceId) {}
-                @Override public void onDone(String utteranceId) { notifyJsTtsEnd(utteranceId); }
-                @Override public void onError(String utteranceId) { notifyJsTtsEnd(utteranceId); }
+                @Override public void onDone(String utteranceId) {
+                    if (utteranceId != null && utteranceId.equals(activeUtteranceId)) {
+                        activeUtteranceId = null;
+                        notifyJsTtsEnd(utteranceId);
+                    }
+                }
+                @Override public void onError(String utteranceId) {
+                    if (utteranceId != null && utteranceId.equals(activeUtteranceId)) {
+                        activeUtteranceId = null;
+                        notifyJsTtsEnd(utteranceId);
+                    }
+                }
+                @Override public void onStop(String utteranceId, boolean interrupted) {
+                    // Do not advance JS queue on interrupted/stopped chunks
+                }
             });
             ttsReady = true;
             if (pendingText != null) {
@@ -107,17 +121,20 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                 pendingId = utteranceId;
                 return;
             }
-            java.util.List<String> chunks = splitSpeechChunks(text, 1400);
+            java.util.List<String> chunks = splitSpeechChunks(text, 320);
             if (chunks.isEmpty()) {
                 notifyJsTtsEnd(utteranceId);
                 return;
             }
             float clamped = Math.max(0.5f, Math.min(2.0f, rate));
             tts.setSpeechRate(clamped);
+            activeUtteranceId = utteranceId;
+            Bundle params = new Bundle();
+            params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, android.media.AudioManager.STREAM_MUSIC);
             for (int i = 0; i < chunks.size(); i++) {
                 int mode = (i == 0) ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
                 String uid = (i == chunks.size() - 1) ? utteranceId : (utteranceId + "_part_" + i);
-                tts.speak(chunks.get(i), mode, null, uid);
+                tts.speak(chunks.get(i), mode, params, uid);
             }
         });
     }
@@ -146,7 +163,8 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         @JavascriptInterface
         public void stopSpeaking() {
             pendingText = null;
-            if (tts != null) tts.stop();
+            activeUtteranceId = null;
+            runOnUiThread(() -> { if (tts != null) tts.stop(); });
         }
 
         @JavascriptInterface

@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>AWS Cert Suite — SAA-C03 &amp; SCS-C03</title>
+  <title>AWS Cert Suite — CLF-C02, SAA-C03 &amp; SCS-C03</title>
   <style>
     :root {
       --bg: #0d1117; --surface: #161b22; --elev: #1c222b;
       --border: #30363d; --text: #f0f6fc; --muted: #8b949e;
-      --orange: #ff9900; --emerald: #10b981; --blue: #58a6ff;
+      --orange: #ff9900; --emerald: #10b981; --blue: #58a6ff; --cyan: #38bdf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -16,7 +16,7 @@
       background: var(--bg); color: var(--text); min-height: 100vh;
       padding: env(safe-area-inset-top, 16px) 16px 36px;
     }
-    .wrap { max-width: 680px; margin: 0 auto; padding-top: 14px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding-top: 14px; }
     .hero {
       padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
@@ -48,7 +48,12 @@
     .hero p { font-size: 13px; color: var(--muted); }
     .section-title {
       font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--muted); margin: 18px 0 10px; font-weight: 700;
+      color: var(--muted); margin: 20px 0 10px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .section-tag {
+      font-size: 10px; font-family: ui-monospace, monospace; padding: 2px 7px; border-radius: 999px;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.4); color: var(--cyan);
     }
     .grid { display: grid; gap: 10px; }
     .card {
@@ -57,7 +62,8 @@
       padding: 15px 16px; color: var(--text); text-decoration: none;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .card:active { background: var(--elev); border-color: var(--orange); }
+    .card:hover, .card:active { background: var(--elev); border-color: var(--orange); }
+    .card.clf:hover, .card.clf:active { border-color: var(--cyan); }
     .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
     .card p { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
     .pill {
@@ -65,6 +71,7 @@
       border-radius: 6px; background: var(--bg); border: 1px solid var(--border);
       color: var(--orange); font-family: ui-monospace, monospace;
     }
+    .card.clf .pill { color: var(--cyan); border-color: rgba(56,189,248,0.4); }
     .card.sec .pill { color: var(--emerald); border-color: rgba(16,185,129,0.4); }
     .card.yt .pill { color: var(--blue); border-color: rgba(88,166,255,0.4); }
   </style>
@@ -76,7 +83,7 @@
       <div>
         <span class="badge">100% OFFLINE STUDY SUITE</span>
         <h1>AWS Cert Suite</h1>
-        <p>Solutions Architect Associate (SAA-C03) &amp; Security Specialty (SCS-C03) — Built for Chase Hamilton</p>
+        <p>Cloud Practitioner (CLF-C02 Trainee) &middot; Solutions Architect Associate (SAA-C03) &middot; Security Specialty (SCS-C03)</p>
       </div>
       <button type="button" class="car-toggle" id="carModeToggle" aria-pressed="false">
         <span id="carToggleText">Car Mode: OFF</span>
@@ -84,11 +91,60 @@
       </button>
     </header>
 
-    <div class="section-title">AWS Solutions Architect – Associate (SAA-C03)</div>
+    <div class="section-title">
+      <span>AWS Certified Cloud Practitioner (CLF-C02) — Trainee Pass Suite</span>
+      <span class="section-tag">START HERE FOR BEGINNERS</span>
+    </div>
+    <div class="grid">
+      <a class="card clf" href="clf-c02-study-reader.html" style="border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.05);">
+        <div>
+          <h2>CLF-C02 Trainee Study Guide (10 Chapters)</h2>
+          <p>Zero-to-pass beginner guide covering all 4 Domains, 6 Advantages, 6 Pillars, CAF, 7 Rs, Shared Responsibility, Core Services, Pricing &amp; Support Plans + Read Aloud.</p>
+        </div>
+        <span class="pill">10 CH</span>
+      </a>
+      <a class="card clf" href="clf-c02-study-reader.html#rubric">
+        <div>
+          <h2>Official CLF-C02 Rubric Mastery Checklist</h2>
+          <p>Checkmark all 19 official Task Statements (T1.1&ndash;T4.3), 73 Knowledge/Skills objectives &amp; 88 In-Scope Services with 1-click Reading &amp; Mock Drill links.</p>
+        </div>
+        <span class="pill">161 ITEMS</span>
+      </a>
+      <a class="card clf" href="clf-c02-exam-simulator.html">
+        <div>
+          <h2>CLF-C02 90-Minute Exam Simulator</h2>
+          <p>195 task-aligned questions (3 full 65-Q exams), Timed &amp; Study Modes, weak-task (&lt;70%) diagnostics, full-question audio &amp; official 700/1000 scoring.</p>
+        </div>
+        <span class="pill">195 Qs</span>
+      </a>
+      <a class="card clf" href="clf-c02-keyword-decoder.html">
+        <div>
+          <h2>CLF-C02 Instant Keyword Decoder</h2>
+          <p>70 exam trigger phrases &rarr; automatic AWS answer + look-alike traps, Flash-Test blur mode &amp; lossless Read Aloud.</p>
+        </div>
+        <span class="pill">70 RULES</span>
+      </a>
+      <a class="card clf" href="clf-c02-matching-game.html">
+        <div>
+          <h2>CLF-C02 Matching Arena &amp; 4 Decision Trees</h2>
+          <p>Leitner spaced-repetition matching across all 4 domains + Storage, Security (GuardDuty/Inspector/Macie), AI/ML, &amp; Compute/EC2 Pricing trees.</p>
+        </div>
+        <span class="pill">SRS + TREES</span>
+      </a>
+      <a class="card clf" href="clf-c02-car-mode.html">
+        <div>
+          <h2>CLF-C02 Hands-Free Trainee Car Mode</h2>
+          <p>Eyes-free auto-advancing Active Recall (70 Keywords, 195 Full Qs, Unmastered Rubric &amp; 9-Ch Podcast) + Wake Lock + Sonic SFX.</p>
+        </div>
+        <span class="pill">CAR MODE</span>
+      </a>
+    </div>
+
+    <div class="section-title"><span>AWS Solutions Architect – Associate (SAA-C03)</span></div>
     <div class="grid">
       <a class="card" href="saa-c03-car-mode.html" style="border-color: rgba(255,153,0,0.55); background: rgba(255,153,0,0.06);">
         <div>
-          <h2>Hands-Free Car Mode (Drive Cockpit)</h2>
+          <h2>SAA-C03 Hands-Free Car Mode (Drive Cockpit)</h2>
           <p>Eyes-free auto-advancing Active Recall (80 Keywords, 260 Qs, Unmastered Rubric &amp; Podcast) + Wake Lock + Sonic SFX.</p>
         </div>
         <span class="pill">CAR MODE</span>
@@ -137,7 +193,7 @@
       </a>
     </div>
 
-    <div class="section-title">AWS Security – Specialty (SCS-C03)</div>
+    <div class="section-title"><span>AWS Security – Specialty (SCS-C03)</span></div>
     <div class="grid">
       <a class="card sec" href="scs-c03-matching-arena.html">
         <div>
@@ -148,8 +204,22 @@
       </a>
     </div>
 
-    <div class="section-title">Verified YouTube Video Playlists (Online)</div>
+    <div class="section-title"><span>Verified YouTube Video Playlists (Online)</span></div>
     <div class="grid">
+      <a class="card yt" href="https://www.youtube.com/watch_videos?video_ids=roi905rA8Zw,cH0dSqcVz7s,cat4QtrN2Qs,8-m7hqOqs9Y" target="_blank" rel="noopener">
+        <div>
+          <h2>CLF-C02 Trainee Watch-Order Playlist (4 Verified Videos)</h2>
+          <p>100-Min Full CLF-C02 Course &rarr; Shared Responsibility Explained (6m) &rarr; 60 Beginner Mock Qs (1h 28m) &rarr; 2-Hr AWS Networking Bonus.</p>
+        </div>
+        <span class="pill">4 CLF VIDS</span>
+      </a>
+      <a class="card yt" href="https://youtube.com/playlist?list=PLa9uTzFXbekM" target="_blank" rel="noopener">
+        <div>
+          <h2>Chase&rsquo;s Full AWS Certification YouTube Playlist</h2>
+          <p>Full curated YouTube playlist covering Cloud Practitioner (CLF-C02), Networking, Solutions Architect (SAA-C03), AI &amp; Cloud Engineer paths.</p>
+        </div>
+        <span class="pill">PLAYLIST</span>
+      </a>
       <a class="card yt" href="https://www.youtube.com/watch_videos?video_ids=3pc4SNOl8Ho,1iGbHA9ZZ70,RoKAEzdcr7k,iuU9Vih52XI,zCIpWFYDJ8s,Uo5coLy7OB0,EAWWTjjQWz8,gpquYmcpZpo,ULRnn6tIYu8,tkfqKCYgSks,tYk-ksdhkZ4,jJQphRoySe8,KtWFGnB_dOs,1fPtTJONELQ,OIRdStmrfX4,XQVm0ebdz3E,WhZGMsaNCgU,zxi3M_rIE2k,Cz7LTWuS0kM,0OV73JiEUTg,LVFu4cPhR2Y,fW2LOqHDUNM,Ueh7vyXNtog,ikL5Axehutk,LjZkCuyHkqY,7wA3ay3HXu4,6E30Yr2UATw,hZcDK8HFDrc" target="_blank" rel="noopener">
         <div>
           <h2>25 Blind-Spot Remediation Playlist (SAA-C03)</h2>

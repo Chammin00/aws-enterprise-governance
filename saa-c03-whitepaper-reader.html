@@ -1107,11 +1107,15 @@
     }
 
     function stopAudio() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (window.Narrator) window.Narrator.stop();
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const btn = document.getElementById('btnListen');
+      if (btn) btn.textContent = 'Read Chapter Aloud';
     }
 
     function speakChapter() {
-      if (!('speechSynthesis' in window)) { alert('Web Speech API is not supported in this browser.'); return; }
+      const supported = (window.Narrator && window.Narrator.isSupported()) || ('speechSynthesis' in window);
+      if (!supported) { alert('Audio narration is not available in this browser.'); return; }
       stopAudio();
       const ch = CHAPTERS[state.index];
       const temp = document.createElement('div');
@@ -1119,12 +1123,15 @@
       if (ch.type === 'rubric') {
         const unmastered = [];
         OFFICIAL_RUBRIC.tasks.forEach(t => {
+          t.knowledge.forEach((kn, i) => {
+            if (!rubricState.mastered.has(`${t.id}_k_${i}`)) unmastered.push(`${t.id} Knowledge: ${kn}`);
+          });
           t.skills.forEach((sk, i) => {
-            if (!rubricState.mastered.has(`${t.id}_s_${i}`)) unmastered.push(`${t.id}: ${sk}`);
+            if (!rubricState.mastered.has(`${t.id}_s_${i}`)) unmastered.push(`${t.id} Skill: ${sk}`);
           });
         });
-        if (!unmastered.length) parts.push('Congratulations! You have mastered every official SAA-C03 rubric skill.');
-        else parts.push(`Reading your next ${Math.min(12, unmastered.length)} unmastered official rubric skills. ` + unmastered.slice(0, 12).join('. '));
+        if (!unmastered.length) parts.push('Congratulations! You have mastered every official SAA-C03 rubric objective.');
+        else parts.push(`Reading all ${unmastered.length} remaining unmastered official rubric objectives. ` + unmastered.join('. '));
       } else {
         ch.sections.forEach(s => {
           parts.push(s.heading + '.');
@@ -1132,9 +1139,19 @@
         });
       }
       parts.push('Exam trap to remember: ' + ch.trap);
-      const u = new SpeechSynthesisUtterance(parts.join(' '));
-      u.rate = Number(document.getElementById('speechRate').value || 1.05);
-      window.speechSynthesis.speak(u);
+      const rate = Number(document.getElementById('speechRate').value || 1.05);
+      const btn = document.getElementById('btnListen');
+      if (window.Narrator && window.Narrator.isSupported()) {
+        window.Narrator.speak(parts.join(' '), {
+          rate,
+          onChunk: (idx, total) => { if (btn) btn.textContent = `Reading ${idx}/${total}...`; },
+          onEnd: () => { if (btn) btn.textContent = 'Read Chapter Aloud'; }
+        });
+      } else {
+        const u = new SpeechSynthesisUtterance(parts.join(' '));
+        u.rate = rate;
+        window.speechSynthesis.speak(u);
+      }
     }
 
     function renderSidebar() {

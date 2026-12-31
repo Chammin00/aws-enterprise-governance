@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS CLF-C02 Trainee Study Guide &amp; Official Rubric Checklist</title>
+  <style>
+    :root {
+      --bg-canvas: #0d1117;
+      --bg-surface: #161b22;
+      --bg-elevated: #1c222b;
+      --bg-hover: #212834;
+      --border-default: #30363d;
+      --border-strong: #484f58;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --text-body: #d0d7de;
+      --aws-orange: #ff9900;
+      --aws-orange-dim: rgba(255, 153, 0, 0.14);
+      --accent-blue: #58a6ff;
+      --accent-blue-dim: rgba(88, 166, 255, 0.14);
+      --success: #2ea043;
+      --success-bright: #3fb950;
+      --success-dim: rgba(46, 160, 67, 0.16);
+      --danger: #f85149;
+      --radius: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border-default); position: static; max-height: none; }
+    }
+
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-default);
+      padding: 18px 14px;
+      display: flex; flex-direction: column; gap: 14px;
+      position: sticky; top: 0; max-height: 100vh; overflow-y: auto;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 7px;
+      background: var(--aws-orange-dim); border: 1px solid var(--aws-orange);
+      color: var(--aws-orange); display: grid; place-items: center;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+    .brand p { font-size: 11.5px; color: var(--text-secondary); }
+
+    .search-input {
+      width: 100%; padding: 8px 10px; border-radius: 6px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      color: var(--text-primary); font-size: 12.5px; outline: none;
+    }
+    .search-input:focus { border-color: var(--aws-orange); }
+
+    .progress-box {
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      border-radius: 6px; padding: 10px; font-size: 11.5px;
+    }
+    .progress-top { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--text-secondary); }
+    .progress-track { height: 5px; background: var(--bg-elevated); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--success-bright); width: 0%; transition: width 0.25s ease; }
+
+    .chapter-list { display: flex; flex-direction: column; gap: 5px; }
+    .chap-btn {
+      width: 100%; text-align: left; background: transparent;
+      border: 1px solid transparent; border-radius: 6px;
+      padding: 9px 10px; color: var(--text-body); cursor: pointer;
+      display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .chap-btn:hover { background: var(--bg-elevated); }
+    .chap-btn.active {
+      background: var(--aws-orange-dim); border-color: rgba(255,153,0,0.55);
+      color: var(--text-primary); font-weight: 600;
+    }
+    .chap-num { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); min-width: 20px; margin-top: 1px; }
+    .chap-btn.done .chap-num { color: var(--success-bright); font-weight: 700; }
+
+    .sidebar-links {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-default);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    .main { padding: 24px 32px 64px; max-width: 940px; width: 100%; margin: 0 auto; }
+    @media (max-width: 700px) { .main { padding: 18px 16px 48px; } }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 14px; border-radius: var(--radius);
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      margin-bottom: 22px; position: sticky; top: 12px; z-index: 10;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-elevated); border: 1px solid var(--border-default);
+      color: var(--text-primary); padding: 6px 11px; border-radius: 6px;
+      font-size: 12px; font-weight: 500; cursor: pointer; text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--aws-orange); border-color: var(--aws-orange); color: #0d1117; font-weight: 600; }
+    .btn-primary:hover:not(:disabled) { background: #ffad33; }
+    .btn-done.is-done { background: var(--success-dim); border-color: var(--success); color: var(--success-bright); }
+    .btn.active-flt { background: var(--aws-orange); border-color: var(--aws-orange); color: #0d1117; font-weight: 600; }
+
+    .article-header { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border-default); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .pill {
+      font-size: 11px; font-family: var(--font-mono); padding: 2px 8px; border-radius: 4px;
+      background: var(--bg-surface); border: 1px solid var(--border-default); color: var(--text-secondary);
+    }
+    .pill.accent { border-color: rgba(255,153,0,0.45); color: var(--aws-orange); }
+    .article-header h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 6px; }
+    .article-header p { font-size: 13.5px; color: var(--text-secondary); }
+    .source-links { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; }
+    .source-links a { color: var(--accent-blue); text-decoration: none; }
+    .source-links a:hover { text-decoration: underline; }
+
+    .section-card {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px;
+    }
+    .section-card h3 { font-size: 15px; font-weight: 700; color: var(--aws-orange); margin-bottom: 10px; }
+    .section-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .section-card li { font-size: 13.5px; color: var(--text-body); }
+    .section-card li strong { color: var(--text-primary); }
+    .section-card a { color: var(--accent-blue); text-decoration: none; font-weight: 500; }
+    .section-card a:hover { text-decoration: underline; }
+    .section-card code {
+      font-family: var(--font-mono); font-size: 12px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      padding: 1px 5px; border-radius: 4px; color: #ffa657;
+    }
+
+    .trap-box {
+      background: rgba(248, 81, 73, 0.08); border: 1px solid rgba(248, 81, 73, 0.45);
+      border-radius: var(--radius); padding: 14px 16px; margin-top: 14px;
+    }
+    .trap-box h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #ff7b72; margin-bottom: 6px; }
+    .trap-box p { font-size: 13px; color: var(--text-body); }
+
+    /* Interactive Rubric Checklist Styles */
+    .rubric-hud {
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px;
+    }
+    .rubric-hud-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .rubric-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .rubric-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+    .rubric-search {
+      flex: 1 1 220px; padding: 7px 10px; border-radius: 6px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      color: var(--text-primary); font-size: 12.5px; outline: none;
+    }
+    .rubric-search:focus { border-color: var(--aws-orange); }
+
+    .rubric-card {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+    }
+    .rubric-card-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-default);
+    }
+    .rubric-card-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); }
+    .rubric-subhead {
+      font-size: 11px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--aws-orange); margin: 10px 0 6px;
+    }
+    .chk-list { display: flex; flex-direction: column; gap: 6px; }
+    .chk-row {
+      display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px;
+      border-radius: 6px; background: var(--bg-canvas); border: 1px solid var(--border-default);
+      cursor: pointer; font-size: 13px; color: var(--text-body); transition: border-color 0.14s ease;
+    }
+    .chk-row:hover { border-color: var(--border-strong); }
+    .chk-row.mastered { border-color: rgba(46,160,67,0.45); background: rgba(46,160,67,0.08); color: var(--text-secondary); }
+    .chk-row.mastered span { text-decoration: line-through; }
+    .chk-row input[type="checkbox"] { margin-top: 3px; accent-color: var(--success-bright); width: 15px; height: 15px; flex-shrink: 0; }
+
+    .map-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-bottom: 12px; padding: 8px 10px; border-radius: 6px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+    }
+    .map-label { font-size: 11px; font-family: var(--font-mono); color: var(--text-secondary); text-transform: uppercase; margin-right: 2px; }
+    .map-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 4px;
+      background: var(--bg-elevated); border: 1px solid var(--border-default);
+      color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .map-pill:hover { border-color: var(--aws-orange); color: var(--aws-orange); }
+    .map-pill.drill { background: var(--aws-orange-dim); border-color: rgba(255,153,0,0.5); color: var(--aws-orange); }
+    .map-pill.kw { background: var(--accent-blue-dim); border-color: rgba(88,166,255,0.45); color: var(--accent-blue); }
+    .map-pill.sim-pass { background: var(--success-dim); border-color: var(--success); color: var(--success-bright); font-family: var(--font-mono); }
+    .map-pill.sim-weak { background: rgba(248,81,73,0.14); border-color: var(--danger); color: #ff7b72; font-family: var(--font-mono); }
+
+    .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 7px; }
+    .svc-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 10px; border-radius: 6px; background: var(--bg-canvas); border: 1px solid var(--border-default);
+      font-size: 12.5px;
+    }
+    .svc-row.mastered { border-color: rgba(46,160,67,0.45); background: rgba(46,160,67,0.08); color: var(--text-secondary); }
+    .svc-row.mastered .svc-name { text-decoration: line-through; }
+    .svc-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+    .svc-left input { accent-color: var(--success-bright); width: 14px; height: 14px; }
+    .svc-q-link {
+      font-size: 10.5px; font-family: var(--font-mono); font-weight: 700;
+      padding: 2px 6px; border-radius: 4px; background: var(--aws-orange-dim);
+      color: var(--aws-orange); text-decoration: none; white-space: nowrap;
+    }
+
+    .chapter-footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-default);
+    }
+  </style>
+  <script src="saa-tts-polyfill.js"></script>
+  <script src="sonic-sfx.js"></script>
+  <script src="clf-exam-data.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">CLF</div>
+        <div>
+          <h1>CLF-C02 Trainee Study Guide</h1>
+          <p>10 Chapters &middot; 100% Official Rubric</p>
+        </div>
+      </div>
+
+      <input type="search" id="searchInput" class="search-input" placeholder="Search chapters (e.g. Shared, S3, TAM)...">
+
+      <div class="progress-box">
+        <div class="progress-top">
+          <span>Reading Progress</span>
+          <strong id="progressLabel">0 / 10 (0%)</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <nav class="chapter-list" id="chapterList" aria-label="CLF-C02 Chapters"></nav>
+
+      <div class="sidebar-links">
+        <button type="button" class="btn btn-primary" id="btnJumpRubric">Open Official Rubric Checklist</button>
+        <a href="clf-c02-exam-simulator.html" class="btn">90-Min Exam Simulator (195 Qs)</a>
+        <a href="clf-c02-keyword-decoder.html" class="btn">Instant Keyword Decoder (70 Rules)</a>
+        <a href="clf-c02-matching-game.html" class="btn">Matching Arena &amp; Decision Trees</a>
+        <a href="clf-c02-car-mode.html" class="btn">Hands-Free Trainee Car Mode</a>
+        <a href="index.html?car=0" class="btn">AWS Cert Suite Home</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-primary" id="btnListen">Read Chapter Aloud</button>
+          <button type="button" class="btn" id="btnStopAudio">Stop Audio</button>
+          <select id="speechRate" class="btn" aria-label="Narration speed">
+            <option value="0.9">0.9x</option>
+            <option value="1.05" selected>1.05x</option>
+            <option value="1.2">1.2x</option>
+            <option value="1.35">1.35x</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn" id="btnReturnRubric" style="display:none;">&larr; Back to Rubric</button>
+          <button type="button" class="btn btn-done" id="btnMarkDone">Mark Chapter Read</button>
+        </div>
+      </div>
+
+      <article id="articleBody"></article>
+
+      <footer class="chapter-footer">
+        <button type="button" class="btn" id="btnPrevChap">&larr; Previous Chapter</button>
+        <button type="button" class="btn btn-primary" id="btnNextChap">Next Chapter &rarr;</button>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const CHAPTERS = [
+      {
+        id: 'cloud_concepts',
+        title: 'Cloud Concepts, 6 Advantages & Cloud Economics',
+        domain: 'Domain 1: Cloud Concepts (24%)',
+        sourceType: 'Tasks T1.1 & T1.4 · Beginner Foundation',
+        summary: 'Start here! Understand what cloud computing is, the 6 official AWS value propositions, deployment models, and why cloud economics replaces upfront hardware spend with pay-as-you-go agility.',
+        links: [
+          { label: 'AWS Cloud Value Proposition', url: 'https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html' },
+          { label: '100-Min CLF-C02 Full Video Course', url: 'https://www.youtube.com/watch?v=roi905rA8Zw' }
+        ],
+        sections: [
+          {
+            heading: 'The 6 Official Advantages of AWS Cloud Computing (Memorize All 6)',
+            bullets: [
+              '<strong>1. Trade fixed expense (CapEx) for variable expense (OpEx):</strong> Instead of paying huge upfront capital costs for servers and data centers, pay only when you consume computing resources.',
+              '<strong>2. Benefit from massive economies of scale:</strong> Usage from hundreds of thousands of AWS customers is aggregated, translating into lower pay-as-you-go prices that no single company can achieve alone.',
+              '<strong>3. Stop guessing capacity (Elasticity):</strong> Scale infrastructure up or down automatically in minutes to match real-time traffic rather than over-buying idle hardware or crashing during spikes.',
+              '<strong>4. Increase speed and agility:</strong> New IT resources are clicks away — reducing provisioning time from weeks to minutes so teams experiment and innovate faster.',
+              '<strong>5. Stop spending money running and maintaining data centers:</strong> Focus engineering effort on your customers and applications instead of racking, stacking, power, and cooling.',
+              '<strong>6. Go global in minutes:</strong> Deploy applications into multiple AWS Regions around the world in minutes to provide low latency for global users.'
+            ]
+          },
+          {
+            heading: 'Cloud Deployment & Service Models',
+            bullets: [
+              '<strong>Cloud-Native (Public Cloud):</strong> Application is fully deployed in AWS with all parts built or migrated to the cloud.',
+              '<strong>Hybrid Cloud:</strong> Connects on-premises data centers and legacy infrastructure directly to AWS cloud resources (via VPN, Direct Connect, Outposts, or Storage Gateway).',
+              '<strong>On-Premises (Private Cloud):</strong> Resources deployed inside your own data center using virtualization/resource management tools.',
+              '<strong>IaaS vs PaaS vs SaaS:</strong> <code>IaaS</code> = Amazon EC2, EBS, VPC (you manage OS/apps); <code>PaaS</code> = AWS Elastic Beanstalk, Amazon RDS (AWS manages OS/patching, you deploy code/data); <code>SaaS</code> = finished software like Amazon WorkMail or AWS Marketplace SaaS apps.'
+            ]
+          },
+          {
+            heading: 'Cloud Economics & Financial Concepts (Task T1.4)',
+            bullets: [
+              '<strong>Right-Sizing:</strong> Matching EC2 instance types and sizes to actual workload performance and capacity needs so you never overpay for idle CPU/RAM.',
+              '<strong>Managed Services & Serverless:</strong> Shifting from self-managed EC2 databases/servers to managed (RDS) or serverless (Lambda, DynamoDB) reduces both compute waste and staff operational overhead.',
+              '<strong>Licensing & BYOL:</strong> Bring Your Own License software bound to physical server sockets/cores requires <strong>EC2 Dedicated Hosts</strong>; otherwise choose AWS License Included.'
+            ]
+          }
+        ],
+        trap: 'Elasticity vs High Availability vs Agility: Elasticity = automatically grow AND shrink capacity to stop guessing capacity. Agility = launch new environments fast to innovate. High Availability = survive failures across multiple Availability Zones.'
+      },
+      {
+        id: 'waf_caf_7rs',
+        title: 'Well-Architected (6 Pillars), AWS CAF & The 7 Rs',
+        domain: 'Domain 1: Cloud Concepts (24%)',
+        sourceType: 'Tasks T1.2 & T1.3 · Strategy & Migration',
+        summary: 'Master the 6 pillars of the AWS Well-Architected Framework, the 6 perspectives of the AWS Cloud Adoption Framework (CAF), and all 7 Rs of cloud migration — guaranteed 8 to 12 questions on your exam.',
+        links: [
+          { label: 'AWS Well-Architected Framework', url: 'https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html' },
+          { label: 'AWS Cloud Adoption Framework (CAF)', url: 'https://aws.amazon.com/cloud-adoption-framework/' }
+        ],
+        sections: [
+          {
+            heading: 'AWS Well-Architected Framework — All 6 Pillars (Task T1.2)',
+            bullets: [
+              '<strong>1. Operational Excellence:</strong> Perform operations as code (IaC), make frequent small reversible changes, refine operations procedures frequently, anticipate failure (game days), and learn from operational failures.',
+              '<strong>2. Security:</strong> Implement strong identity foundation (least privilege), enable traceability (CloudTrail), apply security at all layers, automate security best practices, protect data in transit and at rest, keep people away from data.',
+              '<strong>3. Reliability:</strong> Automatically recover from failure, test recovery procedures, scale horizontally to increase aggregate availability, stop guessing capacity, manage change in automation.',
+              '<strong>4. Performance Efficiency:</strong> Democratize advanced technologies, go global in minutes, use serverless architectures, experiment more often, consider mechanical sympathy (pick the right tool/DB for the workload).',
+              '<strong>5. Cost Optimization:</strong> Implement Cloud Financial Management (FinOps), adopt a consumption model, measure overall efficiency, stop spending money on undifferentiated heavy lifting, analyze and attribute expenditure.',
+              '<strong>6. Sustainability:</strong> Understand your environmental impact, maximize utilization (right-sizing/serverless), adopt new efficient hardware (Graviton), use managed services, reduce downstream impact.'
+            ]
+          },
+          {
+            heading: 'AWS Cloud Adoption Framework (CAF) — 6 Perspectives (Task T1.3)',
+            bullets: [
+              '<strong>3 Business Perspectives (People & Strategy):</strong> <code>Business</code> (IT alignment with business value/ROI), <code>People</code> (culture, training, workforce transformation), <code>Governance</code> (cloud financial management, risk, compliance, benefits tracking).',
+              '<strong>3 Technical Perspectives (Architecture & Ops):</strong> <code>Platform</code> (enterprise cloud architecture, CI/CD, data architecture), <code>Security</code> (confidentiality, integrity, availability, IAM, threat detection), <code>Operations</code> (observability, incident/event management, SLAs, day-2 reliability).'
+            ]
+          },
+          {
+            heading: 'The 7 Rs of Cloud Migration (Memorize Every Single R)',
+            bullets: [
+              '<strong>1. Rehost ("Lift and Shift"):</strong> Move apps to AWS as-is with ZERO code changes — fastest way to vacate a data center (use <strong>AWS Application Migration Service / MGN</strong>).',
+              '<strong>2. Replatform ("Lift, Tinker, and Shift"):</strong> Make a few targeted cloud optimizations without changing core architecture (e.g., move self-managed MySQL to Amazon RDS).',
+              '<strong>3. Refactor / Re-architect:</strong> Reimagine and rewrite the app using cloud-native microservices/serverless (Lambda, DynamoDB) — highest effort, highest long-term agility.',
+              '<strong>4. Repurchase ("Drop and Shop"):</strong> Move from a legacy license to a different SaaS product (e.g., on-prem CRM to Salesforce or AWS Marketplace SaaS).',
+              '<strong>5. Relocate:</strong> Hypervisor-level lift-and-shift of VMware VMs directly to VMware Cloud on AWS with minimal downtime.',
+              '<strong>6. Retain ("Revisit"):</strong> Keep certain apps on-premises for now (compliance, recent hardware refresh, or dependency blockers).',
+              '<strong>7. Retire:</strong> Decommission and turn off legacy apps that are no longer needed.'
+            ]
+          }
+        ],
+        trap: 'Exam favorite: Remember CAF Business Perspectives = Business, People, Governance ("BPG"). Technical Perspectives = Platform, Security, Operations ("PSO"). And NEVER confuse Rehost (zero changes) with Replatform (minor managed-service swap like RDS).'
+      },
+      {
+        id: 'shared_resp_iam',
+        title: 'Shared Responsibility Model, IAM & Governance',
+        domain: 'Domain 2: Security & Compliance (30%)',
+        sourceType: 'Tasks T2.1, T2.2 & T2.3 · Highest Security Yield',
+        summary: 'Domain 2 is 30% of your entire score. Learn the exact dividing line between AWS and Customer responsibility, IAM best practices, Root User security, and multi-account governance.',
+        links: [
+          { label: 'AWS Shared Responsibility Model', url: 'https://aws.amazon.com/compliance/shared-responsibility-model/' },
+          { label: 'IAM Best Practices', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html' }
+        ],
+        sections: [
+          {
+            heading: 'AWS Shared Responsibility Model (Task T2.1)',
+            bullets: [
+              '<strong>AWS = Security OF the Cloud:</strong> Global infrastructure (Regions, AZs, Edge Locations), physical security of data centers, power/cooling, server hardware, storage drive decommissioning, virtualization hypervisor, and managed service underlying OS (RDS, DynamoDB, S3, Lambda).',
+              '<strong>Customer = Security IN the Cloud:</strong> Customer data (classification, encryption, backups), IAM users/roles/policies, client-side & server-side encryption settings, Security Groups & NACLs, application code, and <strong>guest OS patching on Amazon EC2</strong>.',
+              '<strong>Shared Controls (Both AWS and Customer):</strong> <code>Patch Management</code> (AWS patches hardware/managed services; customer patches EC2 guest OS), <code>Configuration Management</code>, and <code>Awareness &amp; Training</code>.'
+            ]
+          },
+          {
+            heading: 'AWS IAM Core Entities & Best Practices (Task T2.3)',
+            bullets: [
+              '<strong>Root User Best Practices:</strong> Enable <strong>Multi-Factor Authentication (MFA)</strong> immediately, NEVER create root access keys, NEVER share root credentials, and NEVER use root for daily tasks — create IAM admin users/roles instead.',
+              '<strong>IAM Users &amp; Groups:</strong> Assign permissions to <strong>IAM Groups</strong> (not individual users) following the <strong>Principle of Least Privilege</strong> (grant only the minimum permissions needed).',
+              '<strong>IAM Roles (Temporary Credentials):</strong> Attach an <strong>IAM Role</strong> to Amazon EC2, AWS Lambda, or cross-account users so applications receive auto-rotating temporary credentials — NEVER hardcode access keys in code!',
+              '<strong>IAM Auditing Tools:</strong> <code>IAM Credential Report</code> lists all users and their password/access-key/MFA status as a CSV; <code>IAM Access Analyzer</code> finds resources (like S3 buckets) accidentally shared outside your account/organization.'
+            ]
+          },
+          {
+            heading: 'Identity Federation, Organizations & Compliance (Tasks T2.2 & T2.3)',
+            bullets: [
+              '<strong>AWS IAM Identity Center (formerly AWS SSO):</strong> Centralized single sign-on for <strong>internal employees (workforce)</strong> accessing multiple AWS accounts and business apps.',
+              '<strong>Amazon Cognito:</strong> User sign-up, sign-in, and social login federation (Google, Apple, Facebook) for <strong>millions of external mobile/web app customers</strong>.',
+              '<strong>AWS Organizations &amp; SCPs:</strong> Centrally manage multiple AWS accounts grouped in Organizational Units (OUs), enforce maximum permission guardrails using <strong>Service Control Policies (SCPs)</strong>, and get <strong>Consolidated Billing</strong>.',
+              '<strong>AWS Artifact:</strong> Free self-service portal to download on-demand AWS compliance reports (SOC 1/2/3, PCI-DSS, ISO 27001) and accept legal agreements like the <strong>HIPAA Business Associate Addendum (BAA)</strong>.'
+            ]
+          }
+        ],
+        trap: 'Look-Alike Trap: Internal employee SSO across AWS accounts = AWS IAM Identity Center. Millions of external mobile app customers with Google/Facebook login = Amazon Cognito. And on EC2, guest OS patching is ALWAYS the customer; on RDS/DynamoDB/S3, OS patching is AWS.'
+      },
+      {
+        id: 'security_services',
+        title: 'AWS Security, Perimeter, Auditing & Encryption',
+        domain: 'Domain 2: Security & Compliance (30%)',
+        sourceType: 'Tasks T2.2 & T2.4 · Security Tool Disambiguation',
+        summary: 'Instantly separate every look-alike AWS security tool: GuardDuty vs Inspector vs Macie, WAF vs Shield, CloudTrail vs CloudWatch vs Config, and KMS vs CloudHSM vs Secrets Manager.',
+        links: [
+          { label: 'AWS Security Services Overview', url: 'https://aws.amazon.com/products/security/' }
+        ],
+        sections: [
+          {
+            heading: 'The Big 3 Detection & Scanning Services + Aggregators',
+            bullets: [
+              '<strong>Amazon GuardDuty:</strong> Continuous ML-powered <strong>threat detection</strong> analyzing CloudTrail, VPC Flow Logs, and DNS logs to catch compromised credentials, unauthorized API calls, and EC2 crypto mining.',
+              '<strong>Amazon Inspector:</strong> Automated <strong>vulnerability management</strong> scanning EC2 instances, Lambda functions, and ECR container images for software CVEs and unintended network exposure.',
+              '<strong>Amazon Macie:</strong> Uses machine learning strictly to discover, classify, and protect <strong>sensitive data / PII (SSNs, credit cards) inside Amazon S3 buckets</strong>.',
+              '<strong>AWS Security Hub:</strong> Single-pane-of-glass dashboard that aggregates and prioritizes findings from GuardDuty, Inspector, Macie, and Firewall Manager + runs CIS/PCI compliance checks.',
+              '<strong>Amazon Detective:</strong> Visualizes security data to investigate and pinpoint the <strong>root cause</strong> of security findings.'
+            ]
+          },
+          {
+            heading: 'Perimeter, Web & DDoS Protection',
+            bullets: [
+              '<strong>AWS WAF (Web Application Firewall):</strong> Layer 7 (HTTP/HTTPS) firewall protecting CloudFront, ALB, and API Gateway against <strong>SQL injection (SQLi), Cross-Site Scripting (XSS)</strong>, and malicious bots.',
+              '<strong>AWS Shield Standard:</strong> Managed Layer 3/4 <strong>DDoS protection included automatically at NO extra cost</strong> for all AWS customers.',
+              '<strong>AWS Shield Advanced:</strong> Paid tier adding advanced Layer 3–7 DDoS mitigation, 24/7 access to the <strong>AWS Shield Response Team (SRT)</strong>, and DDoS scaling cost protection.',
+              '<strong>AWS Firewall Manager:</strong> Centrally configures and manages WAF, Shield Advanced, and Security Group rules across multiple accounts in AWS Organizations.',
+              '<strong>AWS Network Firewall:</strong> Managed stateful network firewall inspecting VPC traffic (including domain/FQDN filtering).'
+            ]
+          },
+          {
+            heading: 'Encryption, Secrets & Certificates',
+            bullets: [
+              '<strong>AWS KMS (Key Management Service):</strong> Multi-tenant managed service to create, manage, and audit cryptographic encryption keys integrated across S3, EBS, RDS, and more.',
+              '<strong>AWS CloudHSM:</strong> Dedicated, <strong>single-tenant hardware security module</strong> (FIPS 140-2 Level 3) inside AWS data centers where ONLY you control the hardware keys.',
+              '<strong>AWS Secrets Manager:</strong> Securely stores database credentials and API keys with built-in <strong>automatic secret rotation</strong> (paid per secret).',
+              '<strong>AWS Systems Manager Parameter Store:</strong> Hierarchical storage for configuration data and strings (Standard tier is FREE; no built-in auto-rotation).',
+              '<strong>AWS Certificate Manager (ACM):</strong> Provisions, deploys, and <strong>automatically renews public SSL/TLS certificates for FREE</strong> on ALB and CloudFront.'
+            ]
+          },
+          {
+            heading: 'The Auditing & Monitoring Trio (Guaranteed Exam Questions)',
+            bullets: [
+              '<strong>AWS CloudTrail ("WHO"):</strong> Governance and API auditing — logs every console login and API call (who did what, when, and from what IP).',
+              '<strong>Amazon CloudWatch ("PERFORMANCE"):</strong> Collects operational metrics (CPU, disk, network), application logs, dashboards, and alarms.',
+              '<strong>AWS Config ("CONFIGURATION HISTORY"):</strong> Tracks how AWS resource configurations changed over time and checks compliance against desired rules (e.g., "is any S3 bucket public?").'
+            ]
+          }
+        ],
+        trap: 'Never mix up CloudTrail vs CloudWatch vs Config: Who deleted the S3 bucket? CloudTrail. What was EC2 CPU at 3 PM? CloudWatch. When did the Security Group open port 22 and violate compliance? AWS Config.'
+      },
+      {
+        id: 'global_infra_networking',
+        title: 'Global Infrastructure, Edge & VPC Networking',
+        domain: 'Domain 3: Cloud Technology & Services (34%)',
+        sourceType: 'Tasks T3.2 & T3.5 · Core Cloud Architecture',
+        summary: 'Learn how AWS builds fault-tolerant global infrastructure (Regions, AZs, Edge, Local Zones, Outposts) and how Amazon VPC networking routes traffic securely.',
+        links: [
+          { label: 'AWS Global Infrastructure', url: 'https://aws.amazon.com/about-aws/global-infrastructure/' }
+        ],
+        sections: [
+          {
+            heading: 'AWS Global Infrastructure Hierarchy (Task T3.2)',
+            bullets: [
+              '<strong>AWS Region:</strong> A physical geographic area (e.g., <code>us-east-1</code> N. Virginia) containing <strong>3 or more</strong> isolated Availability Zones. Choose a Region based on 4 factors: <strong>Compliance/Data Residency, Latency to users, Service Availability, and Pricing</strong>.',
+              '<strong>Availability Zone (AZ):</strong> One or more discrete data centers with redundant power, networking, and connectivity, separated by meaningful distance to survive local disasters. Deploy across <strong>multiple AZs</strong> for High Availability.',
+              '<strong>Edge Locations:</strong> Hundreds of global PoPs used by <strong>Amazon CloudFront</strong> (CDN caching) and <strong>Amazon Route 53</strong> (DNS) to deliver static/dynamic content with minimal latency.',
+              '<strong>AWS Local Zones:</strong> Place compute/storage inside major metro cities without a full Region (e.g., Chicago, Miami) for <strong>single-digit millisecond latency</strong>.',
+              '<strong>AWS Wavelength:</strong> Embeds AWS compute/storage directly inside <strong>5G telecom carrier networks</strong> for ultra-low-latency mobile edge apps.',
+              '<strong>AWS Outposts:</strong> Physical AWS-managed hardware racks installed directly inside <strong>your own on-premises data center</strong> for consistent hybrid AWS APIs.'
+            ]
+          },
+          {
+            heading: 'Amazon VPC, Subnets & Firewalls (Task T3.5)',
+            bullets: [
+              '<strong>Amazon VPC (Virtual Private Cloud):</strong> Your logically isolated virtual network in an AWS Region, divided into <strong>Public Subnets</strong> (route to Internet Gateway) and <strong>Private Subnets</strong> (no direct inbound internet).',
+              '<strong>Internet Gateway (IGW):</strong> Enables bidirectional public internet connectivity for resources in Public Subnets.',
+              '<strong>NAT Gateway:</strong> Placed in a Public Subnet so resources in <strong>Private Subnets</strong> can initiate <strong>outbound-only</strong> internet traffic (e.g., OS updates) while blocking all inbound internet connections.',
+              '<strong>Security Groups vs Network ACLs (CRITICAL):</strong> <strong>Security Groups</strong> operate at the <strong>instance (ENI) level</strong>, are <strong>STATEFUL</strong> (return traffic auto-allowed), and support <strong>ALLOW rules only</strong>. <strong>Network ACLs (NACLs)</strong> operate at the <strong>subnet level</strong>, are <strong>STATELESS</strong> (must explicitly allow both inbound and outbound), and support <strong>BOTH Allow and Explicit DENY rules</strong>.'
+            ]
+          },
+          {
+            heading: 'DNS, CDN, Acceleration & Hybrid Connectivity',
+            bullets: [
+              '<strong>Amazon Route 53:</strong> Scalable cloud DNS translating domain names into IP addresses, plus domain registration and health-check routing.',
+              '<strong>Amazon CloudFront:</strong> Global Content Delivery Network (CDN) caching HTTP/HTTPS content at Edge Locations.',
+              '<strong>AWS Global Accelerator:</strong> Routes global TCP/UDP traffic over the private AWS backbone using <strong>2 static Anycast IP addresses</strong> for instant failover and lower latency.',
+              '<strong>AWS Site-to-Site VPN:</strong> Encrypted IPSec tunnel from on-prem to AWS over the <strong>public internet</strong> (fast to set up, minutes).',
+              '<strong>AWS Direct Connect:</strong> Dedicated <strong>private physical fiber optic connection</strong> from your data center to AWS — bypasses public internet, consistent high bandwidth, takes weeks/months to provision.',
+              '<strong>VPC Peering vs Transit Gateway:</strong> <code>VPC Peering</code> connects 2 VPCs directly (1-to-1, non-transitive); <code>AWS Transit Gateway</code> acts as a central cloud router (hub-and-spoke) connecting dozens/hundreds of VPCs and on-prem networks.'
+            ]
+          }
+        ],
+        trap: 'Physical AWS racks in YOUR building = Outposts. Metro city single-digit ms = Local Zones. 5G telecom carrier network = Wavelength. Blocking a specific malicious IP with an explicit DENY = Network ACL (never Security Group).'
+      },
+      {
+        id: 'compute_serverless_deploy',
+        title: 'Compute, Containers, Serverless & Deployment',
+        domain: 'Domain 3: Cloud Technology & Services (34%)',
+        sourceType: 'Tasks T3.1 & T3.3 · Compute & Operations',
+        summary: 'Compare EC2, Lambda, Fargate, ECS, EKS, Elastic Beanstalk, Lightsail, ELB, Auto Scaling, and all ways to deploy and operate AWS infrastructure.',
+        links: [
+          { label: 'AWS Compute Services', url: 'https://aws.amazon.com/products/compute/' }
+        ],
+        sections: [
+          {
+            heading: 'Amazon EC2, Auto Scaling & Elastic Load Balancing (Task T3.3)',
+            bullets: [
+              '<strong>Amazon EC2:</strong> Resizable virtual servers (IaaS) where you control the OS and software. Families: <code>General Purpose (T/M)</code> balanced; <code>Compute Optimized (C)</code> CPU-heavy gaming/batch; <code>Memory Optimized (R/X)</code> in-memory DBs/SAP; <code>Accelerated Computing (P/G)</code> GPUs/ML; <code>Storage Optimized (I/D)</code> high sequential disk I/O.',
+              '<strong>Amazon EC2 Auto Scaling:</strong> Automatically launches or terminates EC2 instances based on demand/schedules to maintain availability and lower cost.',
+              '<strong>Elastic Load Balancing (ELB):</strong> Distributes incoming traffic across healthy targets in multiple AZs — <strong>ALB</strong> (Layer 7 HTTP/HTTPS path/host routing), <strong>NLB</strong> (Layer 4 TCP/UDP ultra-low latency &amp; static IPs), <strong>GWLB</strong> (Layer 3 inline third-party virtual firewalls).'
+            ]
+          },
+          {
+            heading: 'Serverless, Containers & Simple Compute Options',
+            bullets: [
+              '<strong>AWS Lambda:</strong> Event-driven <strong>serverless compute</strong> — upload code, runs automatically on triggers (like S3 upload or API call), billed per millisecond, <strong>maximum 15-minute execution timeout</strong>.',
+              '<strong>Amazon ECS &amp; Amazon EKS:</strong> Managed container orchestration — <code>ECS</code> is AWS-native and simpler; <code>EKS</code> is managed open-source Kubernetes.',
+              '<strong>AWS Fargate:</strong> Serverless compute engine for containers (works with ECS and EKS) so you run Docker containers <strong>without provisioning or managing EC2 servers</strong>.',
+              '<strong>AWS Elastic Beanstalk (PaaS):</strong> Just upload your web app code (Python, Java, Node.js, .NET) and AWS automatically provisions EC2, ELB, Auto Scaling, and monitoring while still letting you access the underlying EC2s.',
+              '<strong>Amazon Lightsail:</strong> Easiest virtual private server with bundled compute, storage, and networking for a <strong>predictable low monthly price</strong> (ideal for WordPress or small starter sites).',
+              '<strong>AWS Batch:</strong> Fully managed batch computing that dynamically provisions EC2/Spot capacity for hundreds of thousands of long-running batch jobs.'
+            ]
+          },
+          {
+            heading: 'Deploying & Operating in AWS (Task T3.1)',
+            bullets: [
+              '<strong>Ways to Access AWS:</strong> <code>AWS Management Console</code> (web UI), <code>AWS CLI</code> (command line/scripting), <code>AWS SDKs</code> (programmatic API calls inside Python/Java/JS code), and <code>AWS CloudShell</code> (browser-based pre-authenticated shell).',
+              '<strong>AWS CloudFormation:</strong> <strong>Infrastructure as Code (IaC)</strong> — define and repeatably provision AWS resources declaratively using JSON or YAML templates.',
+              '<strong>AWS CDK (Cloud Development Kit):</strong> Define Infrastructure as Code using familiar programming languages (Python, TypeScript, Java) which compiles into CloudFormation.',
+              '<strong>AWS Systems Manager (SSM):</strong> Operational hub for patching EC2 fleets at scale (Patch Manager), running remote commands (Run Command), and secure browser shell access without SSH keys (Session Manager).',
+              '<strong>AWS Health Dashboard:</strong> Displays both global AWS service status and personalized proactive alerts affecting resources in your specific account.'
+            ]
+          }
+        ],
+        trap: 'Serverless function (<15 min) = AWS Lambda. Serverless Docker containers = AWS Fargate. Upload web app code without writing IaC = Elastic Beanstalk. Repeatable JSON/YAML templates for ANY AWS resource = AWS CloudFormation.'
+      },
+      {
+        id: 'storage_migration',
+        title: 'Storage, S3 Classes & Hybrid Data Transfer',
+        domain: 'Domain 3: Cloud Technology & Services (34%)',
+        sourceType: 'Task T3.6 · Storage Disambiguation',
+        summary: 'Storage questions appear everywhere on CLF-C02. Nail Object (S3) vs Block (EBS/Instance Store) vs File (EFS/FSx) and pick the exact S3 storage class every single time.',
+        links: [
+          { label: 'Amazon S3 Storage Classes', url: 'https://aws.amazon.com/s3/storage-classes/' }
+        ],
+        sections: [
+          {
+            heading: 'Amazon S3 & All 7 Storage Classes',
+            bullets: [
+              '<strong>Amazon S3 Basics:</strong> Unlimited <strong>Object Storage</strong> accessed over HTTP/HTTPS, engineered for <strong>99.999999999% (11 9s) durability</strong> across 3+ AZs, max 5 TB per object, great for static website hosting, backups, and data lakes.',
+              '<strong>S3 Standard:</strong> Frequently accessed data, millisecond latency, zero retrieval fees.',
+              '<strong>S3 Intelligent-Tiering:</strong> Automatically moves objects between tiers with zero retrieval fees — AUTOMATIC choice whenever exam says <strong>"unknown, changing, or unpredictable access patterns"</strong>.',
+              '<strong>S3 Standard-IA (Infrequent Access):</strong> Lower storage cost + per-GB retrieval fee, 30-day minimum, multi-AZ durability.',
+              '<strong>S3 One Zone-IA:</strong> 20% cheaper than Standard-IA, stored in a <strong>single AZ</strong> — best for <strong>easily recreatable</strong> thumbnails or secondary backups.',
+              '<strong>S3 Glacier Instant Retrieval:</strong> Archive pricing with <strong>millisecond retrieval</strong> (data accessed once a quarter).',
+              '<strong>S3 Glacier Flexible Retrieval:</strong> Archive with retrieval from minutes (Expedited) to 3–5 hours (Standard) to 5–12 hours (Bulk).',
+              '<strong>S3 Glacier Deep Archive:</strong> <strong>Absolute lowest-cost storage in AWS</strong> for 7–10 year regulatory retention where <strong>12–48 hour retrieval</strong> is acceptable.'
+            ]
+          },
+          {
+            heading: 'Block Storage vs Shared File Storage vs Ephemeral Storage',
+            bullets: [
+              '<strong>Amazon EBS (Elastic Block Store):</strong> Persistent network-attached <strong>block storage</strong> volumes (boot/data drives) attached to an EC2 instance inside a <strong>single AZ</strong>. Data survives EC2 stop/start; EBS Snapshots are stored incrementally in Amazon S3.',
+              '<strong>EC2 Instance Store:</strong> Physically attached local ephemeral NVMe disk — ultra-high speed, but <strong>ALL DATA IS PERMANENTLY LOST</strong> when the EC2 instance stops, hibernates, or terminates. Use ONLY for temporary scratch/buffer/cache.',
+              '<strong>Amazon EFS (Elastic File System):</strong> Serverless, elastic <strong>Linux NFS</strong> shared file system that hundreds of EC2 instances across <strong>multiple Availability Zones</strong> can mount concurrently.',
+              '<strong>Amazon FSx:</strong> Managed third-party file systems — <strong>FSx for Windows File Server</strong> (native Windows <strong>SMB + Active Directory</strong>) and <strong>FSx for Lustre</strong> (high-performance computing / ML parallel POSIX).'
+            ]
+          },
+          {
+            heading: 'Hybrid Storage, Transfer & Backup Services',
+            bullets: [
+              '<strong>AWS Storage Gateway:</strong> Hybrid cloud bridge giving on-premises applications <strong>low-latency local cached access</strong> while storing data durably in Amazon S3/Glacier.',
+              '<strong>AWS DataSync:</strong> Automated, high-speed <strong>online</strong> data transfer between on-premises NFS/SMB storage and S3, EFS, or FSx.',
+              '<strong>AWS Snow Family (Offline Physical Transfer):</strong> <code>Snowcone</code> (small 8–14 TB edge box) and <code>Snowball Edge</code> (80 TB rugged suitcase) to physically ship tens of terabytes when internet bandwidth is slow or unavailable.',
+              '<strong>AWS Transfer Family:</strong> Fully managed SFTP, FTPS, and FTP file transfers directly into Amazon S3 or EFS.',
+              '<strong>AWS Backup:</strong> Centralized policy-based backup orchestration across EBS, RDS, DynamoDB, EFS, and S3.'
+            ]
+          }
+        ],
+        trap: 'EBS is single-AZ block storage (survives EC2 stop). Instance Store is ephemeral (WIPED on EC2 stop!). EFS is Linux NFS multi-AZ. FSx for Windows is Windows SMB + Active Directory. S3 is Object Storage (cannot boot an EC2 OS from S3).'
+      },
+      {
+        id: 'databases_ai_integration',
+        title: 'Databases, Analytics, AI/ML & App Integration',
+        domain: 'Domain 3: Cloud Technology & Services (34%)',
+        sourceType: 'Tasks T3.4, T3.7 & T3.8 · Managed Services Mastery',
+        summary: 'Quickly match every database type, analytics service, AI/ML + GenAI tool, and decoupling/business service to its exact one-line exam clue.',
+        links: [
+          { label: 'AWS Purpose-Built Databases', url: 'https://aws.amazon.com/products/databases/' },
+          { label: 'AWS AI & ML Services', url: 'https://aws.amazon.com/machine-learning/ai-services/' }
+        ],
+        sections: [
+          {
+            heading: 'AWS Managed Database Family (Task T3.4)',
+            bullets: [
+              '<strong>Amazon RDS:</strong> Managed relational SQL database (MySQL, PostgreSQL, MariaDB, Oracle, SQL Server). <strong>Multi-AZ</strong> = synchronous standby in another AZ for automatic failover (HA/DR). <strong>Read Replicas</strong> = asynchronous copies for scaling heavy read traffic.',
+              '<strong>Amazon Aurora:</strong> AWS cloud-native MySQL- and PostgreSQL-compatible database delivering up to 5x MySQL / 3x PostgreSQL throughput with self-healing distributed storage.',
+              '<strong>Amazon DynamoDB:</strong> Fully managed, serverless <strong>NoSQL key-value &amp; document database</strong> with consistent <strong>single-digit millisecond latency</strong> at any scale (shopping carts, sessions).',
+              '<strong>Amazon ElastiCache:</strong> Managed in-memory <strong>Redis (Valkey) or Memcached</strong> cache delivering sub-millisecond read latency to offload relational databases.',
+              '<strong>Amazon Redshift:</strong> Petabyte-scale <strong>Data Warehouse (OLAP)</strong> optimized for complex SQL business intelligence analytics.',
+              '<strong>Specialized DBs:</strong> <code>Amazon Neptune</code> (Graph DB for social networks &amp; fraud rings), <code>Amazon DocumentDB</code> (MongoDB-compatible JSON), <code>AWS DMS</code> (migrate databases to AWS with minimal downtime; pair with <code>SCT</code> to convert schemas across engines).'
+            ]
+          },
+          {
+            heading: 'Analytics & Big Data Services (Task T3.7)',
+            bullets: [
+              '<strong>Amazon Athena:</strong> Serverless ad-hoc <strong>standard SQL queries directly against files in Amazon S3</strong> (pay per TB scanned).',
+              '<strong>AWS Glue:</strong> Serverless <strong>ETL</strong> (Extract, Transform, Load) and central Data Catalog to prepare data for analytics.',
+              '<strong>Amazon EMR:</strong> Managed big data clusters running open-source <strong>Apache Spark, Hadoop, Hive, and Presto</strong>.',
+              '<strong>Amazon Kinesis:</strong> Collect, process, and analyze <strong>real-time streaming data</strong> (clickstreams, IoT telemetry).',
+              '<strong>Amazon QuickSight:</strong> Serverless <strong>Business Intelligence (BI) dashboards</strong> and visualizations billed per session.',
+              '<strong>Amazon OpenSearch Service:</strong> Real-time full-text search and operational log analytics.'
+            ]
+          },
+          {
+            heading: 'AI/ML & Generative AI Cheat Sheet (Task T3.7 — High Frequency!)',
+            bullets: [
+              '<strong>Amazon Bedrock:</strong> Fully managed <strong>Generative AI</strong> service offering API access to top foundation models (Claude, Llama, Titan) without managing GPU servers.',
+              '<strong>Amazon Q:</strong> Generative AI-powered assistant for business knowledge search (Q Business) and coding/AWS troubleshooting (Q Developer).',
+              '<strong>Amazon SageMaker:</strong> End-to-end platform for data scientists to <strong>build, train, and deploy custom ML models</strong>.',
+              '<strong>Amazon Rekognition:</strong> Computer vision — analyze <strong>images &amp; videos</strong> (faces, objects, inappropriate content moderation).',
+              '<strong>Amazon Textract:</strong> OCR — extract printed text, handwriting, and tables from <strong>scanned PDFs and forms</strong>.',
+              '<strong>Amazon Comprehend:</strong> Natural Language Processing (NLP) — analyze plain text for <strong>sentiment, entities, and key phrases</strong>.',
+              '<strong>Amazon Polly vs Transcribe:</strong> <strong>Polly</strong> = Text-to-Speech ("Polly is a talking parrot"); <strong>Transcribe</strong> = Speech-to-Text (audio/video captions &amp; transcripts).',
+              '<strong>Amazon Translate, Lex &amp; Kendra:</strong> <code>Translate</code> = language translation; <code>Lex</code> = conversational AI chatbots (Alexa engine); <code>Kendra</code> = ML enterprise search across SharePoint/wikis/S3.'
+            ]
+          },
+          {
+            heading: 'Application Integration & Business Apps (Task T3.8)',
+            bullets: [
+              '<strong>Amazon SQS:</strong> Fully managed <strong>message queue (pull model)</strong> to decouple microservices so traffic spikes never crash backend workers.',
+              '<strong>Amazon SNS:</strong> Fully managed <strong>Pub/Sub push notification service</strong> (fan-out alerts to email, SMS, HTTP, Lambda, and SQS queues).',
+              '<strong>Amazon EventBridge:</strong> Serverless event bus connecting AWS services, custom apps, and third-party SaaS events.',
+              '<strong>AWS Step Functions:</strong> Visual workflow orchestration (state machines) coordinating multi-step Lambda functions and microservices.',
+              '<strong>Business &amp; End-User Apps:</strong> <code>Amazon Connect</code> (cloud contact/call center), <code>Amazon WorkSpaces</code> (managed virtual Windows/Linux desktops / VDI), <code>Amazon AppStream 2.0</code> (stream desktop apps to a browser), <code>Amazon SES</code> (high-volume transactional/marketing email), <code>AWS Amplify</code> (rapid web/mobile frontend hosting).'
+            ]
+          }
+        ],
+        trap: 'Polly = Text-to-Speech; Transcribe = Speech-to-Text; Textract = Scanned PDFs/OCR; Comprehend = Sentiment/NLP; Rekognition = Images/Video. SQS = Pull queue (1 consumer per message); SNS = Push fan-out (many subscribers at once).'
+      },
+      {
+        id: 'billing_pricing_support',
+        title: 'Billing, Pricing Models & AWS Support Plans',
+        domain: 'Domain 4: Billing, Pricing & Support (12%)',
+        sourceType: 'Tasks T4.1, T4.2 & T4.3 · Easy Guaranteed Points',
+        summary: 'Domain 4 is 12% of the exam and contains the easiest, most deterministic points if you memorize the exact Pricing Models, Billing Tools, and Support Plan SLAs.',
+        links: [
+          { label: 'AWS Support Plans Comparison', url: 'https://aws.amazon.com/premiumsupport/plans/' },
+          { label: 'AWS Pricing Overview', url: 'https://aws.amazon.com/pricing/' }
+        ],
+        sections: [
+          {
+            heading: 'AWS Pricing Fundamentals & Free Tier (Task T4.1)',
+            bullets: [
+              '<strong>3 Pricing Drivers:</strong> Compute, Storage, and <strong>Outbound Data Transfer</strong>. Remember: <strong>Data transfer IN from the internet into AWS is ALWAYS FREE!</strong>',
+              '<strong>AWS Free Tier (3 Categories):</strong> <code>Always Free</code> (e.g., Lambda 1M req/mo, DynamoDB 25 GB), <code>12 Months Free</code> (e.g., 750 hrs/mo t2.micro/t3.micro EC2, 5 GB S3), and <code>Short-Term Trials</code> (e.g., 30-day GuardDuty / 2-month SageMaker trials).',
+              '<strong>EC2 Purchasing Options:</strong> <code>On-Demand</code> (pay per second, zero commitment, spiky/short-term); <code>Compute Savings Plans</code> (1–3 yr $/hr commit, up to 66% off, auto-applies across EC2 families, Regions, Fargate, and Lambda); <code>EC2 Instance Savings Plans</code> (up to 72% off, locked to family+Region); <code>Reserved Instances</code> (Standard = max discount locked; Convertible = change families); <code>Spot Instances</code> (up to 90% off spare capacity, 2-min interruption warning); <code>Dedicated Hosts</code> (dedicated physical server for BYOL socket/core compliance).'
+            ]
+          },
+          {
+            heading: 'Billing, Budget & Cost Management Tools (Task T4.2)',
+            bullets: [
+              '<strong>AWS Pricing Calculator:</strong> Model architectures and estimate monthly costs <strong>BEFORE</strong> deploying resources.',
+              '<strong>AWS Cost Explorer:</strong> Visualize historical AWS spend (up to 13 months) and <strong>forecast</strong> future costs up to 12 months.',
+              '<strong>AWS Budgets:</strong> Set custom cost, usage, or RI/Savings Plan thresholds and trigger <strong>automated email/SNS alerts</strong> when actual OR forecasted spend crosses your limit.',
+              '<strong>AWS Cost and Usage Report (CUR):</strong> Most comprehensive, granular hourly/daily line-item billing dataset delivered to Amazon S3 for Athena/QuickSight analysis.',
+              '<strong>AWS Cost Anomaly Detection:</strong> Uses ML to automatically alert on sudden unexpected billing spikes.',
+              '<strong>AWS Compute Optimizer:</strong> Uses ML to recommend right-sizing for EC2, EBS, Lambda, and ECS to cut waste.',
+              '<strong>Consolidated Billing &amp; Tags:</strong> <code>AWS Organizations Consolidated Billing</code> combines all member accounts onto 1 invoice and aggregates usage for <strong>volume tiered discounts</strong> &amp; shared RIs/Savings Plans. <code>Cost Allocation Tags</code> break down spend by department/project.'
+            ]
+          },
+          {
+            heading: 'AWS Support Plans Matrix (Task T4.3 — Memorize Exact SLAs!)',
+            bullets: [
+              '<strong>1. Basic Support (FREE):</strong> 24/7 customer service for billing/account issues only, AWS Health Dashboard, and <strong>7 core Trusted Advisor checks</strong>. ZERO technical support cases.',
+              '<strong>2. Developer Support ($29+/mo):</strong> Business-hours <strong>email</strong> access to Cloud Support Associates; General Guidance <code>&lt; 24 hrs</code>, System Impaired <code>&lt; 12 hrs</code>. Best for test/dev.',
+              '<strong>3. Business Support ($100+/mo):</strong> <strong>MINIMUM plan for 24/7 phone, chat, &amp; email to Cloud Support Engineers</strong>, <strong>FULL set of Trusted Advisor checks</strong>, AWS Support API, Production System Down <code>&lt; 1 hour</code>.',
+              '<strong>4. Enterprise On-Ramp ($5,500+/mo):</strong> Everything in Business + Business-Critical System Down <code>&lt; 30 minutes</code>, <strong>Concierge Support Team</strong>, <strong>pooled Technical Account Managers (TAMs)</strong>, and 1 Infrastructure Event Management (IEM) per year.',
+              '<strong>5. Enterprise Support ($15,000+/mo):</strong> Everything in On-Ramp + Business-Critical System Down <strong><code>&lt; 15 minutes</code></strong>, a <strong>dedicated Technical Account Manager (TAM)</strong>, unlimited IEM, and proactive Well-Architected reviews.'
+            ]
+          },
+          {
+            heading: 'Technical Resources & Trusted Advisor (Task T4.3)',
+            bullets: [
+              '<strong>AWS Trusted Advisor (5 Pillars):</strong> Automated inspection across <strong>Cost Optimization, Performance, Security, Fault Tolerance, and Service Limits</strong> (7 free core checks on Basic/Dev; FULL checks require Business or higher).',
+              '<strong>AWS re:Post &amp; Knowledge Center:</strong> Community Q&amp;A forum and official AWS troubleshooting articles.',
+              '<strong>AWS Professional Services vs APN vs Marketplace:</strong> <code>AWS Professional Services</code> = AWS own global consultants; <code>AWS Partner Network (APN)</code> = vetted third-party consulting/tech partners; <code>AWS Marketplace</code> = digital catalog to buy/deploy third-party software billed directly on your AWS invoice.'
+            ]
+          }
+        ],
+        trap: 'Minimum plan for 24/7 phone/chat + full Trusted Advisor + <1 hr SLA = Business Support. Pooled TAMs + <30 min = Enterprise On-Ramp. Dedicated TAM + <15 min = Enterprise Support. Estimate BEFORE launch = Pricing Calculator; Forecast AFTER launch = Cost Explorer; Alert on threshold = AWS Budgets.'
+      },
+      {
+        id: 'official_rubric',
+        type: 'rubric',
+        title: 'Official CLF-C02 Exam Rubric & Mastery Checklist',
+        domain: 'All 4 Official Domains · 100% Exam Guide Coverage',
+        sourceType: '19 Official Task Statements + 88 In-Scope Services (161 Items)',
+        summary: 'Every Domain, Task Statement (T1.1–T4.3), Knowledge/Skills objective, and In-Scope AWS Service from the official AWS CLF-C02 Exam Guide. Check items off as you master them — jump directly to Readings, Keyword Rules, and Targeted Mock Drills!',
+        links: [
+          { label: 'Official AWS CLF-C02 Exam Guide (PDF)', url: 'https://d1.awsstatic.com/training-and-certification/docs-cloud-practitioner/AWS-Certified-Cloud-Practitioner_Exam-Guide.pdf' },
+          { label: '100-Min CLF-C02 Full Course (YouTube)', url: 'https://www.youtube.com/watch?v=roi905rA8Zw' },
+          { label: '60-Q CLF-C02 Mock Walkthrough (YouTube)', url: 'https://www.youtube.com/watch?v=cat4QtrN2Qs' }
+        ],
+        sections: [],
+        trap: 'Trainee Pass Plan: Master 85%+ of these checkboxes, score 80%+ (52+/65) across all 3 Practice Exams, and drill any task below 70% before booking the real Pearson VUE exam (Pass = 700 / 1,000).'
+      }
+    ];
+
+    const OFFICIAL_RUBRIC = {
+      tasks: [
+        {
+          id: 'T1.1', domain: 'D1', domainLabel: 'Domain 1: Cloud Concepts (24%)',
+          title: 'Define the benefits of the AWS Cloud',
+          chapters: ['cloud_concepts'], kwCat: 'Cloud Concepts',
+          knowledge: [
+            'Value proposition of the AWS Cloud (6 Advantages: CapEx to OpEx, economies of scale, stop guessing capacity, agility, stop maintaining data centers, go global in minutes)',
+            'Definitions of elasticity, agility, scalability, fault tolerance, and high availability',
+            'Cloud deployment models: Public (Cloud-Native), Hybrid, and On-Premises (Private)'
+          ],
+          skills: [
+            'Match a business scenario to the exact AWS Cloud benefit (e.g., launching globally in minutes vs scaling elastically)',
+            'Distinguish IaaS (EC2), PaaS (Elastic Beanstalk), and SaaS'
+          ]
+        },
+        {
+          id: 'T1.2', domain: 'D1', domainLabel: 'Domain 1: Cloud Concepts (24%)',
+          title: 'Identify design principles of the AWS Cloud (Well-Architected)',
+          chapters: ['waf_caf_7rs'], kwCat: 'Cloud Concepts',
+          knowledge: [
+            'All 6 Pillars of the AWS Well-Architected Framework: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, Sustainability',
+            'Core cloud design principles: loose coupling, horizontal scaling, infrastructure as code, design for failure'
+          ],
+          skills: [
+            'Map scenario practices (e.g., game days, IaC, Multi-AZ failover, Graviton energy efficiency) to the exact Well-Architected pillar'
+          ]
+        },
+        {
+          id: 'T1.3', domain: 'D1', domainLabel: 'Domain 1: Cloud Concepts (24%)',
+          title: 'Understand migration strategies (AWS CAF & 7 Rs)',
+          chapters: ['waf_caf_7rs'], kwCat: 'Cloud Concepts',
+          knowledge: [
+            'AWS Cloud Adoption Framework (CAF) 6 Perspectives: Business, People, Governance (Business) vs Platform, Security, Operations (Technical)',
+            'All 7 Rs of Cloud Migration: Rehost, Replatform, Refactor, Repurchase, Relocate, Retain, Retire'
+          ],
+          skills: [
+            'Choose the right migration strategy for time-crunched lift-and-shift (Rehost) vs minor managed swap (Replatform) vs cloud-native rewrite (Refactor)',
+            'Identify migration tools: MGN, DMS, SCT, DataSync, Snow Family'
+          ]
+        },
+        {
+          id: 'T1.4', domain: 'D1', domainLabel: 'Domain 1: Cloud Concepts (24%)',
+          title: 'Understand concepts of cloud economics',
+          chapters: ['cloud_concepts', 'billing_pricing_support'], kwCat: 'Billing & Support',
+          knowledge: [
+            'Fixed capital expense (CapEx) vs variable operational expense (OpEx) and Total Cost of Ownership (TCO)',
+            'Role of right-sizing, automation, managed services, and licensing (BYOL vs License Included)'
+          ],
+          skills: [
+            'Identify cost-saving benefits of serverless and managed services over self-managed on-premises hardware'
+          ]
+        },
+        {
+          id: 'T2.1', domain: 'D2', domainLabel: 'Domain 2: Security & Compliance (30%)',
+          title: 'Understand the AWS Shared Responsibility Model',
+          chapters: ['shared_resp_iam'], kwCat: 'Security & IAM',
+          knowledge: [
+            'AWS responsibility: Security OF the Cloud (physical facilities, hardware, hypervisor, global network, managed service OS)',
+            'Customer responsibility: Security IN the Cloud (customer data, IAM, encryption config, Security Groups/NACLs, EC2 guest OS patching)',
+            'Shared Controls: Patch Management, Configuration Management, Awareness & Training'
+          ],
+          skills: [
+            'Correctly classify AWS vs Customer duties across EC2 (IaaS), RDS (managed), and S3/DynamoDB/Lambda (abstracted)'
+          ]
+        },
+        {
+          id: 'T2.2', domain: 'D2', domainLabel: 'Domain 2: Security & Compliance (30%)',
+          title: 'Understand security, governance, and compliance concepts',
+          chapters: ['shared_resp_iam', 'security_services'], kwCat: 'Security & IAM',
+          knowledge: [
+            'AWS Artifact for downloading SOC/PCI/ISO compliance reports and accepting HIPAA BAA',
+            'Governance & auditing trio: AWS CloudTrail (API audit), AWS Config (config history & compliance rules), AWS Audit Manager',
+            'Multi-account governance using AWS Organizations and Service Control Policies (SCPs)'
+          ],
+          skills: [
+            'Select AWS Artifact for compliance paperwork, CloudTrail for WHO made an API call, and AWS Config for resource compliance timelines'
+          ]
+        },
+        {
+          id: 'T2.3', domain: 'D2', domainLabel: 'Domain 2: Security & Compliance (30%)',
+          title: 'Identify AWS access management capabilities (IAM & Identity)',
+          chapters: ['shared_resp_iam'], kwCat: 'Security & IAM',
+          knowledge: [
+            'IAM Users, Groups, Policies (Principle of Least Privilege), Roles (temporary credentials), and Password Policies',
+            'Root User best practices: enable MFA, delete root access keys, never use root for daily tasks',
+            'IAM Credential Report, IAM Access Analyzer, AWS IAM Identity Center (workforce SSO), and Amazon Cognito (external app users)'
+          ],
+          skills: [
+            'Use IAM Roles for EC2/Lambda access instead of hardcoded access keys',
+            'Separate internal employee SSO (IAM Identity Center) from millions of external mobile app users (Cognito)'
+          ]
+        },
+        {
+          id: 'T2.4', domain: 'D2', domainLabel: 'Domain 2: Security & Compliance (30%)',
+          title: 'Identify components and resources for security',
+          chapters: ['security_services', 'global_infra_networking'], kwCat: 'Security & IAM',
+          knowledge: [
+            'Threat & vulnerability services: GuardDuty (ML threats), Inspector (CVEs), Macie (S3 PII), Security Hub (aggregator), Detective (root cause)',
+            'Perimeter defense: AWS WAF (Layer 7 SQLi/XSS), AWS Shield Standard (free L3/L4 DDoS) vs Advanced, Firewall Manager, Network Firewall',
+            'Encryption & secrets: KMS (managed keys), CloudHSM (single-tenant FIPS 140-2 L3), Secrets Manager (auto-rotation), ACM (free SSL/TLS)'
+          ],
+          skills: [
+            'Distinguish stateful instance-level Security Groups from stateless subnet-level NACLs',
+            'Select the exact detection, firewall, or key-management service from scenario keywords'
+          ]
+        },
+        {
+          id: 'T3.1', domain: 'D3', domainLabel: 'Domain 3: Cloud Technology & Services (34%)',
+          title: 'Define methods of deploying and operating in the AWS Cloud',
+          chapters: ['compute_serverless_deploy'], kwCat: 'Compute & Deploy',
+          knowledge: [
+            'Provisioning & interaction options: Management Console, AWS CLI, AWS SDKs, AWS CloudShell',
+            'Infrastructure as Code (IaC): AWS CloudFormation (JSON/YAML) and AWS CDK',
+            'Operations & monitoring: Amazon CloudWatch (metrics/logs/alarms), AWS Systems Manager (Session/Patch Manager), AWS Health Dashboard'
+          ],
+          skills: [
+            'Choose CloudFormation for repeatable IaC templates, Elastic Beanstalk for managed PaaS code deploy, and CloudWatch for operational alarms'
+          ]
+        },
+        {
+          id: 'T3.2', domain: 'D3', domainLabel: 'Domain 3: Cloud Technology & Services (34%)',
+          title: 'Define the AWS global infrastructure',
+          chapters: ['global_infra_networking'], kwCat: 'Global & Network',
+          knowledge: [
+            'Regions (3+ isolated AZs, 4 selection criteria: compliance, latency, services, pricing) and Availability Zones',
+            'Edge Locations (CloudFront CDN & Route 53), AWS Local Zones (metro ms), AWS Wavelength (5G telecom edge), AWS Outposts (on-prem AWS racks)'
+          ],
+          skills: [
+            'Match latency, residency, 5G edge, and on-premises hardware requirements to the exact global infrastructure offering'
+          ]
+        },
+        {
+          id: 'T3.3', domain: 'D3', domainLabel: 'Domain 3: Cloud Technology & Services (34%)',
+          title: 'Identify AWS compute services',
+          chapters: ['compute_serverless_deploy'], kwCat: 'Compute & Deploy',
+          knowledge: [
+            'Amazon EC2 instance families (General, Compute, Memory, Accelerated/GPU, Storage), EC2 Auto Scaling, Elastic Load Balancing (ALB/NLB/GWLB)',
+            'Serverless & Containers: AWS Lambda (15-min max), Amazon ECS, Amazon EKS, AWS Fargate (serverless containers), Lightsail, AWS Batch'
+          ],
+          skills: [
+            'Choose Lambda for event-driven <15-min code, Fargate for serverless containers, Lightsail for simple fixed-price VPS, and ALB vs NLB'
+          ]
+        },
+        {
+          id: 'T3.4', domain: 'D3', domainLabel: 'Domain 3: Cloud Technology & Services (34%)',
+          title: 'Identify AWS database services',
+          chapters: ['databases_ai_integration'], kwCat: 'Databases & AI',
+          knowledge: [
+            'Relational: Amazon RDS (Multi-AZ HA vs Read Replicas read-scaling) and Amazon Aurora (cloud-native MySQL/Postgres)',
+            'Non-Relational & Analytics: DynamoDB (serverless NoSQL ms latency), ElastiCache (Redis/Memcached), Redshift (data warehouse), Neptune (graph), DocumentDB',
+            'Migration: AWS Database Migration Service (DMS) and Schema Conversion Tool (SCT)'
+          ],
+          skills: [
+            'Select the right purpose-built database for OLTP SQL, OLAP warehouse, NoSQL key-value, graph relationships, or sub-ms caching'
+          ]
+        },
+        {
+          id: 'T3.5', domain: 'D3', domainLabel: 'Domain 3: Cloud Technology & Services (34%)',
+          title: 'Identify AWS network services',
+          chapters: ['global_infra_networking'], kwCat: 'Global & Network',
+          knowledge: [
+            'Amazon VPC, Public vs Private Subnets, Route Tables, Internet Gateway (IGW), NAT Gateway (private outbound-only)',
+            'DNS & Delivery: Amazon Route 53, Amazon CloudFront, AWS Global Accelerator',
+            'Hybrid & Inter-VPC: Site-to-Site VPN (internet), Direct Connect (dedicated fiber), VPC Peering, Transit Gateway, VPC Endpoints / PrivateLink'
+          ],
+          skills: [
+            'Pick NAT Gateway for private subnet outbound patches, Direct Connect for dedicated private fiber, and Transit Gateway for hub-and-spoke VPCs'
+          ]
+        },
+        {
+          id: 'T3.6', domain: 'D3', domainLabel: 'Domain 3: Cloud Technology & Services (34%)',
+          title: 'Identify AWS storage services',
+          chapters: ['storage_migration'], kwCat: 'Storage & S3',
+          knowledge: [
+            'Amazon S3 (11 9s durability, object storage) and all 7 Storage Classes (Standard through Glacier Deep Archive)',
+            'Block vs File vs Ephemeral: EBS (single-AZ persistent), EC2 Instance Store (ephemeral), EFS (multi-AZ Linux NFS), FSx (Windows SMB / Lustre)',
+            'Hybrid & Backup: Storage Gateway (local cache), DataSync (online transfer), Snow Family (offline physical), Transfer Family (SFTP), AWS Backup'
+          ],
+          skills: [
+            'Select S3 Intelligent-Tiering for unknown patterns, Glacier Deep Archive for 7-10 yr lowest cost, and EFS vs FSx vs EBS cleanly'
+          ]
+        },
+        {
+          id: 'T3.7', domain: 'D3', domainLabel: 'Domain 3: Cloud Technology & Services (34%)',
+          title: 'Identify AWS AI/ML and analytics services',
+          chapters: ['databases_ai_integration'], kwCat: 'Databases & AI',
+          knowledge: [
+            'GenAI & Custom ML: Amazon Bedrock (foundation models), Amazon Q, Amazon SageMaker (build/train/deploy)',
+            'Managed AI: Rekognition (vision), Textract (PDF OCR), Comprehend (NLP), Polly (TTS), Transcribe (STT), Translate, Lex (chatbots), Kendra (search)',
+            'Analytics: Athena (SQL on S3), Glue (ETL), EMR (Spark/Hadoop), Kinesis (streaming), QuickSight (BI dashboards), OpenSearch'
+          ],
+          skills: [
+            'Match every AI/ML input/output clue (text, speech, PDF, photo, SQL on S3, BI dashboard) to its exact managed AWS service'
+          ]
+        },
+        {
+          id: 'T3.8', domain: 'D3', domainLabel: 'Domain 3: Cloud Technology & Services (34%)',
+          title: 'Identify application integration & other in-scope services',
+          chapters: ['databases_ai_integration'], kwCat: 'Compute & Deploy',
+          knowledge: [
+            'Decoupling & Orchestration: Amazon SQS (pull queues), Amazon SNS (push pub/sub fan-out), EventBridge, AWS Step Functions, AppFlow',
+            'Business & End-User: Amazon Connect (call center), WorkSpaces (VDI), AppStream 2.0, SES, Pinpoint, Amplify, IoT Core'
+          ],
+          skills: [
+            'Choose SQS to buffer/decouple traffic spikes, SNS for multi-subscriber fan-out alerts, and Step Functions for visual serverless workflows'
+          ]
+        },
+        {
+          id: 'T4.1', domain: 'D4', domainLabel: 'Domain 4: Billing, Pricing & Support (12%)',
+          title: 'Compare AWS pricing models',
+          chapters: ['billing_pricing_support'], kwCat: 'Billing & Support',
+          knowledge: [
+            'EC2 pricing options: On-Demand, Compute Savings Plans, EC2 Instance Savings Plans, Standard/Convertible RIs, Spot Instances, Dedicated Hosts/Instances',
+            'AWS Free Tier categories: Always Free, 12 Months Free, Short-Term Trials',
+            'Data transfer rules (Inbound = FREE, Outbound = Paid) and tiered volume discounts'
+          ],
+          skills: [
+            'Pick Spot for interruptible batch (90% off), Compute Savings Plans for max flexible 1-3 yr savings across EC2/Fargate/Lambda, and Dedicated Hosts for BYOL'
+          ]
+        },
+        {
+          id: 'T4.2', domain: 'D4', domainLabel: 'Domain 4: Billing, Pricing & Support (12%)',
+          title: 'Understand billing, budget, and cost management resources',
+          chapters: ['billing_pricing_support'], kwCat: 'Billing & Support',
+          knowledge: [
+            'AWS Pricing Calculator (pre-launch estimate), Cost Explorer (historical + 12-mo forecast), AWS Budgets (threshold alerts), CUR (granular line-items)',
+            'Cost Anomaly Detection (ML spike alerts), Compute Optimizer (right-sizing), Cost Allocation Tags, Consolidated Billing (Organizations)'
+          ],
+          skills: [
+            'Select the exact billing tool for pre-deployment estimates, historical visualization, automated spend alerts, or multi-account volume discounts'
+          ]
+        },
+        {
+          id: 'T4.3', domain: 'D4', domainLabel: 'Domain 4: Billing, Pricing & Support (12%)',
+          title: 'Identify AWS technical resources and AWS Support options',
+          chapters: ['billing_pricing_support'], kwCat: 'Billing & Support',
+          knowledge: [
+            'All 5 AWS Support Plans: Basic (Free), Developer (<12h/24h email), Business (24/7 phone/chat, <1h, full Trusted Advisor), Enterprise On-Ramp (<30m, pooled TAMs, Concierge), Enterprise (<15m, dedicated TAM)',
+            'AWS Trusted Advisor 5 pillars (Cost, Performance, Security, Fault Tolerance, Service Limits)',
+            'Technical resources: AWS re:Post, Knowledge Center, Professional Services, APN Partners, AWS Marketplace'
+          ],
+          skills: [
+            'Identify the MINIMUM cost-effective AWS Support plan matching a required response SLA, TAM, Concierge, or full Trusted Advisor requirement'
+          ]
+        }
+      ],
+      categories: {
+        'Compute & Containers': ['Amazon EC2', 'EC2 Auto Scaling', 'Elastic Load Balancing (ALB/NLB)', 'AWS Lambda', 'Amazon ECS', 'Amazon EKS', 'AWS Fargate', 'AWS Elastic Beanstalk', 'Amazon Lightsail', 'AWS Batch', 'AWS Outposts'],
+        'Storage & Hybrid Transfer': ['Amazon S3', 'S3 Intelligent-Tiering', 'S3 Glacier Deep Archive', 'Amazon EBS', 'EC2 Instance Store', 'Amazon EFS', 'Amazon FSx (Windows/Lustre)', 'AWS Storage Gateway', 'AWS DataSync', 'AWS Snow Family', 'AWS Transfer Family', 'AWS Backup'],
+        'Databases': ['Amazon RDS', 'Amazon Aurora', 'Amazon DynamoDB', 'Amazon ElastiCache', 'Amazon Redshift', 'Amazon Neptune', 'Amazon DocumentDB', 'AWS DMS'],
+        'Networking & Content Delivery': ['Amazon VPC', 'Internet Gateway & NAT Gateway', 'Security Groups & NACLs', 'Amazon Route 53', 'Amazon CloudFront', 'AWS Global Accelerator', 'AWS Direct Connect', 'AWS Site-to-Site VPN', 'AWS Transit Gateway', 'AWS PrivateLink'],
+        'Security, Identity & Compliance': ['AWS IAM', 'IAM Identity Center (SSO)', 'Amazon Cognito', 'AWS Organizations & SCPs', 'AWS Artifact', 'Amazon GuardDuty', 'Amazon Inspector', 'Amazon Macie', 'AWS Security Hub', 'AWS WAF', 'AWS Shield (Standard/Advanced)', 'AWS KMS', 'AWS CloudHSM', 'AWS Secrets Manager', 'AWS Certificate Manager (ACM)'],
+        'Management, Governance & Integration': ['AWS CloudFormation', 'AWS CDK', 'Amazon CloudWatch', 'AWS CloudTrail', 'AWS Config', 'AWS Systems Manager (SSM)', 'AWS Trusted Advisor', 'AWS Health Dashboard', 'Amazon SQS', 'Amazon SNS', 'Amazon EventBridge', 'AWS Step Functions'],
+        'AI/ML, Analytics & Billing': ['Amazon Bedrock', 'Amazon SageMaker', 'Amazon Rekognition', 'Amazon Textract', 'Amazon Comprehend', 'Amazon Polly', 'Amazon Transcribe', 'Amazon Translate', 'Amazon Lex', 'Amazon Kendra', 'Amazon Athena', 'AWS Glue', 'Amazon EMR', 'Amazon Kinesis', 'Amazon QuickSight', 'AWS Pricing Calculator', 'AWS Cost Explorer', 'AWS Budgets', 'AWS Cost & Usage Report (CUR)', 'AWS Compute Optimizer']
+      }
+    };
+
+    const CAT_MAP = {
+      'Compute & Containers': { chapters: ['compute_serverless_deploy'], kwCat: 'Compute & Deploy', qTerm: 'EC2|Lambda|Fargate|Beanstalk|Lightsail|Load Balancer' },
+      'Storage & Hybrid Transfer': { chapters: ['storage_migration'], kwCat: 'Storage & S3', qTerm: 'S3|EBS|EFS|FSx|Glacier|Storage Gateway|Snowball' },
+      'Databases': { chapters: ['databases_ai_integration'], kwCat: 'Databases & AI', qTerm: 'RDS|Aurora|DynamoDB|Redshift|ElastiCache|Neptune|DMS' },
+      'Networking & Content Delivery': { chapters: ['global_infra_networking'], kwCat: 'Global & Network', qTerm: 'VPC|CloudFront|Route 53|Direct Connect|NAT Gateway|Global Accelerator' },
+      'Security, Identity & Compliance': { chapters: ['shared_resp_iam', 'security_services'], kwCat: 'Security & IAM', qTerm: 'GuardDuty|Inspector|Macie|WAF|Shield|Artifact|IAM|KMS|Cognito|CloudHSM' },
+      'Management, Governance & Integration': { chapters: ['compute_serverless_deploy', 'security_services', 'databases_ai_integration'], kwCat: 'Compute & Deploy', qTerm: 'CloudTrail|CloudWatch|AWS Config|CloudFormation|SQS|SNS|Step Functions' },
+      'AI/ML, Analytics & Billing': { chapters: ['databases_ai_integration', 'billing_pricing_support'], kwCat: 'Billing & Support', qTerm: 'Athena|QuickSight|Textract|Comprehend|Polly|Transcribe|Cost Explorer|Budgets|Support' }
+    };
+
+    const MASTERY_KEY = 'aws_clf_c02_rubric_mastery_v1';
+    const TASK_SCORES_KEY = 'aws_clf_c02_task_scores_v1';
+    const READ_KEY = 'aws_clf_c02_reader_done_v1';
+
+    function loadJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+    }
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    const rubricState = {
+      mastered: new Set(loadJson(MASTERY_KEY, [])),
+      filter: 'all',
+      view: 'all',
+      query: ''
+    };
+    const state = {
+      index: 0,
+      done: new Set(loadJson(READ_KEY, [])),
+      filter: ''
+    };
+
+    function allExamQuestions() {
+      const out = [];
+      Object.values(window.CLF_EXAMS || {}).forEach(ex => ex.questions.forEach(q => out.push(q)));
+      return out;
+    }
+    function countTaskQuestions(taskId) {
+      return allExamQuestions().filter(q => (q.task || '').toUpperCase() === taskId.toUpperCase()).length;
+    }
+    function countMatchingQuestions(qTerm) {
+      const terms = String(qTerm || '').toLowerCase().split('|').map(s => s.trim()).filter(Boolean);
+      if (!terms.length) return 0;
+      return allExamQuestions().filter(q => {
+        const hay = (q.prompt + ' ' + q.rationale + ' ' + q.options.map(o => o.text).join(' ')).toLowerCase();
+        return terms.some(t => hay.includes(t));
+      }).length;
+    }
+    function getServiceTerm(name) {
+      return name.replace(/^Amazon\s+|^AWS\s+/i, '').replace(/\s*\(.*?\)/g, '').trim();
+    }
+    function renderChapterPills(chapIds) {
+      return (chapIds || []).map(cid => {
+        const idx = CHAPTERS.findIndex(c => c.id === cid);
+        if (idx < 0) return '';
+        return `<button type="button" class="map-pill" data-jump-chap="${idx}">Ch ${idx + 1}: ${escHtml(CHAPTERS[idx].title.split(',')[0])}</button>`;
+      }).join('');
+    }
+
+    function renderRubricChecklist() {
+      const container = document.getElementById('rubricMount');
+      if (!container) return;
+      const taskScores = loadJson(TASK_SCORES_KEY, {});
+      const qLower = rubricState.query.trim().toLowerCase();
+
+      const domBuckets = { D1: [0, 0], D2: [0, 0], D3: [0, 0], D4: [0, 0] };
+      let allIds = [];
+      let svcDone = 0, svcTotal = 0;
+
+      OFFICIAL_RUBRIC.tasks.forEach(t => {
+        const ids = [...t.knowledge.map((_, i) => `${t.id}_k_${i}`), ...t.skills.map((_, i) => `${t.id}_s_${i}`)];
+        ids.forEach(id => {
+          allIds.push(id);
+          domBuckets[t.domain][1]++;
+          if (rubricState.mastered.has(id)) domBuckets[t.domain][0]++;
+        });
+      });
+      Object.entries(OFFICIAL_RUBRIC.categories).forEach(([cat, svcs]) => {
+        svcs.forEach((_, i) => {
+          const id = `svc_${cat}_${i}`;
+          allIds.push(id);
+          svcTotal++;
+          if (rubricState.mastered.has(id)) svcDone++;
+        });
+      });
+
+      const masteredTotal = allIds.filter(id => rubricState.mastered.has(id)).length;
+      const pct = allIds.length ? Math.round((masteredTotal / allIds.length) * 100) : 0;
+
+      let tasksHtml = '';
+      if (rubricState.view !== 'services') {
+        OFFICIAL_RUBRIC.tasks.forEach(t => {
+          const items = [
+            ...t.knowledge.map((txt, i) => ({ id: `${t.id}_k_${i}`, group: 'Knowledge', txt })),
+            ...t.skills.map((txt, i) => ({ id: `${t.id}_s_${i}`, group: 'Skills', txt }))
+          ];
+          const tDone = items.filter(x => rubricState.mastered.has(x.id)).length;
+          const visible = items.filter(x => {
+            const isM = rubricState.mastered.has(x.id);
+            if (rubricState.filter === 'mastered' && !isM) return false;
+            if (rubricState.filter === 'unmastered' && isM) return false;
+            if (qLower && !(t.id + ' ' + t.title + ' ' + t.domainLabel + ' ' + x.txt).toLowerCase().includes(qLower)) return false;
+            return true;
+          });
+          if (!visible.length) return;
+          const allChecked = tDone === items.length;
+          const qCount = countTaskQuestions(t.id);
+          const sc = taskScores[t.id];
+          const scoreBadge = sc ? `<span class="map-pill ${sc.pct >= 70 ? 'sim-pass' : 'sim-weak'}">Sim Best: ${sc.pct}% (${sc.c}/${sc.t})</span>` : '';
+
+          const kVis = visible.filter(x => x.group === 'Knowledge');
+          const sVis = visible.filter(x => x.group === 'Skills');
+
+          tasksHtml += `
+            <section class="rubric-card">
+              <div class="rubric-card-head">
+                <div>
+                  <div style="font-size:11px; font-family:var(--font-mono); color:var(--aws-orange); margin-bottom:2px;">${escHtml(t.domainLabel)} &middot; ${escHtml(t.id)}</div>
+                  <div class="rubric-card-title">${escHtml(t.title)}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="pill" style="${allChecked ? 'border-color:var(--success); color:var(--success-bright);' : ''}">${tDone} / ${items.length} Mastered</span>
+                  <button type="button" class="btn" data-toggle-group="${escHtml(t.id)}">${allChecked ? 'Uncheck Task' : 'Check All'}</button>
+                </div>
+              </div>
+              <div class="map-bar">
+                <span class="map-label">Readings:</span>
+                ${renderChapterPills(t.chapters)}
+                ${qCount ? `<a class="map-pill drill" href="clf-c02-exam-simulator.html?task=${encodeURIComponent(t.id)}">Drill ${qCount} Mock Qs &rarr;</a>` : ''}
+                ${t.kwCat ? `<a class="map-pill kw" href="clf-c02-keyword-decoder.html?cat=${encodeURIComponent(t.kwCat)}">Keywords: ${escHtml(t.kwCat)}</a>` : ''}
+                ${scoreBadge}
+              </div>
+              ${kVis.length ? `<div class="rubric-subhead">Knowledge Objectives</div><div class="chk-list">${kVis.map(x => {
+                const isM = rubricState.mastered.has(x.id);
+                return `<label class="chk-row ${isM ? 'mastered' : ''}"><input type="checkbox" data-rubric-id="${escHtml(x.id)}" ${isM ? 'checked' : ''}><span>${escHtml(x.txt)}</span></label>`;
+              }).join('')}</div>` : ''}
+              ${sVis.length ? `<div class="rubric-subhead">Practical Exam Skills</div><div class="chk-list">${sVis.map(x => {
+                const isM = rubricState.mastered.has(x.id);
+                return `<label class="chk-row ${isM ? 'mastered' : ''}"><input type="checkbox" data-rubric-id="${escHtml(x.id)}" ${isM ? 'checked' : ''}><span>${escHtml(x.txt)}</span></label>`;
+              }).join('')}</div>` : ''}
+            </section>`;
+        });
+      }
+
+      let svcsHtml = '';
+      if (rubricState.view !== 'tasks') {
+        Object.entries(OFFICIAL_RUBRIC.categories).forEach(([cat, svcs]) => {
+          const items = svcs.map((name, i) => ({ id: `svc_${cat}_${i}`, name }));
+          const cDone = items.filter(x => rubricState.mastered.has(x.id)).length;
+          const visible = items.filter(x => {
+            const isM = rubricState.mastered.has(x.id);
+            if (rubricState.filter === 'mastered' && !isM) return false;
+            if (rubricState.filter === 'unmastered' && isM) return false;
+            if (qLower && !(cat + ' ' + x.name).toLowerCase().includes(qLower)) return false;
+            return true;
+          });
+          if (!visible.length) return;
+          const allChecked = cDone === items.length;
+          const cMap = CAT_MAP[cat] || { chapters: ['compute_serverless_deploy'], kwCat: '', qTerm: '' };
+          const catQ = cMap.qTerm ? countMatchingQuestions(cMap.qTerm) : 0;
+
+          svcsHtml += `
+            <section class="rubric-card">
+              <div class="rubric-card-head">
+                <div class="rubric-card-title">In-Scope Services: ${escHtml(cat)}</div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="pill" style="${allChecked ? 'border-color:var(--success); color:var(--success-bright);' : ''}">${cDone} / ${items.length} Mastered</span>
+                  <button type="button" class="btn" data-toggle-cat="${escHtml(cat)}">${allChecked ? 'Uncheck Category' : 'Check All'}</button>
+                </div>
+              </div>
+              <div class="map-bar">
+                <span class="map-label">Readings:</span>
+                ${renderChapterPills(cMap.chapters)}
+                ${catQ ? `<a class="map-pill drill" href="clf-c02-exam-simulator.html?q=${encodeURIComponent(cMap.qTerm)}&label=${encodeURIComponent(cat)}">Drill ${catQ} Related Qs &rarr;</a>` : ''}
+                ${cMap.kwCat ? `<a class="map-pill kw" href="clf-c02-keyword-decoder.html?cat=${encodeURIComponent(cMap.kwCat)}">Keywords</a>` : ''}
+              </div>
+              <div class="svc-grid">
+                ${visible.map(x => {
+                  const sTerm = getServiceTerm(x.name);
+                  const sq = countMatchingQuestions(sTerm);
+                  const isM = rubricState.mastered.has(x.id);
+                  return `<div class="svc-row ${isM ? 'mastered' : ''}">
+                    <label class="svc-left"><input type="checkbox" data-rubric-id="${escHtml(x.id)}" ${isM ? 'checked' : ''}><span class="svc-name">${escHtml(x.name)}</span></label>
+                    ${sq ? `<a class="svc-q-link" href="clf-c02-exam-simulator.html?q=${encodeURIComponent(sTerm)}&label=${encodeURIComponent(x.name)}">${sq} Q${sq > 1 ? 's' : ''}</a>` : ''}
+                  </div>`;
+                }).join('')}
+              </div>
+            </section>`;
+        });
+      }
+
+      container.innerHTML = `
+        <div class="rubric-hud">
+          <div class="rubric-hud-top">
+            <div>
+              <strong style="font-size:15px;">Official CLF-C02 Trainee Mastery Tracker (100% Exam Blueprint)</strong>
+              <div style="font-size:12px; color:var(--text-secondary);">Checkmark each official Domain Task and AWS Service as you master it (auto-saved locally). Pass target: 700 / 1,000 (~70%).</div>
+            </div>
+            <strong style="font-family:var(--font-mono); font-size:16px; color:var(--success-bright);">${masteredTotal} / ${allIds.length} (${pct}%)</strong>
+          </div>
+          <div class="progress-track" style="height:8px;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          <div class="rubric-stats">
+            <span class="pill">D1 Concepts (24%): ${domBuckets.D1[0]}/${domBuckets.D1[1]}</span>
+            <span class="pill">D2 Security (30%): ${domBuckets.D2[0]}/${domBuckets.D2[1]}</span>
+            <span class="pill">D3 Tech &amp; Services (34%): ${domBuckets.D3[0]}/${domBuckets.D3[1]}</span>
+            <span class="pill">D4 Billing &amp; Support (12%): ${domBuckets.D4[0]}/${domBuckets.D4[1]}</span>
+            <span class="pill accent">In-Scope Services: ${svcDone}/${svcTotal}</span>
+          </div>
+          <div class="rubric-controls">
+            <input type="search" id="rubricSearchInput" class="rubric-search" value="${escHtml(rubricState.query)}" placeholder="Filter rubric tasks or AWS services (e.g. Shared, S3, GuardDuty, TAM)...">
+            <button type="button" class="btn ${rubricState.filter === 'all' ? 'active-flt' : ''}" data-rflt="all">All</button>
+            <button type="button" class="btn ${rubricState.filter === 'unmastered' ? 'active-flt' : ''}" data-rflt="unmastered">Unmastered</button>
+            <button type="button" class="btn ${rubricState.filter === 'mastered' ? 'active-flt' : ''}" data-rflt="mastered">Mastered</button>
+            <button type="button" class="btn ${rubricState.view === 'all' ? 'active-flt' : ''}" data-rview="all">Tasks + Services</button>
+            <button type="button" class="btn ${rubricState.view === 'tasks' ? 'active-flt' : ''}" data-rview="tasks">19 Tasks Only</button>
+            <button type="button" class="btn ${rubricState.view === 'services' ? 'active-flt' : ''}" data-rview="services">Services Only</button>
+            <button type="button" class="btn" id="btnResetRubric" style="color:#ff7b72; border-color:rgba(248,81,73,0.4);">Reset</button>
+          </div>
+        </div>
+        ${tasksHtml}
+        ${svcsHtml}
+        ${(!tasksHtml && !svcsHtml) ? '<div class="rubric-card"><p style="color:var(--text-secondary);">No rubric items match your filter.</p></div>' : ''}
+      `;
+
+      const sInp = document.getElementById('rubricSearchInput');
+      if (sInp) {
+        sInp.oninput = (e) => {
+          const pos = e.target.selectionStart;
+          rubricState.query = e.target.value;
+          renderRubricChecklist();
+          const next = document.getElementById('rubricSearchInput');
+          if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+        };
+      }
+      container.querySelectorAll('[data-rflt]').forEach(b => { b.onclick = () => { rubricState.filter = b.dataset.rflt; renderRubricChecklist(); }; });
+      container.querySelectorAll('[data-rview]').forEach(b => { b.onclick = () => { rubricState.view = b.dataset.rview; renderRubricChecklist(); }; });
+      container.querySelectorAll('input[data-rubric-id]').forEach(cb => {
+        cb.onchange = () => {
+          const id = cb.dataset.rubricId;
+          if (cb.checked) { rubricState.mastered.add(id); if (window.SonicSFX) window.SonicSFX.play('ring'); }
+          else rubricState.mastered.delete(id);
+          saveJson(MASTERY_KEY, Array.from(rubricState.mastered));
+          renderRubricChecklist();
+        };
+      });
+      container.querySelectorAll('[data-toggle-group]').forEach(btn => {
+        btn.onclick = () => {
+          const t = OFFICIAL_RUBRIC.tasks.find(x => x.id === btn.dataset.toggleGroup);
+          if (!t) return;
+          const ids = [...t.knowledge.map((_, i) => `${t.id}_k_${i}`), ...t.skills.map((_, i) => `${t.id}_s_${i}`)];
+          const allOn = ids.every(id => rubricState.mastered.has(id));
+          ids.forEach(id => allOn ? rubricState.mastered.delete(id) : rubricState.mastered.add(id));
+          if (!allOn && window.SonicSFX) window.SonicSFX.play('actClear');
+          saveJson(MASTERY_KEY, Array.from(rubricState.mastered));
+          renderRubricChecklist();
+        };
+      });
+      container.querySelectorAll('[data-toggle-cat]').forEach(btn => {
+        btn.onclick = () => {
+          const cat = btn.dataset.toggleCat;
+          const svcs = OFFICIAL_RUBRIC.categories[cat] || [];
+          const ids = svcs.map((_, i) => `svc_${cat}_${i}`);
+          const allOn = ids.every(id => rubricState.mastered.has(id));
+          ids.forEach(id => allOn ? rubricState.mastered.delete(id) : rubricState.mastered.add(id));
+          if (!allOn && window.SonicSFX) window.SonicSFX.play('actClear');
+          saveJson(MASTERY_KEY, Array.from(rubricState.mastered));
+          renderRubricChecklist();
+        };
+      });
+      container.querySelectorAll('[data-jump-chap]').forEach(btn => {
+        btn.onclick = () => { state.index = Number(btn.dataset.jumpChap); stopAudio(); renderAll(); };
+      });
+      const rst = document.getElementById('btnResetRubric');
+      if (rst) {
+        rst.onclick = () => {
+          if (!confirm('Reset all CLF-C02 rubric mastery checkmarks?')) return;
+          rubricState.mastered.clear();
+          saveJson(MASTERY_KEY, []);
+          renderRubricChecklist();
+        };
+      }
+    }
+
+    function stopAudio() {
+      if (window.Narrator) window.Narrator.stop();
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const btn = document.getElementById('btnListen');
+      if (btn) btn.textContent = 'Read Chapter Aloud';
+    }
+
+    function speakChapter() {
+      const supported = (window.Narrator && window.Narrator.isSupported()) || ('speechSynthesis' in window);
+      if (!supported) { alert('Audio narration is not available in this browser.'); return; }
+      stopAudio();
+      const ch = CHAPTERS[state.index];
+      const temp = document.createElement('div');
+      const parts = [ch.title + '. ' + ch.summary];
+      if (ch.type === 'rubric') {
+        const unmastered = [];
+        OFFICIAL_RUBRIC.tasks.forEach(t => {
+          t.knowledge.forEach((kn, i) => { if (!rubricState.mastered.has(`${t.id}_k_${i}`)) unmastered.push(`${t.id} Knowledge: ${kn}`); });
+          t.skills.forEach((sk, i) => { if (!rubricState.mastered.has(`${t.id}_s_${i}`)) unmastered.push(`${t.id} Skill: ${sk}`); });
+        });
+        if (!unmastered.length) parts.push('Congratulations! You have mastered every official CLF-C02 rubric objective.');
+        else parts.push(`Reading all ${unmastered.length} remaining unmastered CLF-C02 rubric objectives. ` + unmastered.join('. '));
+      } else {
+        ch.sections.forEach(s => {
+          parts.push(s.heading + '.');
+          s.bullets.forEach(b => { temp.innerHTML = b; parts.push(temp.textContent); });
+        });
+      }
+      parts.push('Exam trap to remember: ' + ch.trap);
+      const rate = Number(document.getElementById('speechRate').value || 1.05);
+      const btn = document.getElementById('btnListen');
+      if (window.Narrator && window.Narrator.isSupported()) {
+        window.Narrator.speak(parts.join(' '), {
+          rate,
+          onChunk: (idx, total) => { if (btn) btn.textContent = `Reading ${idx}/${total}...`; },
+          onEnd: () => { if (btn) btn.textContent = 'Read Chapter Aloud'; }
+        });
+      } else {
+        const u = new SpeechSynthesisUtterance(parts.join(' '));
+        u.rate = rate;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('chapterList');
+      list.innerHTML = '';
+      const q = state.filter.trim().toLowerCase();
+      CHAPTERS.forEach((ch, idx) => {
+        const hay = (ch.title + ' ' + ch.summary + ' ' + ch.trap + ' ' + ch.sections.map(s => s.heading + ' ' + s.bullets.join(' ')).join(' ')).toLowerCase();
+        if (q && !hay.includes(q)) return;
+        const isDone = state.done.has(ch.id);
+        const btn = document.createElement('button');
+        btn.className = `chap-btn ${idx === state.index ? 'active' : ''} ${isDone ? 'done' : ''}`;
+        btn.innerHTML = `<span class="chap-num">${isDone ? '✓' : String(idx + 1).padStart(2, '0')}</span><span>${ch.title}</span>`;
+        btn.onclick = () => { state.index = idx; stopAudio(); renderAll(); };
+        list.appendChild(btn);
+      });
+      const pct = Math.round((state.done.size / CHAPTERS.length) * 100);
+      document.getElementById('progressLabel').textContent = `${state.done.size} / ${CHAPTERS.length} (${pct}%)`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+    }
+
+    function renderArticle() {
+      const ch = CHAPTERS[state.index];
+      const isDone = state.done.has(ch.id);
+      const btnDone = document.getElementById('btnMarkDone');
+      btnDone.classList.toggle('is-done', isDone);
+      btnDone.textContent = isDone ? 'Completed ✓' : 'Mark Chapter Read';
+
+      document.getElementById('btnPrevChap').disabled = state.index === 0;
+      const retRubric = document.getElementById('btnReturnRubric');
+      if (retRubric) retRubric.style.display = ch.type === 'rubric' ? 'none' : 'inline-flex';
+      document.getElementById('btnNextChap').disabled = state.index === CHAPTERS.length - 1;
+
+      const body = document.getElementById('articleBody');
+      body.innerHTML = `
+        <div class="article-header">
+          <div class="tag-row">
+            <span class="pill accent">Chapter ${state.index + 1} of ${CHAPTERS.length}</span>
+            <span class="pill">${ch.domain}</span>
+            <span class="pill">${ch.sourceType}</span>
+          </div>
+          <h2>${ch.title}</h2>
+          <p>${ch.summary}</p>
+          <div class="source-links">
+            ${ch.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">Official Resource: ${l.label} &nearr;</a>`).join('')}
+          </div>
+        </div>
+        ${ch.type === 'rubric' ? '<div id="rubricMount"></div>' : ch.sections.map(s => `
+          <section class="section-card">
+            <h3>${s.heading}</h3>
+            <ul>${s.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+          </section>
+        `).join('')}
+        <div class="trap-box">
+          <h4>High-Frequency CLF-C02 Exam Trap</h4>
+          <p>${ch.trap}</p>
+        </div>
+      `;
+      if (ch.type === 'rubric') renderRubricChecklist();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() { renderSidebar(); renderArticle(); }
+
+    document.getElementById('searchInput').oninput = (e) => { state.filter = e.target.value; renderSidebar(); };
+    document.getElementById('btnListen').onclick = speakChapter;
+    document.getElementById('btnStopAudio').onclick = stopAudio;
+    document.getElementById('btnMarkDone').onclick = () => {
+      const id = CHAPTERS[state.index].id;
+      if (state.done.has(id)) state.done.delete(id);
+      else { state.done.add(id); if (window.SonicSFX) window.SonicSFX.play('ring'); }
+      saveJson(READ_KEY, Array.from(state.done));
+      renderAll();
+    };
+    document.getElementById('btnPrevChap').onclick = () => { if (state.index > 0) { state.index--; stopAudio(); renderAll(); } };
+    document.getElementById('btnNextChap').onclick = () => { if (state.index < CHAPTERS.length - 1) { state.index++; stopAudio(); renderAll(); } };
+
+    const goRubric = () => {
+      const idx = CHAPTERS.findIndex(c => c.id === 'official_rubric');
+      if (idx >= 0) { state.index = idx; stopAudio(); renderAll(); }
+    };
+    document.getElementById('btnJumpRubric').onclick = goRubric;
+    document.getElementById('btnReturnRubric').onclick = goRubric;
+
+    if (window.location.hash === '#rubric') {
+      const idx = CHAPTERS.findIndex(c => c.id === 'official_rubric');
+      if (idx >= 0) state.index = idx;
+    }
+    renderAll();
+  </script>
+</body>
+</html>

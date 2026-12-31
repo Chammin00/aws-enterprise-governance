@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS CLF-C02 Keyword Decoder — See This Phrase, Pick This Answer</title>
+  <style>
+    :root {
+      --bg-canvas: #0d1117;
+      --bg-surface: #161b22;
+      --bg-elevated: #1c222b;
+      --bg-hover: #212834;
+      --border-default: #30363d;
+      --border-strong: #484f58;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --text-body: #d0d7de;
+      --aws-orange: #ff9900;
+      --aws-orange-dim: rgba(255, 153, 0, 0.14);
+      --accent-blue: #58a6ff;
+      --accent-blue-dim: rgba(88, 166, 255, 0.14);
+      --success: #2ea043;
+      --success-bright: #3fb950;
+      --success-dim: rgba(46, 160, 67, 0.16);
+      --danger: #f85149;
+      --radius: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell { max-width: 1280px; margin: 0 auto; padding: 20px 20px 60px; }
+
+    .top-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border-default); margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: var(--radius);
+      background: var(--aws-orange-dim); border: 1px solid var(--aws-orange);
+      color: var(--aws-orange); display: grid; place-items: center;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    }
+    .brand h1 { font-size: 19px; font-weight: 700; }
+    .brand p { font-size: 12.5px; color: var(--text-secondary); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-elevated); border: 1px solid var(--border-default);
+      color: var(--text-primary); padding: 7px 12px; border-radius: 6px;
+      font-size: 12px; font-weight: 500; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn-primary { background: var(--aws-orange); border-color: var(--aws-orange); color: #0d1117; font-weight: 600; }
+    .btn.toggled { border-color: var(--accent-blue); background: var(--accent-blue-dim); color: #9ecbff; }
+
+    .spotlight {
+      background: var(--bg-surface); border: 1px solid rgba(255,153,0,0.5);
+      border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px;
+    }
+    .spotlight-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .spotlight-tag {
+      font-size: 11px; font-family: var(--font-mono); font-weight: 700;
+      color: var(--aws-orange); background: var(--aws-orange-dim);
+      padding: 3px 8px; border-radius: 4px;
+    }
+    .spotlight-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px; margin-top: 10px;
+    }
+    .spot-card {
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      border-radius: 6px; padding: 11px 12px; font-size: 12.5px;
+    }
+    .spot-card strong { color: var(--aws-orange); }
+    .spot-card .ans { color: var(--success-bright); font-weight: 600; margin-top: 4px; display: block; }
+
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .search-box {
+      flex: 1 1 280px; padding: 9px 12px; border-radius: 6px;
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      color: var(--text-primary); font-size: 13px; outline: none;
+    }
+    .search-box:focus { border-color: var(--aws-orange); }
+
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .cat-pill {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      color: var(--text-secondary); padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .cat-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .cat-pill.active { background: var(--aws-orange); border-color: var(--aws-orange); color: #0d1117; }
+
+    .chart-wrap {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    thead th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-secondary); background: var(--bg-elevated);
+      padding: 12px 14px; border-bottom: 1px solid var(--border-default);
+    }
+    tbody tr { border-bottom: 1px solid var(--border-default); transition: background 0.12s ease; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-elevated); }
+    tbody td { padding: 12px 14px; font-size: 13px; vertical-align: top; }
+
+    .cat-badge {
+      display: inline-block; font-size: 10.5px; font-family: var(--font-mono); font-weight: 600;
+      padding: 2px 7px; border-radius: 4px; background: var(--bg-canvas);
+      border: 1px solid var(--border-default); color: var(--text-secondary); white-space: nowrap;
+    }
+    .kw {
+      color: #ffd180; background: rgba(255, 153, 0, 0.13);
+      padding: 1px 5px; border-radius: 4px; font-weight: 600;
+    }
+    .answer-cell { font-weight: 700; color: var(--success-bright); cursor: pointer; }
+    .answer-cell.blurred {
+      color: transparent; text-shadow: 0 0 10px rgba(63, 185, 80, 0.65);
+      user-select: none; background: rgba(63, 185, 80, 0.06); border-radius: 6px;
+    }
+    .answer-cell.blurred::after {
+      content: 'Click to reveal'; color: var(--accent-blue); text-shadow: none;
+      font-size: 11px; font-weight: 600; font-family: var(--font-mono); margin-left: 6px;
+    }
+    .trap-text { color: #ff9e98; font-size: 12.5px; }
+    .count-note { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; font-family: var(--font-mono); }
+  </style>
+  <script src="saa-tts-polyfill.js"></script>
+  <script src="sonic-sfx.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">KEY</div>
+        <div>
+          <h1>AWS CLF-C02 Instant Keyword Decoder</h1>
+          <p>70 high-frequency Cloud Practitioner trigger phrases &rarr; automatic AWS answer + trap to ignore</p>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <a href="clf-c02-study-reader.html#rubric" class="btn">Study Guide &amp; Rubric</a>
+        <a href="clf-c02-exam-simulator.html" class="btn btn-primary">90-Min Exam Simulator</a>
+        <a href="clf-c02-matching-game.html" class="btn">Matching &amp; Trees</a>
+        <a href="clf-c02-car-mode.html" class="btn">Car Mode</a>
+        <a href="index.html?car=0" class="btn">Suite Home</a>
+      </div>
+    </header>
+
+    <section class="spotlight">
+      <div class="spotlight-top">
+        <span class="spotlight-tag">TRAINEE GOLDEN TIE-BREAKERS</span>
+        <span style="font-size:12px; color:var(--text-secondary);">Memorize these 4 instant splits before exam day</span>
+      </div>
+      <div class="spotlight-grid">
+        <div class="spot-card">
+          <strong>GuardDuty vs Inspector vs Macie</strong>
+          <span class="ans">GuardDuty = Threats (logs) | Inspector = CVEs | Macie = S3 PII</span>
+        </div>
+        <div class="spot-card">
+          <strong>CloudTrail vs CloudWatch vs Config</strong>
+          <span class="ans">CloudTrail = WHO | CloudWatch = Metrics/CPU | Config = History</span>
+        </div>
+        <div class="spot-card">
+          <strong>Support Plan Minimums</strong>
+          <span class="ans">Business = 24/7 + Full TA + &lt;1h | On-Ramp = Pooled TAM | Enterprise = Dedicated TAM &lt;15m</span>
+        </div>
+        <div class="spot-card">
+          <strong>S3 vs EBS vs EFS vs FSx</strong>
+          <span class="ans">S3 = Object (11 9s) | EBS = 1-AZ Block | EFS = Linux NFS | FSx = Windows SMB</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <input type="search" id="searchInput" class="search-box" placeholder="Search any keyword or service (e.g. PII, 15 min, TAM, SQLi, Lift and Shift)...">
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn" id="btnFlashMode">Flash-Test Mode (Hide Answers): OFF</button>
+        <button type="button" class="btn btn-primary" id="btnReadVisible">Read Filtered Rules Aloud</button>
+        <button type="button" class="btn" id="btnStopAudio">Stop Audio</button>
+      </div>
+    </div>
+
+    <div class="cat-pills" id="catPills"></div>
+    <div class="count-note" id="countNote"></div>
+
+    <div class="chart-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:15%;">Category</th>
+            <th style="width:35%;">When the Exam Question Says...</th>
+            <th style="width:26%;">Automatically Choose</th>
+            <th style="width:24%;">Distractor Trap to Ignore</th>
+          </tr>
+        </thead>
+        <tbody id="chartBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const RULES = [
+      // CLOUD CONCEPTS (D1)
+      { cat: 'Cloud Concepts', trigger: '<span class="kw">Stop guessing capacity</span> — automatically scale up AND down with demand', answer: 'Elasticity', trap: 'High Availability (surviving failures) or Fault Tolerance' },
+      { cat: 'Cloud Concepts', trigger: 'Replace upfront hardware purchase (<span class="kw">CapEx</span>) with pay-as-you-go (<span class="kw">OpEx</span>)', answer: 'Trade fixed expense for variable expense', trap: 'Economies of scale (AWS bulk pricing discounts)' },
+      { cat: 'Cloud Concepts', trigger: 'AWS passes lower prices from <span class="kw">hundreds of thousands of customers</span>', answer: 'Benefit from massive economies of scale', trap: 'Stop spending money running data centers' },
+      { cat: 'Cloud Concepts', trigger: 'Expand into <span class="kw">Europe and Asia in minutes</span> with low latency', answer: 'Go global in minutes', trap: 'Increase speed and agility' },
+      { cat: 'Cloud Concepts', trigger: 'Connect <span class="kw">on-premises data center</span> with AWS public cloud resources', answer: 'Hybrid Cloud deployment model', trap: 'Private Cloud (on-prem only) or Public Cloud (cloud only)' },
+      { cat: 'Cloud Concepts', trigger: 'Well-Architected: <span class="kw">Operations as code (IaC)</span>, small reversible changes, <span class="kw">game days</span>', answer: 'Operational Excellence pillar', trap: 'Reliability pillar' },
+      { cat: 'Cloud Concepts', trigger: 'Well-Architected: <span class="kw">Auto-recover from failure</span>, horizontal scaling, Multi-AZ', answer: 'Reliability pillar', trap: 'Performance Efficiency pillar' },
+      { cat: 'Cloud Concepts', trigger: 'Well-Architected: <span class="kw">Minimize carbon footprint</span> &amp; energy consumption (Graviton)', answer: 'Sustainability pillar', trap: 'Cost Optimization pillar' },
+      { cat: 'Cloud Concepts', trigger: 'AWS CAF <span class="kw">Business Perspectives</span> vs <span class="kw">Technical Perspectives</span>', answer: 'Business, People, Governance | Platform, Security, Operations', trap: 'Mixing Governance into Technical or Operations into Business' },
+      { cat: 'Cloud Concepts', trigger: '7 Rs: Move VMs as-is (<span class="kw">lift and shift</span>) with <span class="kw">zero code changes</span>', answer: 'Rehost (AWS Application Migration Service / MGN)', trap: 'Replatform (minor tweaks like RDS) or Refactor (rewrite)' },
+      { cat: 'Cloud Concepts', trigger: '7 Rs: <span class="kw">Lift, tinker, and shift</span> (e.g., self-managed MySQL &rarr; Amazon RDS)', answer: 'Replatform', trap: 'Rehost (zero changes) or Repurchase (SaaS swap)' },
+      { cat: 'Cloud Concepts', trigger: '7 Rs: Rewrite app into <span class="kw">cloud-native serverless / microservices</span>', answer: 'Refactor (Re-architect)', trap: 'Replatform or Relocate (VMware hypervisor move)' },
+
+      // SECURITY & IAM (D2)
+      { cat: 'Security & IAM', trigger: 'Shared Responsibility on <span class="kw">Amazon EC2</span>: patching the <span class="kw">guest OS</span> &amp; firewall rules', answer: 'Customer Responsibility (Security IN the Cloud)', trap: 'AWS Responsibility (AWS only manages physical host &amp; hypervisor)' },
+      { cat: 'Security & IAM', trigger: 'Shared Responsibility: <span class="kw">Physical data centers, drives, hypervisor</span>, RDS OS patching', answer: 'AWS Responsibility (Security OF the Cloud)', trap: 'Customer Responsibility' },
+      { cat: 'Security & IAM', trigger: 'Controls shared by BOTH AWS and Customer (<span class="kw">Patching, Config, Training</span>)', answer: 'Shared Controls', trap: 'Inherited Controls (physical/environmental — 100% AWS)' },
+      { cat: 'Security & IAM', trigger: 'Best practices for the <span class="kw">AWS account root user</span>', answer: 'Enable MFA, delete root access keys, never use for daily tasks', trap: 'Creating root access keys for developers or CI/CD' },
+      { cat: 'Security & IAM', trigger: 'Let an <span class="kw">EC2 instance access S3</span> without hardcoding permanent keys', answer: 'Attach an IAM Role (temporary rotating credentials)', trap: 'Storing IAM User Access Keys inside application code' },
+      { cat: 'Security & IAM', trigger: 'CSV listing all IAM users with <span class="kw">password, access key, and MFA status</span>', answer: 'IAM Credential Report', trap: 'IAM Access Analyzer (external shared resources)' },
+      { cat: 'Security & IAM', trigger: 'Identify S3 buckets or roles <span class="kw">shared outside your AWS account / org</span>', answer: 'IAM Access Analyzer', trap: 'AWS Trusted Advisor or Amazon Macie' },
+      { cat: 'Security & IAM', trigger: '<span class="kw">Millions of external mobile/web users</span> + Google / Apple / Facebook login', answer: 'Amazon Cognito', trap: 'AWS IAM Identity Center (internal workforce SSO)' },
+      { cat: 'Security & IAM', trigger: '<span class="kw">Internal employees</span> single sign-on (SSO) across multiple AWS accounts', answer: 'AWS IAM Identity Center (AWS SSO)', trap: 'Amazon Cognito (external app consumers)' },
+      { cat: 'Security & IAM', trigger: 'Enforce hard <span class="kw">permission guardrails</span> across AWS Organizations accounts/OUs', answer: 'Service Control Policies (SCPs)', trap: 'Standard IAM Policies (only apply inside a single account)' },
+      { cat: 'Security & IAM', trigger: 'Download <span class="kw">SOC 2, PCI-DSS, ISO reports</span> or accept a <span class="kw">HIPAA BAA</span>', answer: 'AWS Artifact', trap: 'AWS Audit Manager or AWS Config' },
+      { cat: 'Security & IAM', trigger: 'ML <span class="kw">threat detection</span> watching CloudTrail, VPC Flow Logs, &amp; DNS (crypto mining)', answer: 'Amazon GuardDuty', trap: 'Amazon Inspector (CVEs) or Amazon Macie (S3 PII)' },
+      { cat: 'Security & IAM', trigger: 'Automated <span class="kw">CVE vulnerability scans</span> on EC2, ECR container images, &amp; Lambda', answer: 'Amazon Inspector', trap: 'Amazon GuardDuty (threat detection)' },
+      { cat: 'Security & IAM', trigger: 'Discover &amp; classify <span class="kw">PII (SSNs, credit cards) inside Amazon S3</span> using ML', answer: 'Amazon Macie', trap: 'Amazon GuardDuty or AWS Artifact' },
+      { cat: 'Security & IAM', trigger: '<span class="kw">Single dashboard</span> aggregating findings from GuardDuty, Inspector, &amp; Macie', answer: 'AWS Security Hub', trap: 'Amazon Detective (root-cause investigation graph)' },
+      { cat: 'Security & IAM', trigger: 'Block <span class="kw">Layer 7 HTTP web exploits</span> like <span class="kw">SQL injection (SQLi) &amp; XSS</span>', answer: 'AWS WAF (Web Application Firewall)', trap: 'AWS Shield (DDoS) or Security Groups (Layer 4 ports only)' },
+      { cat: 'Security & IAM', trigger: '<span class="kw">FREE automatic Layer 3/4 DDoS protection</span> enabled for all AWS accounts', answer: 'AWS Shield Standard', trap: 'AWS Shield Advanced (paid + 24/7 SRT + DDoS cost protection)' },
+      { cat: 'Security & IAM', trigger: 'Dedicated <span class="kw">single-tenant hardware HSM</span> with FIPS 140-2 Level 3 compliance', answer: 'AWS CloudHSM', trap: 'AWS KMS (multi-tenant managed key service)' },
+      { cat: 'Security & IAM', trigger: 'Store database passwords &amp; API keys with <span class="kw">automatic rotation</span>', answer: 'AWS Secrets Manager', trap: 'AWS KMS (encrypts data, does not store/rotate DB logins)' },
+      { cat: 'Security & IAM', trigger: 'Provision &amp; <span class="kw">auto-renew FREE public SSL/TLS HTTPS certificates</span>', answer: 'AWS Certificate Manager (ACM)', trap: 'AWS KMS or AWS Secrets Manager' },
+      { cat: 'Security & IAM', trigger: 'Audit <span class="kw">WHO made an AWS API call</span>, when, and from which IP address', answer: 'AWS CloudTrail', trap: 'Amazon CloudWatch (performance metrics/alarms)' },
+      { cat: 'Security & IAM', trigger: 'Track <span class="kw">resource configuration history over time</span> &amp; compliance rules', answer: 'AWS Config', trap: 'AWS CloudTrail (API audit log)' },
+
+      // GLOBAL & NETWORK (D3)
+      { cat: 'Global & Network', trigger: 'Geographic area with <span class="kw">3 or more isolated Availability Zones</span>', answer: 'AWS Region', trap: 'Availability Zone (1+ discrete data centers inside a Region)' },
+      { cat: 'Global & Network', trigger: '<span class="kw">Single-digit ms latency</span> in a major metro city (e.g., Chicago) without a Region', answer: 'AWS Local Zones', trap: 'AWS Outposts (your own building) or Wavelength (5G telecom)' },
+      { cat: 'Global & Network', trigger: 'Run native AWS hardware racks <span class="kw">inside your own on-premises data center</span>', answer: 'AWS Outposts', trap: 'AWS Snowball (offline data transfer box) or Local Zones' },
+      { cat: 'Global & Network', trigger: 'Ultra-low latency mobile apps embedded inside <span class="kw">5G telecom carrier networks</span>', answer: 'AWS Wavelength', trap: 'Amazon CloudFront or AWS Local Zones' },
+      { cat: 'Global & Network', trigger: 'Cache web content &amp; videos at <span class="kw">global Edge Locations</span> (AWS CDN)', answer: 'Amazon CloudFront', trap: 'AWS Global Accelerator (TCP/UDP static Anycast IPs)' },
+      { cat: 'Global & Network', trigger: 'Cloud <span class="kw">DNS</span> translating domain names to IP addresses + health-check routing', answer: 'Amazon Route 53', trap: 'Amazon CloudFront or Elastic Load Balancing' },
+      { cat: 'Global & Network', trigger: '<span class="kw">Private subnet EC2s</span> need <span class="kw">outbound-only</span> internet for OS patches', answer: 'NAT Gateway (deployed in a Public Subnet)', trap: 'Internet Gateway (allows inbound public internet too)' },
+      { cat: 'Global & Network', trigger: '<span class="kw">Stateful instance-level</span> (allow-only) vs <span class="kw">Stateless subnet-level</span> (allow + DENY)', answer: 'Security Group (stateful) vs Network ACL / NACL (stateless)', trap: 'Reversing stateful/stateless or trying to write a DENY in a Security Group' },
+      { cat: 'Global & Network', trigger: 'Dedicated <span class="kw">private physical fiber optic line</span> on-prem &rarr; AWS (bypasses internet)', answer: 'AWS Direct Connect', trap: 'AWS Site-to-Site VPN (encrypted tunnel over public internet)' },
+
+      // COMPUTE & DEPLOY (D3)
+      { cat: 'Compute & Deploy', trigger: 'Run <span class="kw">event-driven serverless code</span> (&le;15 min), pay only per millisecond', answer: 'AWS Lambda', trap: 'Amazon EC2 or AWS Elastic Beanstalk' },
+      { cat: 'Compute & Deploy', trigger: 'Run <span class="kw">Docker containers without managing EC2 servers</span> (serverless containers)', answer: 'AWS Fargate (with ECS or EKS)', trap: 'Amazon EC2 or AWS Lambda' },
+      { cat: 'Compute & Deploy', trigger: '<span class="kw">PaaS</span> — upload web code &amp; AWS auto-manages EC2, ELB, &amp; Auto Scaling', answer: 'AWS Elastic Beanstalk', trap: 'AWS CloudFormation (JSON/YAML IaC templates)' },
+      { cat: 'Compute & Deploy', trigger: 'Simplest <span class="kw">virtual private server (VPS)</span> with bundled predictable monthly price', answer: 'Amazon Lightsail', trap: 'Amazon EC2 Auto Scaling' },
+      { cat: 'Compute & Deploy', trigger: '<span class="kw">Infrastructure as Code (IaC)</span> using declarative JSON or YAML templates', answer: 'AWS CloudFormation', trap: 'AWS Elastic Beanstalk or AWS Systems Manager' },
+      { cat: 'Compute & Deploy', trigger: '<span class="kw">Layer 7 HTTP/HTTPS</span> routing vs <span class="kw">Layer 4 ultra-low-latency TCP/UDP</span> ELB', answer: 'Application Load Balancer (ALB) vs Network Load Balancer (NLB)', trap: 'Using ALB for extreme Layer 4 TCP/UDP millions req/s' },
+      { cat: 'Compute & Deploy', trigger: 'Monitor <span class="kw">CPU metrics, logs, and automated alarms</span> across AWS resources', answer: 'Amazon CloudWatch', trap: 'AWS CloudTrail (API calls) or AWS Config (resource inventory)' },
+      { cat: 'Compute & Deploy', trigger: '<span class="kw">Pull message queue</span> decoupling vs <span class="kw">Push Pub/Sub fan-out</span> vs <span class="kw">Visual workflows</span>', answer: 'Amazon SQS (queue) | Amazon SNS (push) | AWS Step Functions (workflow)', trap: 'Using SQS when multiple subscribers all need the exact same event' },
+
+      // STORAGE & S3 (D3)
+      { cat: 'Storage & S3', trigger: 'Unstructured objects over HTTP + <span class="kw">99.999999999% (11 9s) durability</span> + static web', answer: 'Amazon S3 (pair with CloudFront for global caching)', trap: 'Amazon EBS or Amazon EFS' },
+      { cat: 'Storage & S3', trigger: 'S3 objects with <span class="kw">unknown, changing, or unpredictable access patterns</span>', answer: 'Amazon S3 Intelligent-Tiering', trap: 'S3 Standard-IA (charges retrieval fees &amp; 30-day min)' },
+      { cat: 'Storage & S3', trigger: '<span class="kw">Lowest-cost AWS storage</span> for 7–10 yr archive (<span class="kw">12–48 hr</span> retrieval OK)', answer: 'Amazon S3 Glacier Deep Archive', trap: 'S3 Glacier Instant or Flexible Retrieval' },
+      { cat: 'Storage & S3', trigger: '<span class="kw">Persistent single-AZ block storage</span> for EC2 vs <span class="kw">ephemeral lost on stop</span>', answer: 'Amazon EBS (persistent) vs EC2 Instance Store (ephemeral)', trap: 'Assuming EC2 Instance Store survives an instance stop/start' },
+      { cat: 'Storage & S3', trigger: 'Shared <span class="kw">Linux NFS across Multi-AZ</span> vs native <span class="kw">Windows SMB + Active Directory</span>', answer: 'Amazon EFS (Linux NFS) vs Amazon FSx for Windows File Server (SMB)', trap: 'Choosing EFS for Windows SMB shares' },
+      { cat: 'Storage & S3', trigger: 'On-prem <span class="kw">local cached S3 bridge</span> vs <span class="kw">80 TB offline physical shipment</span>', answer: 'AWS Storage Gateway (cache) vs AWS Snowball Edge (offline)', trap: 'Trying to upload 60 TB over a slow internet link' },
+
+      // DATABASES & AI (D3)
+      { cat: 'Databases & AI', trigger: 'RDS <span class="kw">automatic synchronous failover</span> (HA) vs <span class="kw">offload heavy reads</span>', answer: 'RDS Multi-AZ (HA/DR) vs RDS Read Replicas (read scaling)', trap: 'Using Multi-AZ standby to serve read queries (not allowed!)' },
+      { cat: 'Databases & AI', trigger: 'Serverless <span class="kw">NoSQL key-value DB</span> with <span class="kw">single-digit millisecond latency</span> at any scale', answer: 'Amazon DynamoDB', trap: 'Amazon RDS (SQL) or Amazon Redshift (data warehouse)' },
+      { cat: 'Databases & AI', trigger: 'Petabyte <span class="kw">OLAP data warehouse</span> vs <span class="kw">sub-ms in-memory cache</span> vs <span class="kw">Graph DB</span>', answer: 'Amazon Redshift | Amazon ElastiCache | Amazon Neptune', trap: 'Running BI warehouse queries on DynamoDB' },
+      { cat: 'Databases & AI', trigger: 'Serverless <span class="kw">standard SQL directly on S3</span> vs <span class="kw">serverless BI dashboards</span>', answer: 'Amazon Athena (SQL on S3) | Amazon QuickSight (BI charts)', trap: 'Loading S3 CSVs into Redshift just for ad-hoc SQL' },
+      { cat: 'Databases & AI', trigger: 'AI: <span class="kw">Scanned PDF/OCR</span> | <span class="kw">Sentiment NLP</span> | <span class="kw">Text-to-Speech</span> | <span class="kw">Speech-to-Text</span>', answer: 'Textract | Comprehend | Polly | Transcribe', trap: 'Confusing Polly (TTS parrot) with Transcribe (STT) or Rekognition (images)' },
+      { cat: 'Databases & AI', trigger: '<span class="kw">Generative AI foundation models</span> API vs <span class="kw">build/train custom ML models</span>', answer: 'Amazon Bedrock (GenAI FMs) | Amazon SageMaker (custom ML)', trap: 'Using Rekognition or Comprehend for custom foundation models' },
+
+      // BILLING & SUPPORT (D4)
+      { cat: 'Billing & Support', trigger: 'Up to <span class="kw">90% off EC2</span> for fault-tolerant batch (<span class="kw">2-minute interruption</span> notice)', answer: 'EC2 Spot Instances', trap: 'On-Demand or Reserved Instances' },
+      { cat: 'Billing & Support', trigger: '1–3 yr compute discount flexible across <span class="kw">EC2 families, Regions, Fargate &amp; Lambda</span>', answer: 'Compute Savings Plans', trap: 'EC2 Instance Savings Plans or Standard Reserved Instances' },
+      { cat: 'Billing & Support', trigger: '<span class="kw">Estimate BEFORE launch</span> | <span class="kw">Historical + forecast</span> | <span class="kw">Spend threshold alerts</span>', answer: 'Pricing Calculator | Cost Explorer | AWS Budgets', trap: 'Using Cost Explorer to send automated threshold alerts (use Budgets!)' },
+      { cat: 'Billing & Support', trigger: 'Combine accounts onto <span class="kw">1 invoice + shared volume tiered discounts</span>', answer: 'AWS Organizations Consolidated Billing', trap: 'AWS Cost Allocation Tags' },
+      { cat: 'Billing & Support', trigger: '5-pillar automated checks (<span class="kw">Cost, Security, Perf, Fault Tolerance, Limits</span>)', answer: 'AWS Trusted Advisor (7 core free; FULL requires Business+)', trap: 'Amazon Inspector (CVE scanner)' },
+      { cat: 'Billing & Support', trigger: '<span class="kw">MINIMUM plan</span> for <span class="kw">24/7 phone/chat + Full Trusted Advisor + &lt;1 hr</span> prod SLA', answer: 'AWS Business Support', trap: 'Developer Support (email business hours only, 12h/24h)' },
+      { cat: 'Billing & Support', trigger: '<span class="kw">Pooled TAMs + &lt;30 min</span> vs <span class="kw">Dedicated TAM + &lt;15 min</span> business-critical SLA', answer: 'Enterprise On-Ramp (&lt;30m, pooled) vs Enterprise (&lt;15m, dedicated TAM)', trap: 'Business Support (no TAM, no Concierge)' }
+    ];
+
+    const CATS = ['All', ...Array.from(new Set(RULES.map(r => r.cat)))];
+    let activeCat = 'All';
+    let flashMode = false;
+    let query = '';
+
+    function renderPills() {
+      const box = document.getElementById('catPills');
+      box.innerHTML = '';
+      CATS.forEach(c => {
+        const b = document.createElement('button');
+        b.className = `cat-pill ${activeCat === c ? 'active' : ''}`;
+        const n = c === 'All' ? RULES.length : RULES.filter(r => r.cat === c).length;
+        b.textContent = `${c} (${n})`;
+        b.onclick = () => { activeCat = c; renderPills(); renderTable(); };
+        box.appendChild(b);
+      });
+    }
+
+    function getFiltered() {
+      const q = query.trim().toLowerCase();
+      return RULES.filter(r => {
+        if (activeCat !== 'All' && r.cat !== activeCat) return false;
+        if (!q) return true;
+        return (r.cat + ' ' + r.trigger + ' ' + r.answer + ' ' + r.trap).toLowerCase().includes(q);
+      });
+    }
+
+    function renderTable() {
+      const rows = getFiltered();
+      document.getElementById('countNote').textContent = `Showing ${rows.length} of ${RULES.length} instant-trigger CLF-C02 rules` + (flashMode ? ' — Flash-Test Mode ON (click any blurred answer to reveal)' : '');
+      const body = document.getElementById('chartBody');
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td><span class="cat-badge">${r.cat}</span></td>
+          <td>${r.trigger}</td>
+          <td class="answer-cell ${flashMode ? 'blurred' : ''}" onclick="this.classList.remove('blurred'); if(window.SonicSFX) window.SonicSFX.play('ring');">${r.answer}</td>
+          <td class="trap-text">${r.trap}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('searchInput').oninput = (e) => { query = e.target.value; renderTable(); };
+    document.getElementById('btnFlashMode').onclick = (e) => {
+      flashMode = !flashMode;
+      e.target.textContent = `Flash-Test Mode (Hide Answers): ${flashMode ? 'ON' : 'OFF'}`;
+      e.target.classList.toggle('toggled', flashMode);
+      renderTable();
+    };
+    document.getElementById('btnReadVisible').onclick = () => {
+      const btn = document.getElementById('btnReadVisible');
+      const tmp = document.createElement('div');
+      const rows = getFiltered();
+      const txt = rows.map((r, i) => {
+        tmp.innerHTML = r.trigger;
+        return `Rule ${i + 1}, ${r.cat}. When the exam says: ${tmp.textContent}. Choose: ${r.answer}. Ignore distractor: ${r.trap}.`;
+      }).join(' ');
+      if (window.Narrator && window.Narrator.isSupported()) {
+        window.Narrator.speak(txt, {
+          rate: 1.05,
+          onChunk: (idx, total) => { btn.textContent = `Reading ${idx}/${total}...`; },
+          onEnd: () => { btn.textContent = 'Read Filtered Rules Aloud'; }
+        });
+      } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+      }
+    };
+    document.getElementById('btnStopAudio').onclick = () => {
+      if (window.Narrator) window.Narrator.stop();
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('btnReadVisible').textContent = 'Read Filtered Rules Aloud';
+    };
+
+    (function applyUrlParams() {
+      const p = new URLSearchParams(window.location.search);
+      const c = p.get('cat');
+      const q = p.get('q');
+      if (c && CATS.includes(c)) activeCat = c;
+      if (q) { query = q; const inp = document.getElementById('searchInput'); if (inp) inp.value = q; }
+    })();
+
+    renderPills();
+    renderTable();
+  </script>
+</body>
+</html>

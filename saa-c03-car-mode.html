@@ -658,27 +658,23 @@
       updateMediaMetadata(item);
     }
 
-    function speakAsync(text, token) {
+    function speakAsync(text, token, phaseLabel) {
       return new Promise(resolve => {
-        if (!('speechSynthesis' in window) || token !== state.runToken) { resolve(); return; }
-        window.speechSynthesis.cancel();
-        // On Android native TTS, pass full text in ONE call (Android queues chunks via QUEUE_ADD natively)
-        const useNativeFull = !!(window.NativeTTS || window.RhelStudyBridge);
-        const chunks = useNativeFull ? [String(text)] : (String(text).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [String(text)]);
-        let idx = 0;
-        const voices = window.speechSynthesis.getVoices();
-        const chosenVoice = state.voiceURI ? voices.find(v => v.voiceURI === state.voiceURI) : null;
-
-        function nextChunk() {
-          if (token !== state.runToken || !state.playing || idx >= chunks.length) { resolve(); return; }
-          const u = new SpeechSynthesisUtterance(chunks[idx++].trim());
-          u.rate = state.rate;
-          if (chosenVoice) u.voice = chosenVoice;
-          u.onend = () => nextChunk();
-          u.onerror = () => nextChunk();
-          window.speechSynthesis.speak(u);
+        if (token !== state.runToken || !state.playing) { resolve(); return; }
+        if (window.Narrator && window.Narrator.isSupported()) {
+          window.Narrator.speak(text, {
+            rate: state.rate,
+            voiceURI: state.voiceURI,
+            onChunk: (idx, total) => {
+              if (token === state.runToken && state.playing && phaseLabel) {
+                const tag = document.getElementById('phaseTag');
+                if (tag) tag.textContent = `${phaseLabel} (${idx}/${total})`;
+              }
+            }
+          }).then(() => resolve());
+          return;
         }
-        nextChunk();
+        resolve();
       });
     }
 
@@ -712,7 +708,7 @@
         const item = state.items[state.index];
         document.getElementById('countdownFill').style.width = '0%';
         renderCurrentCard('LISTENING — PROMPT', false);
-        await speakAsync(item.promptSpeech, token);
+        await speakAsync(item.promptSpeech, token, 'LISTENING — PROMPT');
         if (!state.playing || token !== state.runToken) return;
 
         if (item.hasPause) {
@@ -724,7 +720,7 @@
         }
 
         renderCurrentCard('ANSWER REVEAL', true);
-        await speakAsync(item.answerSpeech, token);
+        await speakAsync(item.answerSpeech, token, 'ANSWER REVEAL');
         if (!state.playing || token !== state.runToken) return;
 
         await waitWithProgress(1.4, token);
@@ -753,7 +749,8 @@
       state.playing = false;
       state.runToken++;
       clearInterval(state.timerHandle);
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (window.Narrator) window.Narrator.stop();
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       if (state.keepAliveAudio) { try { state.keepAliveAudio.pause(); } catch {} }
       releaseWakeLock();
       const btn = document.getElementById('btnPlayPause');
@@ -770,7 +767,8 @@
       if (state.playing) {
         state.runToken++;
         clearInterval(state.timerHandle);
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (window.Narrator) window.Narrator.stop();
+        else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         runLoop(state.runToken);
       } else {
         renderCurrentCard('READY', false);
@@ -782,7 +780,8 @@
         // Replay current item from start
         state.runToken++;
         clearInterval(state.timerHandle);
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (window.Narrator) window.Narrator.stop();
+        else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         runLoop(state.runToken);
       } else {
         skipItem(-1);

@@ -370,18 +370,31 @@
       renderTable();
     };
     document.getElementById('btnReadVisible').onclick = () => {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
+      const btn = document.getElementById('btnReadVisible');
       const tmp = document.createElement('div');
-      const txt = getFiltered().slice(0, 15).map(r => {
+      const rows = getFiltered();
+      const txt = rows.map((r, i) => {
         tmp.innerHTML = r.trigger;
-        return `When you see: ${tmp.textContent}. Choose: ${r.answer}.`;
+        return `Rule ${i + 1}, ${r.cat}. When the exam says: ${tmp.textContent}. Choose: ${r.answer}. Ignore distractor: ${r.trap}.`;
       }).join(' ');
-      const u = new SpeechSynthesisUtterance(txt);
-      u.rate = 1.05;
-      window.speechSynthesis.speak(u);
+      if (window.Narrator && window.Narrator.isSupported()) {
+        window.Narrator.speak(txt, {
+          rate: 1.05,
+          onChunk: (idx, total) => { btn.textContent = `Reading ${idx}/${total}...`; },
+          onEnd: () => { btn.textContent = 'Read Filtered Rules Aloud'; }
+        });
+      } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+      }
     };
-    document.getElementById('btnStopAudio').onclick = () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); };
+    document.getElementById('btnStopAudio').onclick = () => {
+      if (window.Narrator) window.Narrator.stop();
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('btnReadVisible').textContent = 'Read Filtered Rules Aloud';
+    };
 
     (function applyUrlParams() {
       const p = new URLSearchParams(window.location.search);
