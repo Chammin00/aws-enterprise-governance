@@ -14,6 +14,7 @@ import java.util.Locale;
 public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitListener {
     private TextToSpeech tts;
     private boolean ttsReady = false;
+    private boolean ttsFallbackTried = false;
     private String pendingText = null;
     private float pendingRate = 1.0f;
     private String pendingId = "aws_tts";
@@ -25,6 +26,8 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
         tts = new TextToSpeech(this, this);
         if (this.bridge != null && this.bridge.getWebView() != null) {
             WebView wv = this.bridge.getWebView();
+            wv.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
+            wv.clearCache(true);
             NativeTtsBridge jsBridge = new NativeTtsBridge();
             wv.addJavascriptInterface(jsBridge, "NativeTTS");
             wv.addJavascriptInterface(jsBridge, "RhelStudyBridge");
@@ -67,6 +70,10 @@ public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitL
                 pendingText = null;
                 speakNative(t, r, id);
             }
+        } else if (!ttsFallbackTried) {
+            ttsFallbackTried = true;
+            try { if (tts != null) tts.shutdown(); } catch (Exception ignored) {}
+            tts = new TextToSpeech(this, this, "com.google.android.tts");
         }
     }
 

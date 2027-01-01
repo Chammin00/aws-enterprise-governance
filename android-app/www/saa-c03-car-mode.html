@@ -520,8 +520,9 @@
         });
       } else if (state.deck === 'scenarios') {
         const opts = [
-          ['ALL', 'All 260 Exam Questions (Exams 01–04)'],
+          ['ALL', 'All 325 Exam Questions (Exams 01–05)'],
           ['WEAK', 'Weak Official Tasks Only (< 72% in Simulator)'],
+          ['saa05', 'Practice Exam 05 (Instant Review Mastery — 65 Fresh Qs)'],
           ['saa04', 'Practice Exam 04 (306-Q Blind-Spot & Networking Deep-Dive)'],
           ['saa03', 'Practice Exam 03 (25 Blind Spots & Marathon Clues)'],
           ['saa01', 'Practice Exam 01 (Core Architecture)'],
@@ -568,7 +569,7 @@
         Object.entries(window.SAA_EXAMS || {}).forEach(([eid, ex]) => {
           ex.questions.forEach(q => {
             if (state.subFilter === 'WEAK' && weakTasks.size && !weakTasks.has(q.task)) return;
-            if (['saa01', 'saa02', 'saa03', 'saa04'].includes(state.subFilter) && eid !== state.subFilter) return;
+            if (['saa01', 'saa02', 'saa03', 'saa04', 'saa05'].includes(state.subFilter) && eid !== state.subFilter) return;
             if (['D1', 'D2', 'D3', 'D4'].includes(state.subFilter) && q.domain !== state.subFilter) return;
             if (state.subFilter.startsWith('T') && q.task !== state.subFilter) return;
             const correctTexts = q.options.filter(o => q.answers.includes(o.key)).map(o => `Option ${o.key}: ${cleanSpeech(o.text)}`).join('. And ');

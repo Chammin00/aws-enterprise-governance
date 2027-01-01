@@ -80,6 +80,20 @@
 
     .audio-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
+    .exam-cat-bar {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 11px 14px; margin-bottom: 14px;
+    }
+    .exam-cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px; margin-top: 8px; }
+    .cat-btn {
+      text-align: left; background: var(--bg-canvas); border: 1px solid var(--border-default);
+      border-radius: 7px; padding: 9px 11px; color: var(--text-primary); cursor: pointer;
+    }
+    .cat-btn:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
+    .cat-btn.active { background: var(--aws-orange-dim); border-color: var(--aws-orange); box-shadow: inset 0 0 0 1px var(--aws-orange); }
+    .cat-btn strong { font-size: 12px; display: flex; justify-content: space-between; }
+    .cat-btn small { font-size: 11px; color: var(--text-secondary); display: block; margin-top: 2px; }
+
     /* Domain Tabs */
     .domain-tabs {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -326,6 +340,12 @@
 
     <!-- MATCHING ARENA VIEW -->
     <div id="matchingView">
+      <section class="exam-cat-bar" aria-label="Focus by Official CLF-C02 Exam Topic">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:11px; font-family:var(--font-mono); text-transform:uppercase; color:var(--text-secondary);">Focus by Official CLF-C02 Exam Topic (4 Domains)</span>
+        </div>
+        <div class="exam-cat-grid" id="clfCatGrid"></div>
+      </section>
       <nav class="domain-tabs" id="domainTabs" aria-label="CLF-C02 Domains"></nav>
 
       <div class="leitner-strip">
@@ -360,6 +380,7 @@
           </div>
         </div>
         <div class="hud-controls">
+          <button class="btn" id="btnReverseMode">Reverse Mode: OFF</button>
           <select id="roundSizeSelect" class="btn" title="Pairs per round">
             <option value="6">6 pairs / round</option>
             <option value="8" selected>8 pairs / round</option>
@@ -378,11 +399,11 @@
 
       <main class="board">
         <div>
-          <div class="column-header"><span>AWS Service / Concept</span><span id="leftCount"></span></div>
+          <div class="column-header"><span id="leftHeading">AWS Service / Concept</span><span id="leftCount"></span></div>
           <div class="card-stack" id="leftColumn"></div>
         </div>
         <div>
-          <div class="column-header"><span>Exam Use Case / Trigger</span><span id="rightCount"></span></div>
+          <div class="column-header"><span id="rightHeading">Exam Use Case / Trigger</span><span id="rightCount"></span></div>
           <div class="card-stack" id="rightColumn"></div>
         </div>
       </main>
@@ -433,7 +454,7 @@
           { term: 'Cost Optimization Pillar', def: 'Cloud Financial Management, consumption model, attribute spend, and use managed services', tip: 'Delivering business value at the lowest price point.' },
           { term: 'Sustainability Pillar', def: 'Reduce carbon footprint using energy-efficient AWS Graviton CPUs and maximizing utilization', tip: 'Minimizing environmental impact of cloud workloads.' },
           { term: 'Security Pillar', def: 'Strong identity foundation (least privilege), traceability, and encrypt data in transit and at rest', tip: 'Protecting data, systems, and assets at every layer.' },
-          { term: 'AWS CAF: Business Perspective', def: 'Align cloud investments with digital transformation strategy and measurable business outcomes', tip: 'Business capabilities are Business, People, and Governance.' },
+          { term: 'AWS CAF: Business Perspective', def: 'Align cloud investments with digital transformation strategy and measurable commercial outcomes', tip: 'Business capabilities are Business, People, and Governance.' },
           { term: 'AWS CAF: People Perspective', def: 'Workforce readiness, cloud skills training, culture, and organizational change management', tip: 'Focuses on teams and skills.' },
           { term: 'Rehost ("Lift and Shift")', def: 'Fastest migration strategy moving applications to AWS as-is with minimal changes', tip: 'Often uses AWS Application Migration Service.' },
           { term: 'Replatform ("Lift, Tinker & Shift")', def: 'Move to managed cloud services (self-managed DB to Amazon RDS) without rewriting app code', tip: 'Targeted cloud optimization without refactoring.' },
@@ -448,24 +469,24 @@
         id: 'd2', name: 'Domain 2: Security & Compliance', weight: '30%',
         pairs: [
           { term: 'Shared Responsibility: AWS', def: 'Security OF the Cloud: physical data centers, hardware, global network, and hypervisor layer', tip: 'AWS never accesses or patches your EC2 guest OS.' },
-          { term: 'Shared Responsibility: Customer', def: 'Security IN the Cloud: customer data, IAM, Security Groups, encryption, and EC2 guest OS patches', tip: 'On RDS, OS and DB engine patching shifts to AWS.' },
+          { term: 'Shared Responsibility: Customer', def: 'Security IN the Cloud: your own data, IAM, Security Groups, encryption, and EC2 guest OS patches', tip: 'On RDS, OS and DB engine patching shifts to AWS.' },
           { term: 'Shared Controls (Both)', def: 'Patch Management, Configuration Management, and Awareness & Training', tip: 'Both AWS and the customer perform these at their respective layers.' },
           { term: 'AWS Artifact', def: 'Self-service portal to download AWS compliance reports (SOC, ISO, PCI) and accept HIPAA BAAs', tip: 'Think Artifact equals audit paperwork and legal agreements.' },
           { term: 'AWS CloudTrail', def: 'Audits WHO did WHAT by logging every AWS API call and Management Console sign-in event', tip: 'CloudTrail leaves a paper trail for auditors.' },
           { term: 'AWS Config', def: 'Continuously records resource configuration history and evaluates changes against compliance rules', tip: 'Tells you WHAT a resource configuration looked like over time.' },
-          { term: 'AWS Audit Manager', def: 'Continuously collects automated evidence to simplify ongoing risk and compliance audits', tip: 'Maps AWS usage to compliance frameworks like HIPAA and PCI.' },
+          { term: 'AWS Audit Manager', def: 'Continuously collects automated evidence to simplify ongoing risk and regulatory compliance reviews', tip: 'Maps AWS usage to compliance frameworks like HIPAA and PCI.' },
           { term: 'Amazon GuardDuty', def: 'Intelligent ML threat detection analyzing CloudTrail, VPC Flow Logs, and DNS logs for attacks', tip: 'Spots compromised EC2s, crypto mining, and unusual API activity.' },
           { term: 'Amazon Inspector', def: 'Automated vulnerability scanner checking EC2, Lambda, and ECR images for software CVEs', tip: 'Inspector inspects code and packages for CVEs.' },
           { term: 'Amazon Macie', def: 'Uses machine learning to automatically discover sensitive data and PII stored in Amazon S3', tip: 'Macie is strictly for S3 PII discovery.' },
           { term: 'AWS Security Hub', def: 'Central single-pane-of-glass dashboard aggregating findings from GuardDuty, Inspector, and Macie', tip: 'Unified security posture across accounts.' },
           { term: 'AWS Shield Standard', def: 'Free, always-on automatic Layer 3 & Layer 4 DDoS protection included for all AWS customers', tip: 'Shield Advanced adds 24/7 SRT and DDoS cost protection.' },
           { term: 'AWS WAF', def: 'Layer 7 Web Application Firewall blocking SQL injection, XSS, and malicious HTTP requests', tip: 'Attaches to CloudFront, ALB, and API Gateway.' },
-          { term: 'Security Group vs. NACL', def: 'SG = Instance-level, stateful, allow-only | NACL = Subnet-level, stateless, allow & deny rules', tip: 'Use a NACL to explicitly block a specific bad IP.' },
+          { term: 'Security Group vs. NACL', def: 'First: instance-level, stateful, allow-only | Second: subnet-level, stateless, allow & explicit deny rules', tip: 'Use a NACL to explicitly block a specific bad IP.' },
           { term: 'Amazon Cognito', def: 'Authentication & user sign-up for millions of external web/mobile app end-users (social logins)', tip: 'Cognito equals Customers and App End-Users.' },
           { term: 'AWS IAM Identity Center', def: 'Centralized workforce SSO for internal employees signing into multiple AWS Organizations accounts', tip: 'IAM Identity Center equals Employees and Workforce.' },
-          { term: 'AWS Secrets Manager', def: 'Securely stores database credentials and API keys with built-in automatic secret rotation', tip: 'Avoid hardcoding DB passwords in app code.' },
-          { term: 'AWS CloudHSM vs. KMS', def: 'CloudHSM = Dedicated single-tenant HSM hardware (FIPS 140-2 L3) | KMS = Managed multi-tenant keys', tip: 'Single-tenant exclusive key control always means CloudHSM.' },
-          { term: 'AWS Certificate Manager (ACM)', def: 'Provisions, manages, and automatically renews SSL/TLS certificates for HTTPS encryption in transit', tip: 'Public SSL/TLS certs via ACM are free.' },
+          { term: 'AWS Secrets Manager', def: 'Securely stores database credentials and API keys with built-in automatic credential rotation', tip: 'Avoid hardcoding DB passwords in app code.' },
+          { term: 'AWS CloudHSM vs. KMS', def: 'First: dedicated single-tenant hardware appliance (FIPS 140-2 L3) | Second: managed multi-tenant encryption keys', tip: 'Single-tenant exclusive key control always means CloudHSM.' },
+          { term: 'AWS Certificate Manager (ACM)', def: 'Provisions, manages, and automatically renews FREE public SSL/TLS credentials for HTTPS encryption in transit', tip: 'Public SSL/TLS certs via ACM are free.' },
           { term: 'IAM Role (Best Practice)', def: 'Grants temporary, auto-rotated credentials to EC2 instances or Lambda functions with least privilege', tip: 'Never store static IAM access keys on EC2.' }
         ]
       },
@@ -477,12 +498,12 @@
           { term: 'AWS Wavelength', def: 'Embeds AWS compute and storage directly inside 5G mobile telecom carrier networks', tip: '5G carrier edge equals Wavelength.' },
           { term: 'AWS Fargate', def: 'Serverless compute engine for running Docker containers on Amazon ECS or EKS with no EC2 servers', tip: 'Serverless containers equals Fargate; Serverless functions equals Lambda.' },
           { term: 'AWS Elastic Beanstalk', def: 'PaaS where you upload web app code and AWS handles EC2, ELB, and Auto Scaling automatically', tip: 'Just upload code while keeping EC2 access.' },
-          { term: 'Amazon S3 Intelligent-Tiering', def: 'Automatically moves S3 objects across tiers for unpredictable access patterns with zero retrieval fees', tip: 'Unknown or changing access patterns equals Intelligent-Tiering.' },
-          { term: 'S3 Glacier Deep Archive', def: 'Absolute lowest-cost S3 archival tier for 7-10 year compliance with 12-48 hour retrieval', tip: 'Cheapest storage in AWS.' },
+          { term: 'Amazon S3 Intelligent-Tiering', def: 'Automatically moves bucket objects across storage classes for unpredictable access patterns with zero retrieval fees', tip: 'Unknown or changing access patterns equals Intelligent-Tiering.' },
+          { term: 'S3 Glacier Deep Archive', def: 'Absolute lowest-cost cloud archival class for 7-10 year compliance with 12-48 hour retrieval', tip: 'Cheapest storage in AWS.' },
           { term: 'EC2 Instance Store', def: 'Ephemeral (temporary) physically attached block storage — data is permanently lost on stop/terminate', tip: 'Scratch or cache only; persistent block storage is EBS.' },
           { term: 'Amazon EBS', def: 'Persistent network-attached block storage volume for a single EC2 instance within one AZ', tip: 'Data survives EC2 stop and start; snapshots go to S3.' },
           { term: 'Amazon EFS', def: 'Serverless, elastic Linux NFS shared file system mounted simultaneously across multiple AZs', tip: 'Linux multi-AZ file share equals EFS; Windows SMB equals FSx.' },
-          { term: 'AWS Storage Gateway', def: 'Hybrid bridge giving on-premises apps low-latency local cached access to cloud storage (S3/Glacier)', tip: 'On-prem cached cloud storage equals Storage Gateway.' },
+          { term: 'AWS Storage Gateway', def: 'Hybrid bridge giving on-premises apps low-latency local cached access to cloud S3/Glacier buckets', tip: 'On-prem cached cloud storage equals Storage Gateway.' },
           { term: 'Amazon Aurora', def: 'Cloud-native MySQL/PostgreSQL relational DB with 5x MySQL throughput and 6 copies across 3 AZs', tip: 'Auto-scales storage up to 128 TB.' },
           { term: 'Amazon DynamoDB', def: 'Fully managed serverless NoSQL key-value/document DB with single-digit millisecond latency', tip: 'Key-value and document NoSQL at any scale.' },
           { term: 'Amazon Neptune', def: 'Fully managed graph database for social networks, fraud detection, and complex relationships', tip: 'Connected relationships and fraud equals Neptune.' },
@@ -503,26 +524,26 @@
           { term: 'AWS Direct Connect', def: 'Dedicated private physical fiber link from on-prem to AWS bypassing the public internet', tip: 'Site-to-Site VPN is encrypted over the public internet.' },
           { term: 'AWS Global Accelerator', def: 'Routes TCP/UDP/HTTP traffic over AWS private network using two static Anycast IPs (no caching)', tip: 'Static Anycast IPs and UDP equals Global Accelerator; CDN equals CloudFront.' },
           { term: 'NAT Gateway', def: 'Allows EC2 instances in a private subnet outbound-only internet access while blocking inbound traffic', tip: 'Public subnet uses Internet Gateway; Private subnet uses NAT Gateway.' },
-          { term: 'Amazon Route 53', def: 'Highly available managed DNS service, domain registrar, and health-check traffic router', tip: 'Port 53 is DNS.' }
+          { term: 'Amazon Route 53', def: 'Highly available managed DNS system, domain registrar, and health-checked global traffic director', tip: 'Port 53 is DNS.' }
         ]
       },
       d4: {
         id: 'd4', name: 'Domain 4: Billing, Pricing & Support', weight: '12%',
         pairs: [
-          { term: 'EC2 Spot Instances', def: 'Up to 90% off unused EC2 capacity for fault-tolerant, interruptible jobs (2-minute warning)', tip: 'Lowest cost for stateless batch workloads.' },
+          { term: 'EC2 Spot Instances', def: 'Up to 90% off unused virtual server capacity for fault-tolerant, interruptible jobs (2-minute warning)', tip: 'Lowest cost for stateless batch workloads.' },
           { term: 'Compute Savings Plans', def: 'Most flexible 1- or 3-year spend commitment covering EC2 families, Regions, Fargate, and Lambda', tip: 'Standard RIs lock you to one EC2 family and Region.' },
-          { term: 'EC2 Dedicated Hosts', def: 'Physical server dedicated solely to you with socket/core visibility for BYOL licensing compliance', tip: 'Dedicated Instances isolate hardware but hide sockets and cores.' },
-          { term: 'Inbound vs. Outbound Data', def: 'Data transfer IN from the public internet is FREE ($0); data OUT to internet/cross-Region is charged', tip: 'IN is Free, OUT is Paid.' },
+          { term: 'EC2 Dedicated Hosts', def: 'Physical server reserved solely for your account with socket/core visibility for BYOL licensing compliance', tip: 'Dedicated Instances isolate hardware but hide sockets and cores.' },
+          { term: 'Inbound vs. Outbound Data', def: 'Traffic coming IN from the public internet is FREE ($0); traffic going OUT to internet/cross-Region is charged', tip: 'IN is Free, OUT is Paid.' },
           { term: 'AWS Pricing Calculator', def: 'Estimates monthly AWS architecture costs BEFORE deploying any cloud resources', tip: 'Pre-deployment cost estimator.' },
           { term: 'AWS Cost Explorer', def: 'Visualizes historical AWS spending trends and forecasts costs up to 12 months ahead', tip: 'Post-deployment spend visualization and forecasting.' },
           { term: 'AWS Budgets', def: 'Sets custom cost or usage thresholds and sends automated email/SNS alerts when exceeded', tip: 'Budgets equals threshold alerts.' },
           { term: 'AWS Cost & Usage Report (CUR)', def: 'Most comprehensive, granular line-item billing dataset delivered to Amazon S3', tip: 'Deepest billing granularity in AWS.' },
           { term: 'AWS Organizations', def: 'Consolidated single invoice, combined volume tier discounts, and shared RIs/Savings Plans', tip: 'Also enforces guardrails via Service Control Policies.' },
           { term: 'Cost Allocation Tags', def: 'Key-value labels (Department=Sales) activated to break down costs by team in billing reports', tip: 'Must be activated in the Billing Console.' },
-          { term: 'AWS Basic Support (Free)', def: 'Account & billing support only + 7 core Trusted Advisor checks (NO technical support engineers)', tip: 'Free for all AWS accounts.' },
+          { term: 'AWS Basic Support (Free)', def: 'Account & billing help only + 7 core Trusted Advisor checks (NO technical engineers)', tip: 'Free for all AWS accounts.' },
           { term: 'AWS Business Support', def: 'Lowest-cost plan with 24/7 phone/chat/email (<1h Prod Down) AND full Trusted Advisor checks', tip: 'Also unlocks the AWS Support API.' },
           { term: 'AWS Enterprise On-Ramp', def: 'Includes Pooled TAMs, Concierge Support, 1 IEM/year, and <30 min Business-Critical Down SLA', tip: 'Bridge between Business and full Enterprise.' },
-          { term: 'AWS Enterprise Support', def: 'Dedicated Technical Account Manager (TAM), Concierge Support, IEM included, and <15 min Critical SLA', tip: 'Fastest SLA under 15 minutes plus Dedicated TAM.' },
+          { term: 'AWS Enterprise Support', def: 'Dedicated Technical Account Manager (TAM), Concierge team, IEM included, and <15 min Critical SLA', tip: 'Fastest SLA under 15 minutes plus Dedicated TAM.' },
           { term: 'AWS Trusted Advisor', def: 'Real-time best-practice checks across Cost, Performance, Security, Fault Tolerance, & Service Limits', tip: '7 core checks on Basic and Dev; full set on Business and above.' },
           { term: 'AWS IQ', def: 'Marketplace connecting customers with vetted, AWS-certified third-party freelancers for short projects', tip: 'Freelancers equals IQ; AWS runs ops equals AMS; 3rd-party software equals Marketplace.' }
         ]
@@ -532,7 +553,7 @@
         pairs: [
           { term: 'Stop Guessing Capacity', def: 'Avoid buying idle physical servers months ahead of holiday spikes (not Economies of Scale)', tip: 'Idle over-provisioned servers equals Stop Guessing Capacity.' },
           { term: 'Operational Excellence Pillar', def: 'Operations as code, game days, and small reversible changes (not Reliability)', tip: 'Processes and automation equals Operational Excellence.' },
-          { term: 'AWS SCT + AWS DMS', def: 'Migrate Oracle to Aurora PostgreSQL: SCT converts schema + DMS migrates data', tip: 'Heterogeneous DB migration needs SCT plus DMS.' },
+          { term: 'AWS SCT + AWS DMS', def: 'Migrate Oracle to Aurora PostgreSQL: one tool converts schemas while the other moves live database rows', tip: 'Heterogeneous DB migration needs SCT plus DMS.' },
           { term: 'Sustainability Pillar', def: 'Energy-efficient AWS Graviton processors and reducing carbon footprint (not Cost Optimization)', tip: 'Carbon footprint and Graviton equals Sustainability.' },
           { term: 'Performance Efficiency Pillar', def: 'Use serverless architectures and democratize advanced technologies', tip: 'Serverless plus democratize tech equals Performance Efficiency.' },
           { term: 'Amazon Cognito', def: 'Millions of external web/mobile app end-users & social logins (not IAM Identity Center)', tip: 'End-users equals Cognito; Employees equals IAM Identity Center.' },
@@ -546,16 +567,86 @@
           { term: 'Amazon WorkSpaces', def: 'Persistent cloud virtual Windows/Linux desktops (not AppStream 2.0)', tip: 'Full desktops equals WorkSpaces; Browser apps equals AppStream.' },
           { term: 'AWS CodePipeline', def: 'Orchestrates end-to-end CI/CD release pipeline (not AWS X-Ray)', tip: 'CI/CD orchestration equals CodePipeline; Tracing equals X-Ray.' },
           { term: 'Amazon Connect', def: 'Cloud omnichannel customer contact/call center billed per minute (not Lex)', tip: 'Call center equals Connect; Chatbot equals Lex.' },
-          { term: 'EC2 Instance Store', def: 'Ephemeral local disk — data is permanently lost when EC2 is stopped (not persistent)', tip: 'Ephemeral and lost on stop equals Instance Store.' },
+          { term: 'EC2 Instance Store', def: 'Ephemeral local NVMe disk — data is permanently lost when the virtual server is stopped (not persistent)', tip: 'Ephemeral and lost on stop equals Instance Store.' },
           { term: 'AWS Storage Gateway', def: 'Hybrid on-premises local cache seamlessly backed by Amazon S3 (not EBS)', tip: 'On-prem hybrid cache equals Storage Gateway.' },
           { term: 'Amazon SNS', def: 'Pub/Sub push notifications fanning out to email, SMS, and Lambda (not Step Functions)', tip: 'Push alerts equals SNS; Workflows equals Step Functions.' },
           { term: 'AWS Elastic Beanstalk', def: 'PaaS where you just upload web code and AWS manages EC2/ELB/Auto Scaling (not ECS)', tip: 'Upload code PaaS equals Elastic Beanstalk.' },
           { term: 'AWS Business Support', def: 'Lowest-cost plan with 24/7 phone/chat/email + Full Trusted Advisor checks (not Basic)', tip: 'Basic has zero technical engineers.' },
-          { term: 'Data Transfer IN ($0)', def: 'Inbound data from the public internet into AWS is FREE; outbound is charged', tip: 'IN is Free, OUT is Paid.' },
+          { term: 'Data Transfer IN ($0)', def: 'Traffic entering AWS from the public internet is FREE; egress leaving AWS is billed', tip: 'IN is Free, OUT is Paid.' },
           { term: 'Compute Savings Plans', def: 'Most flexible 1-3 yr discount across EC2 families, Regions, Fargate, & Lambda (not Standard RI)', tip: 'Maximum flexibility equals Compute Savings Plans.' }
+        ]
+      },
+      appendix: {
+        id: 'appendix', name: 'Appendix Closure: CI/CD, Gov & Specialty', weight: '100% CLF',
+        pairs: [
+          { term: 'Amazon API Gateway', def: 'Serverless front door to create, publish, throttle, and secure REST, HTTP, and WebSocket APIs', tip: 'Fronts AWS Lambda with API keys and usage plans.' },
+          { term: 'AWS App Runner', def: 'Fastest zero-cluster way to deploy containerized web apps directly from GitHub or Amazon ECR', tip: 'Automatic HTTPS and scaling with zero cluster ops.' },
+          { term: 'AWS CodeBuild', def: 'Fully managed serverless build service that compiles source code and runs automated unit tests', tip: 'Build and test stage inside CodePipeline.' },
+          { term: 'AWS CodeDeploy', def: 'Automates zero-downtime application rollouts to EC2, Lambda, ECS, or on-premises servers', tip: 'Handles rolling and blue/green deployments.' },
+          { term: 'AWS CodeCommit', def: 'Managed private Git source control repository hosted securely inside AWS', tip: 'Pairs with CodeBuild, CodeDeploy, and CodePipeline.' },
+          { term: 'AWS X-Ray', def: 'Distributed request tracing service visualizing microservices maps and latency bottlenecks', tip: 'Traces slow microservice hops across API Gateway and Lambda.' },
+          { term: 'AWS AppConfig', def: 'Safely rolls out runtime feature flags and app configuration changes without redeploying code', tip: 'Part of AWS Systems Manager.' },
+          { term: 'AWS Device Farm', def: 'Tests mobile and web applications on real cloud-hosted physical iOS and Android handsets', tip: 'Real hardware testing without buying phone racks.' },
+          { term: 'AWS Control Tower', def: 'Fastest way to deploy a secure multi-account AWS Landing Zone with guardrails on AWS Organizations', tip: 'Turnkey multi-account governance.' },
+          { term: 'AWS Resource Access Manager (RAM)', def: 'Securely shares VPC subnets, Transit Gateways, and licenses across accounts without duplicating them', tip: 'Share resources instead of copying them.' },
+          { term: 'AWS Service Catalog', def: 'Publishes curated IT-approved portfolios of compliant CloudFormation blueprints for internal teams', tip: 'Approved internal stacks; AWS Marketplace is 3rd-party public software.' },
+          { term: 'AWS License Manager', def: 'Tracks, manages, and enforces third-party BYOL software entitlements (Windows, SQL Server, Oracle)', tip: 'Prevents accidental license overages.' },
+          { term: 'AWS Directory Service', def: 'Managed Microsoft Active AD domain in AWS for joining Windows EC2, WorkSpaces, and FSx servers', tip: 'AWS Managed Microsoft AD.' },
+          { term: 'AWS Billing Conductor', def: 'Customizes pro-forma pricing rates and chargeback invoices for internal teams or MSP resellers', tip: 'Custom billing visibility groups.' },
+          { term: 'AWS Migration Hub', def: 'Single central dashboard tracking server and database move progress across MGN, DMS, and Snow', tip: 'Central migration tracker.' },
+          { term: 'Application Discovery Service', def: 'Inventories on-premises server specs, utilization, and dependencies to plan cloud migrations', tip: 'Run before migrating to right-size AWS targets.' },
+          { term: 'AWS Elastic Disaster Recovery (DRS)', def: 'Continuous block-level replication from on-premises or cloud servers to AWS for rapid DR failover', tip: 'Minimizes RPO and RTO during outages.' },
+          { term: 'MemoryDB / Timestream / Fraud Detector', def: 'Three specialized tools: durable Redis DB | IoT chronological sensor DB | real-time payment risk ML', tip: 'Three high-yield specialized CLF-C02 services.' }
+        ]
+      },
+      core_100: {
+        id: 'core_100', name: 'Core Services 100% Completer', weight: '100% CLF',
+        pairs: [
+          { term: 'EC2 Auto Scaling', def: 'Automatically adds or removes virtual servers based on demand or schedules to maintain availability and lower cost', tip: 'Elasticity in action for EC2.' },
+          { term: 'Elastic Load Balancing (ALB / NLB)', def: 'Distributes incoming traffic across healthy targets in multiple AZs (L7 HTTP/path vs. L4 ultra-fast TCP/UDP)', tip: 'High availability front door for EC2 and containers.' },
+          { term: 'Amazon Lightsail', def: 'Simplest virtual private server (VPS) bundling compute, storage, and networking at a predictable monthly price', tip: 'Best for WordPress or small starter sites.' },
+          { term: 'AWS DataSync', def: 'Automated, high-speed online transfer moving NFS/SMB file data between on-premises storage and S3, EFS, or FSx', tip: 'Online bulk file migration = DataSync.' },
+          { term: 'AWS Transfer Family', def: 'Fully managed SFTP, FTPS, and FTP file ingestion directly into Amazon S3 or Amazon EFS', tip: 'Managed partner SFTP = Transfer Family.' },
+          { term: 'Amazon ElastiCache', def: 'Managed in-memory Redis (Valkey) or Memcached caching delivering sub-millisecond reads to offload databases', tip: 'In-memory sub-ms cache = ElastiCache.' },
+          { term: 'Amazon DocumentDB', def: 'Fully managed, MongoDB-compatible JSON document database scaling compute and storage independently', tip: 'MongoDB workloads in AWS = DocumentDB.' },
+          { term: 'AWS PrivateLink', def: 'Privately connects your VPC to AWS services and partner SaaS APIs over the AWS network with zero internet exposure', tip: 'Powers Interface VPC Endpoints.' },
+          { term: 'AWS CDK (Cloud Development Kit)', def: 'Define Infrastructure as Code (IaC) in familiar languages (Python, TypeScript, Java) compiling into CloudFormation', tip: 'Code-first IaC = CDK; JSON/YAML = CloudFormation.' },
+          { term: 'Amazon CloudWatch', def: 'Collects operational metrics (CPU, disk, network), application logs, dashboards, and automated threshold alarms', tip: 'Performance metrics = CloudWatch; API WHO audit = CloudTrail.' },
+          { term: 'AWS Health Dashboard', def: 'Shows global AWS service status alongside personalized proactive alerts impacting resources in your account', tip: 'Check here first for account-specific AWS maintenance or outages.' },
+          { term: 'Amazon EventBridge', def: 'Serverless event bus routing real-time events across AWS services, custom apps, cron schedules, and SaaS partners', tip: 'Event-driven bus connecting AWS and SaaS.' },
+          { term: 'Amazon Bedrock', def: 'Fully managed Generative AI service providing API access to leading foundation models without managing GPUs', tip: 'Managed GenAI foundation models = Bedrock.' },
+          { term: 'Amazon EMR', def: 'Managed big data cluster platform running open-source Apache Spark, Hadoop, Hive, and Presto at petabyte scale', tip: 'Spark and Hadoop big data = EMR.' },
+          { term: 'Amazon QuickSight', def: 'Serverless Business Intelligence (BI) service creating interactive visual dashboards billed per user session', tip: 'BI charts = QuickSight; SQL on S3 = Athena.' }
+        ]
+      },
+      glossary: {
+        id: 'glossary', name: 'Core Cloud & Exam Terms Glossary', weight: 'TERMS',
+        pairs: [
+          { term: 'CapEx vs. OpEx', def: 'First: upfront physical hardware purchase | Second: variable pay-as-you-go cloud expense', tip: 'Advantage #1 of AWS Cloud.' },
+          { term: 'Elasticity vs. Agility', def: 'First: automatically grow & shrink capacity on demand | Second: launch IT resources in minutes to innovate fast', tip: 'Stop guessing capacity = Elasticity.' },
+          { term: 'IaaS vs. PaaS vs. SaaS', def: 'First: EC2 (manage OS) | Second: Elastic Beanstalk (upload code) | Third: finished software (WorkMail)', tip: 'Less management overhead as you move toward SaaS.' },
+          { term: 'Public vs. Hybrid vs. Private', def: 'First: 100% AWS cloud | Second: connects on-prem to AWS | Third: on-premises data center only', tip: 'Outposts, VPN, and Direct Connect enable Hybrid.' },
+          { term: 'RPO vs. RTO', def: 'First: max acceptable data loss (backup frequency) | Second: max acceptable downtime to recover service', tip: 'Core disaster recovery metrics.' },
+          { term: 'Stateful vs. Stateless Firewall', def: 'Security Groups remember connections (auto-allow return traffic, allow-only) | NACLs evaluate each direction separately (+ DENY)', tip: 'Guaranteed CLF-C02 exam split!' },
+          { term: 'Encryption at Rest vs. In Transit', def: 'First: stored files/disks encrypted via KMS | Second: moving network packets protected via HTTPS / TLS (ACM)', tip: 'Customer chooses encryption settings under Shared Responsibility.' },
+          { term: 'OLTP vs. OLAP', def: 'First: live app row transactions (RDS, Aurora, DynamoDB) | Second: complex BI data warehouse analytics (Redshift)', tip: 'Transactions = RDS; Analytics Warehouse = Redshift.' },
+          { term: 'Horizontal vs. Vertical Scaling', def: 'First adds more instances across AZs | Second upgrades CPU/RAM on one larger server', tip: 'Horizontal scaling improves High Availability.' },
+          { term: '7 Rs of Cloud Migration', def: 'Rehost (lift & shift), Replatform (tinker), Refactor (rewrite), Repurchase (SaaS), Relocate (VMware), Retain, Retire', tip: 'Fastest data center exit = Rehost.' },
+          { term: 'AWS CAF 6 Perspectives', def: 'Business focus (Business, People, Governance) + Technical focus (Platform, Security, Operations) adoption framework', tip: 'Remember BPG vs PSO!' },
+          { term: 'Well-Architected 6 Pillars', def: 'Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, and Sustainability', tip: 'Graviton & carbon reduction = Sustainability.' },
+          { term: 'Principle of Least Privilege', def: 'Grant IAM users and roles ONLY the exact minimum permissions required to perform their job', tip: 'Core IAM best practice.' },
+          { term: 'TCO & Cloud Financial Mgmt (FinOps)', def: 'First compares total on-prem vs AWS lifecycle spend | Second aligns engineering and finance via Budgets, Tags, and Right-Sizing', tip: 'Domain 1 & Domain 4 cloud economics foundation.' }
         ]
       }
     };
+
+    const CLF_CATEGORIES = [
+      { id: 'ALL', title: 'All 4 CLF Exam Domains', wt: '100%', desc: 'All 8 decks (156 pairs)', decks: null },
+      { id: 'D1', title: '1. Cloud Concepts', wt: '24%', desc: '6 Advantages, 6 Pillars, CAF, 7 Rs & Glossary', decks: ['d1', 'glossary', 'misses'] },
+      { id: 'D2', title: '2. Security & Compliance', wt: '30%', desc: 'Shared Resp, IAM, GuardDuty/Macie & Gov', decks: ['d2', 'appendix', 'glossary', 'misses'] },
+      { id: 'D3', title: '3. Cloud Tech & Services', wt: '34%', desc: 'VPC, Compute, S3, DBs, AI/ML & CI/CD', decks: ['d3', 'core_100', 'appendix', 'misses'] },
+      { id: 'D4', title: '4. Billing, Pricing & Support', wt: '12%', desc: 'Pricing Models, Cost Tools & Support SLAs', decks: ['d4', 'glossary', 'misses'] }
+    ];
 
     /* INTERACTIVE VISUAL DECISION TREES */
     const DECISION_TREES = {
@@ -763,6 +854,7 @@
     const STORAGE_KEY = 'aws_clf_c02_matching_v2_srs';
     const state = {
       view: 'matching',
+      catId: 'ALL',
       deckId: 'd3',
       roundSize: 8,
       rounds: [],
@@ -780,6 +872,7 @@
       isMissedDrill: false,
       focusDueOnly: false,
       autoNarrate: false,
+      reverseMode: false,
       timerSec: 0,
       timerHandle: null,
       locked: false,
@@ -872,10 +965,33 @@
       document.getElementById('masteryRingPct').textContent = `${pct}%`;
     }
 
+    function renderClfCategories() {
+      const grid = document.getElementById('clfCatGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      CLF_CATEGORIES.forEach(cat => {
+        const dList = cat.decks ? cat.decks.map(id => DECKS[id]).filter(Boolean) : Object.values(DECKS);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cat-btn ${state.catId === cat.id ? 'active' : ''}`;
+        btn.innerHTML = `<strong><span>${cat.title}</span><span style="color:var(--aws-orange); font-family:var(--font-mono);">${cat.wt}</span></strong><small>${dList.length} decks &mdash; ${cat.desc}</small>`;
+        btn.onclick = () => {
+          state.catId = cat.id;
+          if (cat.decks && !cat.decks.includes(state.deckId)) state.deckId = cat.decks[0];
+          renderClfCategories();
+          selectDeck(state.deckId);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
     function renderTabs() {
+      renderClfCategories();
       const container = document.getElementById('domainTabs');
       container.innerHTML = '';
-      Object.values(DECKS).forEach(deck => {
+      const activeCat = CLF_CATEGORIES.find(c => c.id === state.catId) || CLF_CATEGORIES[0];
+      const list = activeCat.decks ? activeCat.decks.map(id => DECKS[id]).filter(Boolean) : Object.values(DECKS);
+      list.forEach(deck => {
         const mastered = deck.pairs.filter(p => getBox(deck.id, p.term) === 3).length;
         const pct = Math.round((mastered / deck.pairs.length) * 100);
         const btn = document.createElement('button');
@@ -973,8 +1089,11 @@
       const rightCol = document.getElementById('rightColumn');
       leftCol.innerHTML = '';
       rightCol.innerHTML = '';
-      document.getElementById('leftCount').textContent = `${state.leftItems.length} terms`;
-      document.getElementById('rightCount').textContent = `${state.rightItems.length} triggers`;
+      const lh = document.getElementById('leftHeading'), rh = document.getElementById('rightHeading');
+      if (lh) lh.textContent = state.reverseMode ? 'Exam Use Case / Trigger (Match ->)' : 'AWS Service / Concept';
+      if (rh) rh.textContent = state.reverseMode ? 'Pick the Right AWS Service' : 'Exam Use Case / Trigger';
+      document.getElementById('leftCount').textContent = state.reverseMode ? `${state.leftItems.length} triggers` : `${state.leftItems.length} terms`;
+      document.getElementById('rightCount').textContent = state.reverseMode ? `${state.rightItems.length} services` : `${state.rightItems.length} triggers`;
 
       state.leftItems.forEach((item, idx) => {
         const card = document.createElement('button');
@@ -983,9 +1102,12 @@
         const box = getBox(state.deckId, item.term);
         card.className = `match-card ${isMatched ? 'matched' : ''} ${isSelected ? 'selected' : ''}`;
         card.dataset.side = 'left'; card.dataset.uid = item.uid; card.disabled = isMatched;
+        const bodyHtml = state.reverseMode
+          ? `<span class="def-text">${item.def}</span>`
+          : `<span class="term-text">${item.term}</span>`;
         card.innerHTML = `
           <span class="key-tag">${isMatched ? '✓' : idx + 1}</span>
-          <span class="term-text">${item.term}</span>
+          ${bodyHtml}
           <span class="box-dot">B${box}</span>
         `;
         card.onclick = () => handleSelect('left', item.uid);
@@ -999,9 +1121,12 @@
         const isSelected = state.selectedRight === item.uid;
         card.className = `match-card ${isMatched ? 'matched' : ''} ${isSelected ? 'selected' : ''}`;
         card.dataset.side = 'right'; card.dataset.uid = item.uid; card.disabled = isMatched;
+        const bodyHtml = state.reverseMode
+          ? `<span class="term-text">${item.term}</span>`
+          : `<span class="def-text">${item.def}</span>`;
         card.innerHTML = `
           <span class="key-tag">${isMatched ? '✓' : letters[idx]}</span>
-          <span class="def-text">${item.def}</span>
+          ${bodyHtml}
         `;
         card.onclick = () => handleSelect('right', item.uid);
         rightCol.appendChild(card);
@@ -1261,6 +1386,12 @@
       selectDeck(state.deckId);
     };
 
+    document.getElementById('btnReverseMode').onclick = (e) => {
+      state.reverseMode = !state.reverseMode;
+      e.target.textContent = `Reverse Mode: ${state.reverseMode ? 'ON (Scenario -> Service)' : 'OFF'}`;
+      e.target.classList.toggle('toggled', state.reverseMode);
+      renderBoard();
+    };
     document.getElementById('btnShuffle').onclick = () => selectDeck(state.deckId);
     document.getElementById('btnNextRound').onclick = () => { if (state.roundIndex < state.rounds.length - 1) loadRound(state.roundIndex + 1); };
     document.getElementById('btnRetryMissed').onclick = () => {

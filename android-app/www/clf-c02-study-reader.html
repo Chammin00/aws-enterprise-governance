@@ -248,7 +248,7 @@
         <div class="brand-badge">CLF</div>
         <div>
           <h1>CLF-C02 Trainee Study Guide</h1>
-          <p>10 Chapters &middot; 100% Official Rubric</p>
+          <p>11 Chapters &middot; 100% Official Appendix</p>
         </div>
       </div>
 
@@ -266,8 +266,9 @@
 
       <div class="sidebar-links">
         <button type="button" class="btn btn-primary" id="btnJumpRubric">Open Official Rubric Checklist</button>
+        <a href="aws-architecture-birdseye.html" class="btn">End-to-End Bird&rsquo;s-Eye Map</a>
         <a href="clf-c02-exam-simulator.html" class="btn">90-Min Exam Simulator (195 Qs)</a>
-        <a href="clf-c02-keyword-decoder.html" class="btn">Instant Keyword Decoder (70 Rules)</a>
+        <a href="clf-c02-keyword-decoder.html" class="btn">Instant Keyword Decoder (82 Rules)</a>
         <a href="clf-c02-matching-game.html" class="btn">Matching Arena &amp; Decision Trees</a>
         <a href="clf-c02-car-mode.html" class="btn">Hands-Free Trainee Car Mode</a>
         <a href="index.html?car=0" class="btn">AWS Cert Suite Home</a>
@@ -723,16 +724,62 @@
         trap: 'Minimum plan for 24/7 phone/chat + full Trusted Advisor + <1 hr SLA = Business Support. Pooled TAMs + <30 min = Enterprise On-Ramp. Dedicated TAM + <15 min = Enterprise Support. Estimate BEFORE launch = Pricing Calculator; Forecast AFTER launch = Cost Explorer; Alert on threshold = AWS Budgets.'
       },
       {
+        id: 'cicd_governance_specialty',
+        title: 'API Gateway, CI/CD, Governance & Specialty Services',
+        domain: 'All 4 Official Domains · Complete Appendix Closure',
+        sourceType: 'Tasks T1.3, T2.2, T3.1, T3.4, T3.7 & T4.2 · 100% Appendix Match',
+        summary: 'Close every remaining official CLF-C02 Appendix service: API management, CI/CD developer tools, multi-account governance, migration/DR trackers, and specialized databases & AI.',
+        links: [
+          { label: 'AWS Explained End-to-End Video (1h 05m)', url: 'https://www.youtube.com/watch?v=OGYEXGy8ca4' },
+          { label: 'Interactive End-to-End Bird\'s-Eye Map', url: 'aws-architecture-birdseye.html' }
+        ],
+        sections: [
+          {
+            heading: 'API Management, Containers & Developer CI/CD Suite',
+            bullets: [
+              '<strong>Amazon API Gateway:</strong> Fully managed serverless front door to create, publish, throttle, secure, and monitor REST, HTTP, and WebSocket APIs at any scale (often fronts AWS Lambda).',
+              '<strong>AWS App Runner:</strong> Fastest serverless way to deploy containerized web apps and APIs directly from source code or Amazon ECR with automatic HTTPS and scaling — zero cluster management.',
+              '<strong>AWS CodePipeline:</strong> Fully managed Continuous Integration / Continuous Delivery (CI/CD) orchestrator automating build, test, and deploy release stages.',
+              '<strong>AWS CodeBuild &amp; AWS CodeDeploy:</strong> <code>CodeBuild</code> compiles source code and runs unit tests serverlessly; <code>CodeDeploy</code> automates zero-downtime code deployments to EC2, Lambda, ECS, or on-premises servers; <code>CodeCommit</code> is managed Git source control.',
+              '<strong>AWS X-Ray:</strong> Distributed request tracing to visualize microservices maps and pinpoint latency bottlenecks across Lambda, API Gateway, and EC2.',
+              '<strong>AWS AppConfig &amp; AWS Device Farm:</strong> <code>AppConfig</code> (part of Systems Manager) safely rolls out feature flags and runtime app configuration without redeploying code; <code>Device Farm</code> tests mobile and web apps on real cloud-hosted iOS/Android devices.'
+            ]
+          },
+          {
+            heading: 'Multi-Account Governance, Directory & Billing Control',
+            bullets: [
+              '<strong>AWS Control Tower:</strong> Fastest way to set up and govern a secure, multi-account AWS Landing Zone with pre-packaged guardrails built on top of AWS Organizations.',
+              '<strong>AWS Resource Access Manager (RAM):</strong> Securely share AWS resources (like VPC subnets, Transit Gateways, Route 53 Resolver rules, and License configurations) across accounts without duplicating them.',
+              '<strong>AWS Service Catalog:</strong> Create and govern curated portfolios of IT-approved CloudFormation infrastructure products so teams launch only compliant self-service stacks.',
+              '<strong>AWS License Manager:</strong> Centrally track, manage, and enforce third-party software licenses (Windows Server, SQL Server, Oracle, SAP) across AWS and on-premises.',
+              '<strong>AWS Directory Service:</strong> Managed Microsoft Active Directory (AWS Managed Microsoft AD, AD Connector, Simple AD) for joining EC2/WorkSpaces/FSx to Windows domains.',
+              '<strong>AWS Billing Conductor:</strong> Customize billing rates, pro-forma invoices, and cost-visibility groups for internal chargebacks or MSP reseller customers.'
+            ]
+          },
+          {
+            heading: 'Migration Trackers, Disaster Recovery & Specialized Data/AI',
+            bullets: [
+              '<strong>AWS Migration Hub &amp; Application Discovery Service:</strong> <code>Application Discovery Service</code> inventories on-premises servers, specs, and dependencies; <code>Migration Hub</code> provides a single dashboard tracking migration progress across MGN, DMS, and Snow.',
+              '<strong>AWS Elastic Disaster Recovery (AWS DRS):</strong> Minimizes downtime and data loss via continuous block-level replication from on-premises or cloud servers to AWS for fast RPO/RTO failover.',
+              '<strong>Amazon MemoryDB &amp; Amazon Timestream:</strong> <code>MemoryDB</code> is a durable, Redis-compatible in-memory database (unlike volatile caches); <code>Timestream</code> is a serverless time-series database built for IoT sensors and DevOps telemetry.',
+              '<strong>Amazon Fraud Detector:</strong> Managed ML service that identifies potentially fraudulent online activity (fake account sign-ups, stolen credit card transactions) in milliseconds.'
+            ]
+          }
+        ],
+        trap: 'Don\'t confuse AWS Organizations (account grouping + SCPs + Consolidated Billing) with AWS Control Tower (turnkey Landing Zone built ON TOP of Organizations). Don\'t confuse AWS X-Ray (distributed trace latency across microservices) with CloudWatch (metrics/logs) or CloudTrail (API WHO audit).'
+      },
+      {
         id: 'official_rubric',
         type: 'rubric',
         title: 'Official CLF-C02 Exam Rubric & Mastery Checklist',
         domain: 'All 4 Official Domains · 100% Exam Guide Coverage',
-        sourceType: '19 Official Task Statements + 88 In-Scope Services (161 Items)',
+        sourceType: '19 Official Task Statements + 111 In-Scope Services (184 Items)',
         summary: 'Every Domain, Task Statement (T1.1–T4.3), Knowledge/Skills objective, and In-Scope AWS Service from the official AWS CLF-C02 Exam Guide. Check items off as you master them — jump directly to Readings, Keyword Rules, and Targeted Mock Drills!',
         links: [
           { label: 'Official AWS CLF-C02 Exam Guide (PDF)', url: 'https://d1.awsstatic.com/training-and-certification/docs-cloud-practitioner/AWS-Certified-Cloud-Practitioner_Exam-Guide.pdf' },
-          { label: '100-Min CLF-C02 Full Course (YouTube)', url: 'https://www.youtube.com/watch?v=roi905rA8Zw' },
-          { label: '60-Q CLF-C02 Mock Walkthrough (YouTube)', url: 'https://www.youtube.com/watch?v=cat4QtrN2Qs' }
+          { label: 'Step 1: AWS Services End-to-End Video (1h 05m)', url: 'https://www.youtube.com/watch?v=OGYEXGy8ca4' },
+          { label: 'Step 2: 100-Min CLF-C02 Full Course (YouTube)', url: 'https://www.youtube.com/watch?v=roi905rA8Zw' },
+          { label: 'Step 3: 60-Q CLF-C02 Mock Walkthrough (YouTube)', url: 'https://www.youtube.com/watch?v=cat4QtrN2Qs' }
         ],
         sections: [],
         trap: 'Trainee Pass Plan: Master 85%+ of these checkboxes, score 80%+ (52+/65) across all 3 Practice Exams, and drill any task below 70% before booking the real Pearson VUE exam (Pass = 700 / 1,000).'
@@ -987,24 +1034,24 @@
         }
       ],
       categories: {
-        'Compute & Containers': ['Amazon EC2', 'EC2 Auto Scaling', 'Elastic Load Balancing (ALB/NLB)', 'AWS Lambda', 'Amazon ECS', 'Amazon EKS', 'AWS Fargate', 'AWS Elastic Beanstalk', 'Amazon Lightsail', 'AWS Batch', 'AWS Outposts'],
-        'Storage & Hybrid Transfer': ['Amazon S3', 'S3 Intelligent-Tiering', 'S3 Glacier Deep Archive', 'Amazon EBS', 'EC2 Instance Store', 'Amazon EFS', 'Amazon FSx (Windows/Lustre)', 'AWS Storage Gateway', 'AWS DataSync', 'AWS Snow Family', 'AWS Transfer Family', 'AWS Backup'],
-        'Databases': ['Amazon RDS', 'Amazon Aurora', 'Amazon DynamoDB', 'Amazon ElastiCache', 'Amazon Redshift', 'Amazon Neptune', 'Amazon DocumentDB', 'AWS DMS'],
-        'Networking & Content Delivery': ['Amazon VPC', 'Internet Gateway & NAT Gateway', 'Security Groups & NACLs', 'Amazon Route 53', 'Amazon CloudFront', 'AWS Global Accelerator', 'AWS Direct Connect', 'AWS Site-to-Site VPN', 'AWS Transit Gateway', 'AWS PrivateLink'],
-        'Security, Identity & Compliance': ['AWS IAM', 'IAM Identity Center (SSO)', 'Amazon Cognito', 'AWS Organizations & SCPs', 'AWS Artifact', 'Amazon GuardDuty', 'Amazon Inspector', 'Amazon Macie', 'AWS Security Hub', 'AWS WAF', 'AWS Shield (Standard/Advanced)', 'AWS KMS', 'AWS CloudHSM', 'AWS Secrets Manager', 'AWS Certificate Manager (ACM)'],
-        'Management, Governance & Integration': ['AWS CloudFormation', 'AWS CDK', 'Amazon CloudWatch', 'AWS CloudTrail', 'AWS Config', 'AWS Systems Manager (SSM)', 'AWS Trusted Advisor', 'AWS Health Dashboard', 'Amazon SQS', 'Amazon SNS', 'Amazon EventBridge', 'AWS Step Functions'],
-        'AI/ML, Analytics & Billing': ['Amazon Bedrock', 'Amazon SageMaker', 'Amazon Rekognition', 'Amazon Textract', 'Amazon Comprehend', 'Amazon Polly', 'Amazon Transcribe', 'Amazon Translate', 'Amazon Lex', 'Amazon Kendra', 'Amazon Athena', 'AWS Glue', 'Amazon EMR', 'Amazon Kinesis', 'Amazon QuickSight', 'AWS Pricing Calculator', 'AWS Cost Explorer', 'AWS Budgets', 'AWS Cost & Usage Report (CUR)', 'AWS Compute Optimizer']
+        'Compute & Containers': ['Amazon EC2', 'EC2 Auto Scaling', 'Elastic Load Balancing (ALB/NLB)', 'AWS Lambda', 'Amazon ECS', 'Amazon EKS', 'AWS Fargate', 'AWS App Runner', 'AWS Elastic Beanstalk', 'Amazon Lightsail', 'AWS Batch', 'AWS Outposts'],
+        'Storage, Migration & DR': ['Amazon S3', 'S3 Intelligent-Tiering', 'S3 Glacier Deep Archive', 'Amazon EBS', 'EC2 Instance Store', 'Amazon EFS', 'Amazon FSx (Windows/Lustre)', 'AWS Storage Gateway', 'AWS DataSync', 'AWS Snow Family', 'AWS Transfer Family', 'AWS Backup', 'AWS Migration Hub', 'AWS Application Discovery Service', 'AWS Application Migration Service (MGN)', 'AWS Elastic Disaster Recovery (DRS)'],
+        'Databases': ['Amazon RDS', 'Amazon Aurora', 'Amazon DynamoDB', 'Amazon ElastiCache', 'Amazon MemoryDB', 'Amazon Redshift', 'Amazon Neptune', 'Amazon DocumentDB', 'Amazon Timestream', 'AWS DMS'],
+        'Networking & Content Delivery': ['Amazon VPC', 'Internet Gateway & NAT Gateway', 'Security Groups & NACLs', 'Amazon Route 53', 'Amazon CloudFront', 'Amazon API Gateway', 'AWS Global Accelerator', 'AWS Direct Connect', 'AWS Site-to-Site VPN', 'AWS Transit Gateway', 'AWS PrivateLink'],
+        'Security, Identity & Compliance': ['AWS IAM', 'IAM Identity Center (SSO)', 'Amazon Cognito', 'AWS Directory Service', 'AWS Organizations & SCPs', 'AWS Control Tower', 'AWS Artifact', 'Amazon GuardDuty', 'Amazon Inspector', 'Amazon Macie', 'AWS Security Hub', 'AWS WAF', 'AWS Shield (Standard/Advanced)', 'AWS KMS', 'AWS CloudHSM', 'AWS Secrets Manager', 'AWS Certificate Manager (ACM)'],
+        'Management, CI/CD & Integration': ['AWS CloudFormation', 'AWS CDK', 'AWS CodePipeline', 'AWS CodeBuild', 'AWS CodeDeploy', 'AWS CodeCommit', 'AWS X-Ray', 'AWS AppConfig', 'AWS Device Farm', 'Amazon CloudWatch', 'AWS CloudTrail', 'AWS Config', 'AWS Systems Manager (SSM)', 'AWS Resource Access Manager (RAM)', 'AWS Service Catalog', 'AWS License Manager', 'AWS Trusted Advisor', 'AWS Health Dashboard', 'Amazon SQS', 'Amazon SNS', 'Amazon EventBridge', 'AWS Step Functions'],
+        'AI/ML, Analytics & Billing': ['Amazon Bedrock', 'Amazon Q', 'Amazon SageMaker', 'Amazon Rekognition', 'Amazon Textract', 'Amazon Comprehend', 'Amazon Polly', 'Amazon Transcribe', 'Amazon Translate', 'Amazon Lex', 'Amazon Kendra', 'Amazon Fraud Detector', 'Amazon Athena', 'AWS Glue', 'Amazon EMR', 'Amazon Kinesis', 'Amazon QuickSight', 'AWS Pricing Calculator', 'AWS Cost Explorer', 'AWS Budgets', 'AWS Cost & Usage Report (CUR)', 'AWS Billing Conductor', 'AWS Compute Optimizer']
       }
     };
 
     const CAT_MAP = {
-      'Compute & Containers': { chapters: ['compute_serverless_deploy'], kwCat: 'Compute & Deploy', qTerm: 'EC2|Lambda|Fargate|Beanstalk|Lightsail|Load Balancer' },
-      'Storage & Hybrid Transfer': { chapters: ['storage_migration'], kwCat: 'Storage & S3', qTerm: 'S3|EBS|EFS|FSx|Glacier|Storage Gateway|Snowball' },
-      'Databases': { chapters: ['databases_ai_integration'], kwCat: 'Databases & AI', qTerm: 'RDS|Aurora|DynamoDB|Redshift|ElastiCache|Neptune|DMS' },
-      'Networking & Content Delivery': { chapters: ['global_infra_networking'], kwCat: 'Global & Network', qTerm: 'VPC|CloudFront|Route 53|Direct Connect|NAT Gateway|Global Accelerator' },
-      'Security, Identity & Compliance': { chapters: ['shared_resp_iam', 'security_services'], kwCat: 'Security & IAM', qTerm: 'GuardDuty|Inspector|Macie|WAF|Shield|Artifact|IAM|KMS|Cognito|CloudHSM' },
-      'Management, Governance & Integration': { chapters: ['compute_serverless_deploy', 'security_services', 'databases_ai_integration'], kwCat: 'Compute & Deploy', qTerm: 'CloudTrail|CloudWatch|AWS Config|CloudFormation|SQS|SNS|Step Functions' },
-      'AI/ML, Analytics & Billing': { chapters: ['databases_ai_integration', 'billing_pricing_support'], kwCat: 'Billing & Support', qTerm: 'Athena|QuickSight|Textract|Comprehend|Polly|Transcribe|Cost Explorer|Budgets|Support' }
+      'Compute & Containers': { chapters: ['compute_serverless_deploy', 'cicd_governance_specialty'], kwCat: 'Compute & Deploy', qTerm: 'EC2|Lambda|Fargate|Beanstalk|Lightsail|Load Balancer|App Runner' },
+      'Storage, Migration & DR': { chapters: ['storage_migration', 'cicd_governance_specialty'], kwCat: 'Storage & S3', qTerm: 'S3|EBS|EFS|FSx|Glacier|Storage Gateway|Snowball|Migration|Disaster Recovery' },
+      'Databases': { chapters: ['databases_ai_integration', 'cicd_governance_specialty'], kwCat: 'Databases & AI', qTerm: 'RDS|Aurora|DynamoDB|Redshift|ElastiCache|Neptune|DMS|MemoryDB|Timestream' },
+      'Networking & Content Delivery': { chapters: ['global_infra_networking', 'cicd_governance_specialty'], kwCat: 'Global & Network', qTerm: 'VPC|CloudFront|Route 53|Direct Connect|NAT Gateway|Global Accelerator|API Gateway' },
+      'Security, Identity & Compliance': { chapters: ['shared_resp_iam', 'security_services', 'cicd_governance_specialty'], kwCat: 'Security & IAM', qTerm: 'GuardDuty|Inspector|Macie|WAF|Shield|Artifact|IAM|KMS|Cognito|CloudHSM|Control Tower|Directory Service' },
+      'Management, CI/CD & Integration': { chapters: ['compute_serverless_deploy', 'security_services', 'databases_ai_integration', 'cicd_governance_specialty'], kwCat: 'Compute & Deploy', qTerm: 'CloudTrail|CloudWatch|AWS Config|CloudFormation|SQS|SNS|Step Functions|CodePipeline|X-Ray|Service Catalog|License Manager' },
+      'AI/ML, Analytics & Billing': { chapters: ['databases_ai_integration', 'billing_pricing_support', 'cicd_governance_specialty'], kwCat: 'Billing & Support', qTerm: 'Athena|QuickSight|Textract|Comprehend|Polly|Transcribe|Cost Explorer|Budgets|Support|Billing Conductor|Fraud Detector' }
     };
 
     const MASTERY_KEY = 'aws_clf_c02_rubric_mastery_v1';

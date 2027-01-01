@@ -48,6 +48,33 @@
     .brand p { font-size: 12.5px; color: var(--text-secondary); }
     .header-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
+    .exam-cat-bar {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px;
+    }
+    .exam-cat-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 10px;
+    }
+    .exam-cat-head span { font-size: 11.5px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+    .exam-cat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 8px;
+    }
+    .cat-btn {
+      text-align: left; background: var(--bg-canvas); border: 1px solid var(--border-default);
+      border-radius: 7px; padding: 10px 12px; color: var(--text-primary); cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .cat-btn:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
+    .cat-btn.active {
+      background: var(--aws-orange-dim); border-color: var(--aws-orange);
+      box-shadow: inset 0 0 0 1px var(--aws-orange);
+    }
+    .cat-btn-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .cat-btn strong { font-size: 12.5px; }
+    .cat-btn .cat-wt { font-size: 10.5px; font-family: var(--font-mono); color: var(--aws-orange); font-weight: 700; }
+    .cat-btn small { font-size: 11px; color: var(--text-secondary); display: block; }
+
     .domain-tabs {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 10px; margin-bottom: 16px;
@@ -153,15 +180,25 @@
       <div class="brand">
         <div class="brand-badge">WP</div>
         <div>
-          <h1>AWS Whitepaper &amp; Developer Guide Matching Game</h1>
-          <p>6 Decks from AWS Whitepapers, S3 Tables FAQs &amp; Lambda/VPC/RDS Dev Guides (Leitner SRS + Audio)</p>
+          <h1>AWS Whitepaper, Services &amp; Exam Terms Matching</h1>
+          <p>4 Exam Topic Categories &middot; 17 Decks (208 Pairs) — 100% of 130 Official SAA-C03 Services &amp; 100% Core Exam Terms</p>
         </div>
       </div>
       <div class="header-right">
-        <a href="saa-c03-whitepaper-reader.html" class="btn btn-primary">Open Whitepaper &amp; Dev Guide Reader</a>
-        <a href="saa-c03-exam-simulator.html" class="btn">130-Min Exam Simulator</a>
+        <a href="aws-architecture-birdseye.html?depth=saa" class="btn">Bird&rsquo;s-Eye Map</a>
+        <a href="saa-c03-whitepaper-reader.html" class="btn btn-primary">Whitepaper Reader</a>
+        <a href="saa-c03-exam-simulator.html" class="btn">Exam Simulator</a>
+        <a href="index.html?car=0" class="btn">Suite Home</a>
       </div>
     </header>
+
+    <section class="exam-cat-bar" aria-label="Focus by Official SAA-C03 Exam Topic">
+      <div class="exam-cat-head">
+        <span>Focus by Official SAA-C03 Exam Topic (4 Domains)</span>
+        <button type="button" class="btn btn-primary" id="btnPlayDomainAll">Play Combined Category Blitz</button>
+      </div>
+      <div class="exam-cat-grid" id="examCatGrid"></div>
+    </section>
 
     <nav class="domain-tabs" id="domainTabs"></nav>
 
@@ -183,6 +220,7 @@
         </div>
       </div>
       <div class="hud-controls">
+        <button class="btn" id="btnReverse">Reverse Mode: OFF</button>
         <button class="btn" id="btnVoice">Auto-Narrate: OFF</button>
         <button class="btn" id="btnDue">Box 1-2 Only: OFF</button>
         <button class="btn" id="btnRetryMissed" disabled>Drill Missed (0)</button>
@@ -198,11 +236,11 @@
 
     <main class="board">
       <div>
-        <div class="column-header"><span>Whitepaper / Dev Guide Concept</span><span id="leftCount"></span></div>
+        <div class="column-header"><span id="leftHeading">Whitepaper / Dev Guide Concept</span><span id="leftCount"></span></div>
         <div class="card-stack" id="leftColumn"></div>
       </div>
       <div>
-        <div class="column-header"><span>Exact SAA-C03 Fact / Trade-Off</span><span id="rightCount"></span></div>
+        <div class="column-header"><span id="rightHeading">Exact SAA-C03 Fact / Trade-Off</span><span id="rightCount"></span></div>
         <div class="card-stack" id="rightColumn"></div>
       </div>
     </main>
@@ -226,16 +264,16 @@
         id: 's3_faq', name: 'S3 & S3 Tables FAQ', weight: 'S3 FAQ',
         pairs: [
           { term: 'Amazon S3 Tables (Table Buckets)', def: 'Native Apache Iceberg tabular storage with up to 10x higher TPS & automated file compaction', tip: 'Queried concurrently by Athena, Redshift, and EMR with ACID transactions.' },
-          { term: 'S3 Object Lock (Compliance Mode)', def: 'WORM retention where NOT EVEN the AWS account root user can delete objects early', tip: 'Governance Mode lets privileged IAM users override.' },
-          { term: 'S3 Block Public Access (Account)', def: 'Single strongest guardrail preventing any current or future bucket in the account from becoming public', tip: 'Overrides public bucket policies and ACLs.' },
-          { term: 'S3 Transfer Acceleration', def: 'Routes long-distance global uploads/downloads through nearest CloudFront Edge Location to S3', tip: 'Ideal for global multi-GB user uploads.' },
+          { term: 'S3 Object Lock (Compliance Mode)', def: 'WORM retention guardrail where not even the AWS account root user can delete or overwrite stored files early', tip: 'Governance Mode lets privileged IAM users override.' },
+          { term: 'S3 Block Public Access (Account)', def: 'Single strongest org-level guardrail preventing any current or future bucket from ever becoming internet-exposed', tip: 'Overrides public bucket policies and ACLs.' },
+          { term: 'S3 Transfer Acceleration', def: 'Routes long-distance global uploads and downloads through the nearest CloudFront Edge Location over AWS backbone', tip: 'Ideal for global multi-GB user uploads.' },
           { term: 'S3 Multipart Upload', def: 'Splits large files (>100 MB recommended; required >5 GB) into parallel resumable chunks', tip: 'Single PUT max is 5 GB; max object size is 5 TB.' },
-          { term: 'S3 CRR Prerequisite', def: 'Requires S3 Versioning enabled on BOTH the source and destination buckets', tip: 'Replicates only new objects unless S3 Batch Replication is run.' },
-          { term: 'S3 SSE-KMS vs. SSE-S3', def: 'SSE-KMS logs every key usage in CloudTrail and allows separate IAM key-admin permissions', tip: 'Use SSE-KMS whenever auditors require key audit trails.' },
-          { term: 'S3 SSE-C', def: 'Customer manages keys off-AWS and passes the raw key on every S3 API request', tip: 'AWS never stores the encryption key.' },
-          { term: 'S3 One Zone-IA', def: '20% cheaper than Standard-IA with millisecond retrieval, designed for easily recreatable data', tip: 'Stored in a single AZ.' },
+          { term: 'S3 CRR Prerequisite', def: 'Requires bucket Versioning enabled on BOTH the source and destination buckets before rules can activate', tip: 'Replicates only new objects unless S3 Batch Replication is run.' },
+          { term: 'S3 SSE-KMS vs. SSE-S3', def: 'First logs every key call in CloudTrail with separate IAM key-admin control; second uses default managed keys', tip: 'Use SSE-KMS whenever auditors require key audit trails.' },
+          { term: 'S3 SSE-C', def: 'Customer manages encryption keys off-AWS and supplies the raw key header on every bucket API request', tip: 'AWS never stores the encryption key.' },
+          { term: 'S3 One Zone-IA', def: '20% cheaper than Standard Infrequent Access with millisecond retrieval, built for easily recreatable files', tip: 'Stored in a single AZ.' },
           { term: 'S3 Requester Pays', def: 'Shifts data transfer and GET request charges from the bucket owner to the downloading AWS account', tip: 'Great for large shared public research datasets.' },
-          { term: 'S3 Storage Lens', def: 'Organization-wide S3 analytics flagging incomplete multipart uploads and unencrypted buckets', tip: 'Central visibility across all accounts.' },
+          { term: 'S3 Storage Lens', def: 'Organization-wide bucket analytics dashboard flagging incomplete multipart uploads and unencrypted prefixes', tip: 'Central visibility across all accounts.' },
           { term: 'S3 Presigned URL', def: 'Grants temporary time-limited upload or download access to a private object without exposing IAM keys', tip: 'Expires automatically after the configured TTL.' }
         ]
       },
@@ -243,41 +281,41 @@
         id: 'lambda_dg', name: 'Lambda & Serverless Dev Guide', weight: 'DEV GUIDE',
         pairs: [
           { term: 'Lambda Max Timeout', def: '15 minutes (900 seconds) — longer jobs must use ECS/Fargate or AWS Batch', tip: 'Hard limit in the Lambda Developer Guide.' },
-          { term: 'Lambda Memory -> CPU Scaling', def: '128 MB to 10 GB RAM; raising memory linearly increases vCPU (1,769 MB = 1 full vCPU)', tip: 'Boost memory to speed up CPU-bound Lambda functions.' },
+          { term: 'Lambda Memory -> CPU Scaling', def: 'Configure 128 MB to 10 GB RAM; raising RAM linearly boosts compute power (1,769 MB yields 1 full virtual core)', tip: 'Boost memory to speed up CPU-bound Lambda functions.' },
           { term: 'Lambda /tmp Ephemeral Storage', def: 'Configurable up to 10 GB local scratch disk per execution environment (attach EFS for shared persistent files)', tip: 'Not shared across invocations.' },
           { term: 'Lambda Provisioned Concurrency', def: 'Keeps execution environments pre-initialized to eliminate cold-start latency spikes', tip: 'Essential for latency-sensitive Java/.NET APIs.' },
-          { term: 'Lambda Reserved Concurrency', def: 'Guarantees a dedicated concurrency slice AND caps max scale to protect downstream databases', tip: 'Setting Reserved Concurrency to 0 throttles the function.' },
-          { term: 'Lambda Async Retries + DLQ', def: 'Async invocations (S3, SNS, EventBridge) retry twice; send failed events to a DLQ or Lambda Destination', tip: 'Synchronous calls (API GW, ALB) return errors directly to caller.' },
-          { term: 'Lambda Event Source Mapping', def: 'Lambda automatically polls SQS, Kinesis, and DynamoDB Streams in batches on your behalf', tip: 'No custom polling loop required.' },
-          { term: 'Lambda in Private VPC -> Internet', def: 'Requires a NAT Gateway in a public subnet with a 0.0.0.0/0 route from the Lambda private subnet', tip: 'Without NAT GW, outbound HTTPS calls time out.' },
-          { term: 'Amazon RDS Proxy', def: 'Pools thousands of bursty Lambda connections so RDS/Aurora never crashes with too many connections', tip: 'Also cuts RDS failover time by up to 66%.' },
-          { term: 'API Gateway Caching', def: 'Caches GET responses with a TTL to slash repeated Lambda invocations on static/semi-static data', tip: 'Reduces both latency and Lambda bills.' },
-          { term: 'AWS Step Functions', def: 'Visual state machine orchestrating multi-step workflows, retries, and human approvals up to 1 year', tip: 'Use when workflow exceeds 15-minute Lambda limit.' },
-          { term: 'Lambda Container Image Limit', def: 'Supports container images up to 10 GB stored in Amazon ECR (ZIP deployment max is 50 MB / 250 MB unzipped)', tip: 'Great for large ML/data science libraries.' }
+          { term: 'Lambda Reserved Concurrency', def: 'Guarantees a dedicated parallel execution slice AND caps max burst scale to shield downstream databases', tip: 'Setting Reserved Concurrency to 0 throttles the function.' },
+          { term: 'Lambda Async Retries + DLQ', def: 'Event-driven invocations from S3, SNS, or EventBridge attempt twice, then route persistent failures to a fallback queue or Destination', tip: 'Synchronous calls (API GW, ALB) return errors directly to caller.' },
+          { term: 'Lambda Event Source Mapping', def: 'Serverless runtime automatically polls SQS, Kinesis, and DynamoDB Streams in batches on your behalf', tip: 'No custom polling loop required.' },
+          { term: 'Lambda in Private VPC -> Internet', def: 'Requires a NAT Gateway inside a public subnet with a default 0.0.0.0/0 route from the isolated function subnet', tip: 'Without NAT GW, outbound HTTPS calls time out.' },
+          { term: 'Amazon RDS Proxy', def: 'Pools thousands of bursty serverless connections so relational engines never crash with too-many-connections errors', tip: 'Also cuts RDS failover time by up to 66%.' },
+          { term: 'API Gateway Caching', def: 'Stores GET responses with a configurable TTL to slash repeated backend invocations on semi-static payloads', tip: 'Reduces both latency and Lambda bills.' },
+          { term: 'AWS Step Functions', def: 'Visual state machine orchestrating multi-stage workflows, error retries, and human approvals lasting up to 1 year', tip: 'Use when workflow exceeds 15-minute Lambda limit.' },
+          { term: 'Lambda Container Image Limit', def: 'Supports OCI packages up to 10 GB stored in Amazon ECR (ZIP archive cap is 50 MB zipped / 250 MB unzipped)', tip: 'Great for large ML/data science libraries.' }
         ]
       },
       waf_dr: {
         id: 'waf_dr', name: 'Well-Architected & DR Papers', weight: 'TIER 1 WP',
         pairs: [
-          { term: 'DR: Backup & Restore', def: 'Lowest cost, hours RTO/RPO — snapshots in S3/AWS Backup, rebuild infra from IaC', tip: 'Cheapest DR tier.' },
-          { term: 'DR: Pilot Light', def: 'Core DB replicates live in DR Region while EC2 app servers stay OFF until failover (tens of mins RTO)', tip: 'App servers are stopped; DB is live.' },
-          { term: 'DR: Warm Standby', def: 'Scaled-down full stack runs 24/7 in DR Region and scales out rapidly on failover (minutes RTO)', tip: 'Faster than Pilot Light, cheaper than Active-Active.' },
+          { term: 'DR: Backup & Restore', def: 'Lowest-cost recovery tier with hours of downtime and data lag; keep snapshots in S3 and rebuild infra from IaC', tip: 'Cheapest DR tier.' },
+          { term: 'DR: Pilot Light', def: 'Core database replicates live in a secondary Region while EC2 app servers stay powered OFF until failover (tens of mins)', tip: 'App servers are stopped; DB is live.' },
+          { term: 'DR: Warm Standby', def: 'Scaled-down full application stack runs 24/7 in a secondary Region and scales out rapidly during failover (minutes)', tip: 'Faster than Pilot Light, cheaper than Active-Active.' },
           { term: 'DR: Multi-Site Active-Active', def: 'Full production runs simultaneously in 2+ Regions for near-zero RTO and RPO', tip: 'Highest resilience, highest cost.' },
           { term: 'AWS Elastic Disaster Recovery (DRS)', def: 'Continuous block-level replication from on-prem/VMware for rapid automated failover to EC2', tip: 'Replaces CloudEndure DR.' },
-          { term: 'AWS Backup Vault Lock', def: 'Enforces WORM immutability on cross-Region backups so ransomware/compromised admins cannot delete them', tip: 'Use Compliance mode for strict immutability.' },
+          { term: 'AWS Backup Vault Lock', def: 'Enforces WORM immutability on cross-Region recovery points so ransomware or rogue admins cannot delete them', tip: 'Use Compliance mode for strict immutability.' },
           { term: 'Operational Excellence Pillar', def: 'Operations as code, small reversible changes, game days, and learning from failures', tip: 'Processes & automation.' },
           { term: 'Reliability Pillar', def: 'Multi-AZ auto-recovery, horizontal scaling, loose coupling, and testing recovery procedures', tip: 'Surviving and recovering from outages.' },
           { term: 'Sustainability Pillar', def: 'Maximize utilization, serverless architectures, and energy-efficient AWS Graviton processors', tip: 'Minimizing environmental/carbon impact.' },
-          { term: 'Multi-AZ vs. Multi-Region', def: 'Multi-AZ = High Availability (data center outage) | Multi-Region = Disaster Recovery (regional outage)', tip: 'HA is not DR!' }
+          { term: 'Multi-AZ vs. Multi-Region', def: 'First provides local High Availability across data centers; second provides Disaster Recovery across geographies', tip: 'HA is not DR!' }
         ]
       },
       vpc_multi: {
         id: 'vpc_multi', name: 'Multi-VPC & Multi-Account WP', weight: 'TIER 2 WP',
         pairs: [
-          { term: 'Gateway VPC Endpoint (FREE)', def: 'Zero-cost Route Table entry for private S3 & DynamoDB access eliminating NAT Gateway data charges', tip: 'Strictly S3 and DynamoDB.' },
+          { term: 'Gateway VPC Endpoint (FREE)', def: 'Zero-cost Route Table entry giving private S3 & DynamoDB reachability while eliminating NAT per-GB charges', tip: 'Strictly S3 and DynamoDB.' },
           { term: 'Interface VPC Endpoint (PrivateLink)', def: 'Private ENI inside your subnet for SQS, Secrets Manager, SSM, or partner SaaS without CIDR overlap', tip: 'Secured by VPC Security Groups.' },
-          { term: 'AWS Transit Gateway', def: 'Regional transitive hub-and-spoke router replacing non-transitive full-mesh VPC Peering', tip: 'Connects hundreds of VPCs + Direct Connect.' },
-          { term: 'Direct Connect + VPN Backup', def: 'Dedicated private fiber for consistent throughput backed by encrypted Site-to-Site VPN BGP failover', tip: 'Low-cost resilience for single DX fiber.' },
+          { term: 'AWS Transit Gateway', def: 'Regional hub-and-spoke network router replacing point-to-point full-mesh VPC Peering across hundreds of accounts', tip: 'Connects hundreds of VPCs + Direct Connect.' },
+          { term: 'Direct Connect + VPN Backup', def: 'Dedicated private fiber for consistent bandwidth paired with an encrypted IPSec internet failover tunnel over BGP', tip: 'Low-cost resilience for single DX fiber.' },
           { term: 'Service Control Policies (SCPs)', def: 'Organizations OU guardrails setting max permissions (override member root, never grant permissions)', tip: 'Do not apply to the management account.' },
           { term: 'AWS Organizations CloudTrail', def: 'Single management-account trail logging API calls across all current and future member accounts', tip: 'Enable Log File Integrity Validation for tamper proof.' },
           { term: 'AWS Control Tower', def: 'Automates a secure multi-account landing zone with guardrails, centralized logging, and Account Factory', tip: 'Fastest best-practice multi-account setup.' },
@@ -289,40 +327,248 @@
       db_storage: {
         id: 'db_storage', name: 'RDS, DynamoDB & Storage Guides', weight: 'FAQs',
         pairs: [
-          { term: 'Encrypting Existing Unencrypted RDS', def: 'Take Snapshot -> Copy Snapshot with KMS encryption -> Restore new encrypted RDS instance', tip: 'Cannot toggle storage_encrypted in place!' },
-          { term: 'RDS Multi-AZ vs. Read Replicas', def: 'Multi-AZ = synchronous HA failover (no reads) | Read Replicas = async read scaling & cross-Region DR', tip: 'Offload reporting reads to Read Replicas.' },
+          { term: 'Encrypting Existing Unencrypted RDS', def: 'Take Snapshot -> Copy Snapshot with KMS cipher enabled -> Restore into a fresh protected database instance', tip: 'Cannot toggle storage_encrypted in place!' },
+          { term: 'RDS Multi-AZ vs. Read Replicas', def: 'First: synchronous HA failover standby (no queries) | Second: async query offloading & cross-Region DR promotion', tip: 'Offload reporting reads to Read Replicas.' },
           { term: 'Aurora Global Database', def: 'Sub-second cross-Region storage replication with <1 minute DR failover and local secondary reads', tip: 'Up to 5 secondary Regions.' },
-          { term: 'DynamoDB Accelerator (DAX)', def: 'Drop-in in-memory cache cutting DynamoDB read latency from milliseconds to microseconds', tip: 'Strictly for DynamoDB.' },
-          { term: 'ElastiCache Redis vs. Memcached', def: 'Redis = Multi-AZ failover, persistence, Pub/Sub, leaderboards | Memcached = simple volatile cache', tip: 'Pick Redis for HA or persistence.' },
-          { term: 'EBS gp3 vs. io2 vs. st1', def: 'gp3 = default SSD (20% cheaper than gp2) | io2 = 256k IOPS & Multi-Attach | st1 = sequential HDD (Kafka)', tip: 'st1/sc1 cannot be boot volumes.' },
+          { term: 'DynamoDB Accelerator (DAX)', def: 'Drop-in in-memory cache cutting NoSQL key-value read latency from milliseconds down to microseconds', tip: 'Strictly for DynamoDB.' },
+          { term: 'ElastiCache Redis vs. Memcached', def: 'First: Multi-AZ failover, persistence, Pub/Sub, leaderboards | Second: simple multithreaded volatile cache', tip: 'Pick Redis for HA or persistence.' },
+          { term: 'EBS gp3 vs. io2 vs. st1', def: 'First: default SSD (20% cheaper than gp2) | Second: 256k IOPS & Multi-Attach | Third: sequential HDD for Kafka', tip: 'st1/sc1 cannot be boot volumes.' },
           { term: 'Amazon FSx for Lustre', def: 'Sub-ms, hundreds-of-GB/s parallel POSIX file system for HPC/ML synced natively with S3', tip: 'Windows SMB + AD + DFSR = FSx for Windows.' },
-          { term: 'AWS DataSync vs. Transfer Family', def: 'DataSync = automated fast online NFS/SMB migration | Transfer Family = managed SFTP/FTPS to S3', tip: 'Partner SFTP uploads = Transfer Family.' },
+          { term: 'AWS DataSync vs. Transfer Family', def: 'First: automated high-speed online NFS/SMB migration | Second: managed SFTP/FTPS ingestion into S3', tip: 'Partner SFTP uploads = Transfer Family.' },
           { term: 'SQS Visibility Timeout', def: 'Increase above worker processing time so another worker does not process the same message twice', tip: 'Default is only 30 seconds.' },
-          { term: 'SQS Long Polling (20s)', def: 'Waits for messages before returning, eliminating empty receives and cutting SQS request bills', tip: 'Set ReceiveMessageWaitTimeSeconds up to 20.' }
+          { term: 'SQS Long Polling (20s)', def: 'Holds worker requests open until messages arrive, eliminating empty receives and cutting queue API bills', tip: 'Set ReceiveMessageWaitTimeSeconds up to 20.' }
         ]
       },
       limits: {
         id: 'limits', name: 'Hard Limits & Numbers Blitz', weight: 'EXAM GOLD',
         pairs: [
-          { term: '5 IPs per VPC Subnet', def: 'Number of IP addresses AWS always reserves in every subnet (e.g., /26 = 64 - 5 = 59 usable)', tip: 'Smallest AWS subnet is /28 (11 usable IPs).' },
+          { term: '5 IPs per VPC Subnet', def: 'Count of IPv4 addresses AWS automatically reserves in every CIDR range (leaving 59 usable inside a /26)', tip: 'Smallest AWS subnet is /28 (11 usable IPs).' },
           { term: '15 Minutes (900 sec)', def: 'Maximum execution timeout for a single AWS Lambda invocation', tip: 'Longer workloads -> ECS/Fargate or AWS Batch.' },
-          { term: '5 TB / 5 GB (Amazon S3)', def: '5 TB max single object size in S3; 5 GB max single PUT (use Multipart Upload >100 MB)', tip: '11 nines (99.999999999%) durability.' },
+          { term: '5 TB / 5 GB (Amazon S3)', def: 'Hard maximum single object size versus maximum single PUT payload before Multipart Upload is required (>100 MB)', tip: '11 nines (99.999999999%) durability.' },
           { term: 'Max 7 Instances per AZ', def: 'Limit for an EC2 Spread Placement Group to guarantee strictly distinct physical racks', tip: 'Cluster = same rack HPC; Partition = big data.' },
-          { term: '20 Seconds (SQS)', def: 'Maximum ReceiveMessageWaitTimeSeconds for SQS Long Polling to cut empty receive costs', tip: 'Default short polling = 0 seconds.' },
-          { term: '16 Nitro EC2 Instances', def: 'Maximum Linux instances in the same AZ that can attach to one EBS io2 Multi-Attach volume', tip: 'Requires a cluster-aware file system.' },
+          { term: '20 Seconds (SQS)', def: 'Maximum WaitTime duration for queue Long Polling to eliminate empty-receive charges', tip: 'Default short polling = 0 seconds.' },
+          { term: '16 Nitro EC2 Instances', def: 'Maximum Linux virtual machines in the same AZ that can simultaneously mount one EBS io2 Multi-Attach volume', tip: 'Requires a cluster-aware file system.' },
           { term: '2-Minute Interruption Warning', def: 'Advance notice AWS gives before reclaiming an up-to-90%-off EC2 Spot Instance', tip: 'Use Mixed Instances ASG for stateless bursts.' },
           { term: '12–48 Hours Retrieval', def: 'Standard/Bulk restore window for S3 Glacier Deep Archive (lowest-cost AWS storage)', tip: '7-10 year compliance archives.' },
-          { term: '66% vs. 72% Savings Plans', def: 'Compute Savings Plans = up to 66% (EC2/Fargate/Lambda/Regions) | EC2 Instance SP = up to 72% (1 family/Region)', tip: 'Compute SP is most flexible.' },
-          { term: 'Up to 8 Healthy IPs', def: 'Maximum healthy IP records returned randomly by Route 53 Multivalue Answer routing', tip: 'Includes DNS health checks.' }
+          { term: '66% vs. 72% Savings Plans', def: 'Maximum Compute flexible discount (EC2/Fargate/Lambda/Regions) versus deeper single-family single-Region EC2 discount', tip: 'Compute SP is most flexible.' },
+          { term: 'Up to 8 Healthy IPs', def: 'Maximum passing endpoint addresses returned randomly by Route 53 Multivalue Answer DNS routing', tip: 'Includes DNS health checks.' }
+        ]
+      },
+      ai_analytics: {
+        id: 'ai_analytics', name: 'AI/ML, Analytics & Data Lake', weight: 'BLIND SPOTS',
+        pairs: [
+          { term: 'Amazon Textract', def: 'Extracts printed text, handwriting, and key-value tables from scanned PDF forms & invoices (OCR)', tip: 'Never build custom EC2 OCR when Textract is an option.' },
+          { term: 'Amazon Comprehend Medical', def: 'NLP API extracting protected health info (PHI), diagnoses, and prescriptions from unstructured clinical notes', tip: 'Pair with Textract for scanned medical charts.' },
+          { term: 'Rekognition + Amazon A2I', def: 'Automated image/video moderation that routes low-confidence predictions to human reviewers', tip: 'Amazon A2I = Augmented AI human-in-the-loop review.' },
+          { term: 'Amazon Kendra', def: 'ML-powered intelligent enterprise search across SharePoint, Confluence, wikis, and S3 documents', tip: 'Natural-language corporate knowledge search.' },
+          { term: 'Amazon Bedrock', def: 'Fully managed serverless API for Generative AI foundation models (Claude, Llama, Titan) with RAG/Guardrails', tip: 'No GPU clusters to manage.' },
+          { term: 'Amazon SageMaker', def: 'End-to-end ML platform for data scientists to build, train, tune, and deploy custom ML models', tip: 'Pick managed AI APIs first unless custom training is required.' },
+          { term: 'Amazon Fraud Detector', def: 'Managed ML service identifying fake account sign-ups and suspicious online payments in milliseconds', tip: 'Purpose-built for real-time online fraud scoring.' },
+          { term: 'Athena + Glue Parquet', def: 'Convert S3 CSV/JSON into compressed columnar files with partitions via ETL crawlers to cut serverless SQL scan cost up to 90%', tip: 'Athena bills per TB scanned.' },
+          { term: 'AWS Lake Formation', def: 'Central fine-grained row-, column-, and cell-level access permissions for S3 data lakes', tip: 'Replaces brittle per-bucket IAM policies for analytics.' },
+          { term: 'Amazon EMR (Spot Task Nodes)', def: 'Run Primary & Core Hadoop servers on On-Demand (HDFS safety) and burst cheap interruptible capacity ONLY on worker fleet', tip: 'Never put Spot on Core nodes holding HDFS.' },
+          { term: 'Amazon QuickSight (SPICE)', def: 'Serverless BI dashboards billed per session with a fast in-memory calculation engine for visual analytics', tip: 'Zero BI servers to provision.' },
+          { term: 'Data Firehose vs. Data Streams', def: 'First: zero-ops near-real-time delivery & Parquet conversion to S3/Redshift | Second: real-time custom consumers & replay', tip: 'Least operational overhead loading into S3 = Data Firehose.' }
+        ]
+      },
+      hybrid_edge: {
+        id: 'hybrid_edge', name: 'Hybrid, Edge, DNS & IPv6', weight: 'NETWORKING',
+        pairs: [
+          { term: 'Egress-Only Internet Gateway', def: 'Lets private IPv6 subnets initiate outbound web traffic while blocking all unsolicited inbound connections', tip: 'NAT Gateway is IPv4-only!' },
+          { term: 'Route 53 Resolver Inbound', def: 'Lets on-premises DNS servers forward queries into AWS VPCs to resolve Private Hosted Zones', tip: 'Inbound = into AWS.' },
+          { term: 'Route 53 Resolver Outbound', def: 'Lets AWS VPC workloads forward queries to on-premises DNS servers (e.g., corp.internal) via rules', tip: 'Outbound = out from AWS to on-prem.' },
+          { term: 'Route 53 Alias vs. CNAME', def: 'First works at the root zone apex (example.com), costs $0 for AWS targets, and auto-tracks ALB/CloudFront IPs', tip: 'CNAME cannot be used on the root zone apex.' },
+          { term: 'Global Accelerator vs. CloudFront', def: 'First: 2 static Anycast IPs for TCP/UDP & instant failover | Second: HTTP/HTTPS content caching at Edge PoPs', tip: 'Non-HTTP gaming/VoIP or static firewall allowlists = Global Accelerator.' },
+          { term: 'CloudFront Functions vs. Lambda@Edge', def: 'First: sub-ms lightweight header/URL rewrites at PoPs | Second: heavy Node/Python origin-request logic', tip: 'Viewer header/redirect tweaks at scale = CloudFront Functions.' },
+          { term: 'CloudFront Signed Cookies', def: 'Authorizes paid subscribers to access MULTIPLE private files or HLS video segments without changing URLs', tip: 'Signed URL = 1 single file; Signed Cookies = many files.' },
+          { term: 'AWS Client VPN', def: 'Managed OpenVPN service letting remote employees on laptops securely connect into private AWS VPCs', tip: 'Site-to-Site VPN connects data center routers, not laptops.' },
+          { term: 'AWS Outposts', def: 'Physical AWS-managed hardware racks deployed inside YOUR own on-premises data center for local AWS APIs', tip: 'Your building = Outposts.' },
+          { term: 'AWS Local Zones vs. Wavelength', def: 'First: single-digit ms compute inside major metro cities | Second: AWS compute embedded inside 5G carrier networks', tip: '5G carrier mobile edge = Wavelength.' },
+          { term: 'VPC Flow Logs vs. Traffic Mirroring', def: 'First: IP/port/accept-reject metadata capture only | Second: full deep packet payload inspection for IDS appliances', tip: 'Need actual packet payloads for IDS? Traffic Mirroring.' },
+          { term: 'Route 53 Geoproximity (Bias)', def: 'Directs users by geographic distance with an adjustable +/- weight to expand or shrink regional traffic zones', tip: 'Only pick Geoproximity when the exam mentions bias.' }
+        ]
+      },
+      decouple_mig: {
+        id: 'decouple_mig', name: 'Decoupling, Containers & Migration', weight: 'RESILIENCE',
+        pairs: [
+          { term: 'Amazon MQ', def: 'Managed Apache ActiveMQ / RabbitMQ broker supporting JMS, AMQP, MQTT without rewriting legacy app code', tip: 'Lift-and-shift message broker = Amazon MQ (not SQS).' },
+          { term: 'Amazon AppFlow', def: 'Serverless no-code bidirectional SaaS integration syncing Salesforce, SAP, or ServiceNow with S3/Redshift', tip: 'Eliminates custom EC2 cron scripts for SaaS data.' },
+          { term: 'Amazon EventBridge', def: 'Serverless event bus with content rules, Schema Registry, Archive & Replay, and native SaaS event partners', tip: 'Preferred event bus for AWS + SaaS event-driven apps.' },
+          { term: 'AWS App Runner', def: 'Zero-infrastructure serverless container web API deployed directly from GitHub or ECR with automatic HTTPS', tip: 'Simplest container web app hosting.' },
+          { term: 'Amazon EKS vs. Amazon ECS', def: 'First: portable cloud-agnostic Kubernetes API | Second: simpler AWS-native container orchestration', tip: 'Pair either with AWS Fargate for zero EC2 node management.' },
+          { term: 'Amazon EKS Anywhere', def: 'Runs AWS-supported Kubernetes clusters on your EXISTING on-premises vSphere or bare-metal hardware', tip: 'No AWS Outposts rack purchase needed.' },
+          { term: 'SQS Queue Depth Auto Scaling', def: 'Adjusts EC2 worker fleet size dynamically using CloudWatch ApproximateNumberOfMessagesVisible backlog per node', tip: 'Most cost-effective way to scale decoupled SQS workers.' },
+          { term: 'ASG Health Check Grace Period', def: 'Delays ELB instance replacement so slow-booting Java/.NET EC2 servers finish warming up cleanly', tip: 'Prevents endless healthy/unhealthy replacement loops.' },
+          { term: 'ASG Lifecycle Hooks', def: 'Pauses EC2 launch or termination so custom scripts can install agents or upload final logs to S3', tip: 'Run cleanup or bootstrap tasks before state changes.' },
+          { term: 'ELB Deregistration Delay', def: 'Stops new traffic to a draining EC2 while allowing existing in-flight HTTP requests to finish cleanly', tip: 'Formerly called Connection Draining.' },
+          { term: 'AWS Application Migration Service (MGN)', def: 'Continuous block-level lift-and-shift (Rehost) replication of physical/VMware servers to EC2 with minimal cutover', tip: 'Primary Rehost server migration tool.' },
+          { term: 'AWS DMS + SCT', def: 'Heterogeneous database move (Oracle -> Aurora Postgres): one tool converts table schemas while the other streams CDC rows', tip: 'Homogeneous migration needs DMS alone; heterogeneous needs SCT + DMS.' }
+        ]
+      },
+      sec_obs: {
+        id: 'sec_obs', name: 'IAM, KMS, Security & Observability', weight: 'DOMAIN 1 (30%)',
+        pairs: [
+          { term: 'IAM Explicit DENY', def: 'Always overrides every Allow across Identity policies, Resource policies, Permission Boundaries, and SCPs', tip: 'Explicit Deny > Explicit Allow > Implicit Deny.' },
+          { term: 'Cross-Account Role + ExternalId', def: 'Issues temporary STS credentials to a 3rd-party partner organization while preventing the confused deputy attack', tip: 'Never create permanent IAM Users for partners.' },
+          { term: 'SSM SecureString Dual Perms', def: 'EC2 reading an encrypted Parameter Store value requires BOTH GetParameter AND kms:Decrypt permissions', tip: 'Missing kms:Decrypt is a classic exam AccessDenied trap!' },
+          { term: 'Cognito User vs. Identity Pools', def: 'First: app sign-up & JWT login for API GW | Second: exchanges tokens for temporary IAM creds to hit S3/DynamoDB', tip: 'User Pool = Authentication; Identity Pool = AWS Authorization.' },
+          { term: 'GuardDuty vs. Inspector vs. Macie', def: 'First: ML threat logs | Second: EC2/ECR/Lambda CVE scans | Third: ML PII discovery in S3 buckets', tip: 'Aggregate all three into AWS Security Hub.' },
+          { term: 'Amazon Detective', def: 'Visualizes security behavior graphs to investigate and pinpoint the root cause of GuardDuty/Hub findings', tip: 'Investigation & root-cause analysis.' },
+          { term: 'CloudTrail Log File Validation', def: 'Generates SHA-256 hash digests so auditors can cryptographically prove API audit trails were never tampered with', tip: 'Combine with S3 Object Lock Compliance Mode.' },
+          { term: 'AWS Config Auto-Remediation', def: 'Automatically fixes non-compliant resources (e.g., public S3 or open port 22) via Systems Manager Automation', tip: 'Detects AND remediates configuration drift.' },
+          { term: 'AWS X-Ray', def: 'End-to-end distributed tracing service map pinpointing latency bottlenecks across API GW, Lambda, and ECS', tip: 'Trace slow microservice hops.' },
+          { term: 'Amazon Managed Service for Prometheus & Managed Grafana', def: 'Serverless CNCF open-source time-series metrics ingestion paired with rich multi-source operational visualization dashboards', tip: 'Standard open-source Kubernetes/EKS observability stack.' },
+          { term: 'AWS CloudHSM vs. KMS CMK', def: 'First: dedicated single-tenant FIPS 140-2 Level 3 hardware | Second: multi-tenant managed encryption keys', tip: 'Single-tenant dedicated HSM always means CloudHSM.' },
+          { term: 'License Manager & Cost Anomaly', def: 'First tracks/enforces BYOL software limits | Second uses ML to alert on sudden unexpected billing spikes', tip: 'Both are zero-ops governance guardrails.' }
+        ]
+      },
+      traps: {
+        id: 'traps', name: 'Look-Alike Trap Killers', weight: 'PICK X NOT Y',
+        pairs: [
+          { term: 'Aurora Backtrack (NOT Snapshot)', def: 'Rewinds a MySQL-compatible cluster IN PLACE within seconds after an accidental DELETE without cloning a new DB', tip: 'Fast Cloning creates a copy-on-write staging cluster instead.' },
+          { term: 'Provisioned (NOT Reserved) Conc.', def: 'Eliminates Lambda cold starts by keeping runtimes pre-warmed (the other setting only caps max concurrency!)', tip: 'Top Lambda exam distractor.' },
+          { term: 'Redis Sessions (NOT Sticky)', def: 'Externalizes stateless EC2 shopping carts into an in-memory store so Auto Scaling scale-in never wipes logins', tip: 'ALB Sticky Sessions still lose state when an EC2 terminates!' },
+          { term: 'Scheduled (NOT Target) Scaling', def: 'Pre-warms EC2 capacity BEFORE predictable calendar spikes (1st of month, Monday 8 AM) with zero lag', tip: 'Reactive scaling always lags sudden known bursts.' },
+          { term: 'Object Lock Compliance (NOT MFA)', def: 'Blocks even the AWS root user from deleting WORM SEC 17a-4 files (Delete-token protection still allows root removal!)', tip: 'Strict regulatory WORM = Compliance Mode.' },
+          { term: 'PrivateLink (NOT VPC Peering)', def: 'Privately exposes a service across 50 customer networks even when IPv4 CIDRs overlap (direct mesh fails on overlap!)', tip: 'Backed by NLB + VPC Endpoint Service.' },
+          { term: 'FSx Windows (NOT Amazon EFS)', def: 'Provides native SMB shares, NTFS ACLs, Active Directory, and DFSR (the Linux NFS alternative cannot support AD/NTFS!)', tip: 'Windows SMB = FSx; Linux NFS = EFS.' },
+          { term: 'Secrets Manager (NOT Param Store)', def: 'Provides built-in automated RDS/Aurora password rotation (the free config-value tier lacks native auto-rotate)', tip: 'Pick Parameter Store Standard for free non-rotating config.' },
+          { term: 'Instance Scheduler (NOT RIs)', def: 'Automatically stops non-prod dev/QA EC2 & RDS nights and weekends to eliminate 65%+ idle waste', tip: 'Never buy RIs for idle non-prod servers.' },
+          { term: 'SNS + SQS (NOT Single SQS)', def: 'Fans out 1 event to 3 independent microservices durably (one standalone queue delivers each message to just 1 worker!)', tip: 'Fan-out = SNS topic -> multiple SQS queues.' },
+          { term: 'Gateway EP (NOT Interface EP)', def: 'FREE zero-cost private VPC path to S3 and DynamoDB (ENI-based endpoints charge hourly + per-GB!)', tip: 'Interface Endpoints are for SQS, KMS, Secrets Manager, SSM.' },
+          { term: 'EBS gp3 (NOT io2)', def: 'Live zero-downtime upgrade from legacy gp2 cutting cost 20% and decoupling IOPS up to 16,000 IOPS', tip: 'Pick io2 only for >16k/64k IOPS or Multi-Attach.' }
+        ]
+      },
+      troubleshoot: {
+        id: 'troubleshoot', name: 'Symptom -> Instant Arch Fix', weight: 'SCENARIOS',
+        pairs: [
+          { term: 'Lambda "Too Many Connections" RDS', def: 'Insert a managed serverless session pooler between bursty functions and Aurora/MySQL to multiplex DB traffic cleanly', tip: 'Prevents DB connection exhaustion during spikes.' },
+          { term: 'AZ Outage Kills Private Egress', def: 'Deploy 1 NAT Gateway per Availability Zone in public subnets with zone-local route tables', tip: 'Single NAT Gateway is an AZ single point of failure.' },
+          { term: 'SQS Job Processed Twice', def: 'Raise the queue Visibility Timeout higher than worker runtime (default is only 30 seconds before message reappears)', tip: 'Switching to FIFO alone does not fix short Visibility Timeout.' },
+          { term: 'Huge Bill From Empty SQS Polls', def: 'Enable WaitTimeSeconds up to 20s on queue consumers to halt millions of blank ReceiveMessage requests', tip: 'Instant SQS cost reduction.' },
+          { term: 'Slow EC2 Boot Killed by ALB', def: 'Increase the Auto Scaling Group Health Check Grace Period so initialization completes first', tip: 'Never disable ELB health checks.' },
+          { term: 'Users Bypass CloudFront to S3', def: 'Enable Block Public Access + Origin Access Control (OAC) + a scoped bucket policy restricting direct origin URLs', tip: 'Direct S3 URLs return 403 Forbidden.' },
+          { term: 'Need to Encrypt Live Unencrypted RDS', def: 'Take DB Snapshot -> Copy Snapshot with KMS cipher enabled -> Restore into a new protected relational instance', tip: 'In-place encryption toggle is impossible.' },
+          { term: 'S3 CRR Rule Fails to Create', def: 'Enable bucket Versioning on BOTH the source and destination buckets before configuring cross-Region copy', tip: 'Missing destination versioning is the #1 CRR error.' },
+          { term: 'High NAT GW Bill Reading S3', def: 'Create a FREE Gateway VPC Endpoint for object storage and add its entry to private subnet route tables', tip: 'Cuts NAT per-GB data processing to $0.' },
+          { term: 'Block 1 Malicious IP Immediately', def: 'Add a low-numbered inbound DENY rule for that /32 host address inside the subnet Network ACL (NACL)', tip: 'Security Groups are allow-only.' }
+        ]
+      },
+      app_core: {
+        id: 'app_core', name: 'Appendix Core: Kafka, GraphQL & Cost', weight: '100% SAA',
+        pairs: [
+          { term: 'Amazon MSK (Managed Kafka)', def: 'Fully hosted Apache event-streaming broker clusters eliminating ZooKeeper and node patching overhead', tip: 'Lift-and-shift Kafka = Amazon MSK (not Kinesis).' },
+          { term: 'Amazon OpenSearch Service', def: 'Managed full-text search, log analytics, and interactive Kibana-style dashboards (successor to Elasticsearch)', tip: 'Ideal for interactive search and log visualization.' },
+          { term: 'AWS AppSync', def: 'Serverless managed GraphQL API with real-time WebSocket subscriptions and offline mobile data sync', tip: 'GraphQL + offline mobile sync = AWS AppSync.' },
+          { term: 'Amazon Neptune', def: 'Fully managed Graph database (Gremlin/SPARQL) built for social networks, recommendations, and fraud rings', tip: 'Connected multi-hop relationships = Neptune.' },
+          { term: 'Amazon Keyspaces (Cassandra)', def: 'Serverless wide-column CQL-compatible database scaling seamlessly at single-digit millisecond latency', tip: 'Migrate Cassandra without managing nodes.' },
+          { term: 'Amazon QLDB (Ledger DB)', def: 'Immutable, cryptographically verifiable journal database (legacy appendix item; modern apps use S3 Object Lock/Aurora)', tip: 'Cryptographically verifiable transaction log.' },
+          { term: 'AWS Storage Gateway', def: 'Hybrid bridge giving on-premises apps low-latency local cached access backed durably by Amazon S3 (File/Volume/Tape)', tip: 'On-prem local S3 cache = Storage Gateway.' },
+          { term: 'AWS Snow Family', def: 'Rugged offline physical edge and transfer devices (Snowcone, Snowball Edge 80 TB) when internet links are too slow', tip: 'Ship tens of TB offline without saturating WAN.' },
+          { term: 'AWS Certificate Manager (ACM)', def: 'Provisions, deploys, and automatically renews FREE public SSL/TLS HTTPS credentials on ALB and CloudFront', tip: 'Zero manual certificate expiration outages.' },
+          { term: 'AWS IAM Identity Center (SSO)', def: 'Centralized workforce single sign-on across AWS Organizations accounts and SAML/OIDC business applications', tip: 'Internal employees = IAM Identity Center; external app users = Cognito.' },
+          { term: 'AWS CloudFormation', def: 'Declarative JSON/YAML Infrastructure as Code (IaC) with StackSets for multi-account and multi-Region rollouts', tip: 'Repeatable, version-controlled infrastructure.' },
+          { term: 'AWS Service Catalog', def: 'Publishes curated IT-approved portfolios of compliant CloudFormation products for internal developer self-deployment', tip: 'Governed internal stacks (not public AWS Marketplace).' },
+          { term: 'AWS Artifact & Audit Manager', def: 'First downloads SOC/PCI/ISO reports & HIPAA BAA | Second continuously automates compliance evidence collection', tip: 'Compliance paperwork vs continuous audit evidence.' },
+          { term: 'AWS Budgets & Cost Explorer', def: 'First sends automated spend/usage threshold alerts | Second visualizes 13-mo billing history & 12-mo forecasts', tip: 'Threshold alerts = Budgets; visual trends = Cost Explorer.' },
+          { term: 'AWS Cost and Usage Report (CUR)', def: 'Most comprehensive hourly/daily line-item billing dataset delivered to S3 for Athena and QuickSight queries', tip: 'Deepest billing granularity in AWS.' },
+          { term: 'Compute Optimizer & Trusted Advisor', def: 'First uses ML to right-size EC2/EBS/Lambda | Second runs 5-pillar AWS best-practice checks', tip: 'Full Trusted Advisor checks require Business Support or higher.' },
+          { term: 'Polly, Transcribe & Forecast', def: 'First: Text-to-Speech | Second: Speech-to-Text | Third: ML time-series demand prediction', tip: 'Polly talks; Transcribe writes audio down.' },
+          { term: 'Elastic Beanstalk & AWS Amplify', def: 'First: PaaS web deploy keeping EC2 control | Second: rapid full-stack web & mobile frontend hosting', tip: 'Upload code PaaS vs full-stack mobile/web CI hosting.' }
+        ]
+      },
+      app_niche: {
+        id: 'app_niche', name: 'Appendix Edge, Media & Specialty', weight: '100% SAA',
+        pairs: [
+          { term: 'AWS Application Discovery Service', def: 'Inventories on-premises server specs, utilization, and network dependencies to plan AWS migrations', tip: 'Run discovery before right-sizing migration targets.' },
+          { term: 'AWS Migration Hub', def: 'Single unified dashboard tracking server and database move progress across AWS MGN, DMS, DataSync, and Snow', tip: 'Central multi-tool migration tracker.' },
+          { term: 'AWS Data Exchange', def: 'Marketplace to discover, subscribe to, and ingest licensed third-party datasets directly into Amazon S3', tip: 'Managed 3rd-party data subscriptions.' },
+          { term: 'AWS Data Pipeline', def: 'Legacy scheduled ETL movement workflow tool across AWS/on-prem (modern replacements: AWS Glue / Step Functions)', tip: 'Older scheduled ETL orchestrator.' },
+          { term: 'VMware Cloud on AWS', def: 'Runs native vSphere/vSAN/NSX hypervisors on dedicated AWS bare-metal for fast Relocate moves with zero rewrite', tip: 'Keep existing VMware tooling on AWS hardware.' },
+          { term: 'Amazon ECS Anywhere', def: 'Runs AWS-native container tasks on your own existing on-premises servers or VMs managed via SSM', tip: 'Hybrid ECS without purchasing AWS Outposts.' },
+          { term: 'Amazon EKS Distro', def: 'Open-source Kubernetes distribution packaged by AWS so teams can run identical clusters anywhere', tip: 'Same Kubernetes build used by Amazon EKS.' },
+          { term: 'AWS Serverless Application Repository', def: 'Managed catalog to publish, share, and deploy reusable AWS SAM and Lambda blueprint templates', tip: 'Reusable serverless app blueprints.' },
+          { term: 'AWS Device Farm', def: 'Tests mobile and web apps against real cloud-hosted physical iOS and Android handsets in parallel', tip: 'Real device QA without maintaining phone labs.' },
+          { term: 'AWS Proton', def: 'Platform-engineering service standardizing self-service container and serverless infrastructure + CI/CD templates', tip: 'Self-service microservice scaffolding.' },
+          { term: 'AWS Well-Architected Tool', def: 'Free self-service console review grading cloud workloads against all 6 official AWS design pillars', tip: 'Produces actionable high-risk issue improvement plans.' },
+          { term: 'AWS Health Dashboard & Console', def: 'First delivers personalized account outage/maintenance alerts | Second is the browser-based AWS management UI', tip: 'Proactive account-specific operational notifications.' },
+          { term: 'Amazon Kinesis Video Streams', def: 'Securely ingests live camera and IoT media feeds into AWS for playback, storage, and Rekognition ML', tip: 'Live video ingestion (not Kinesis Data Streams).' },
+          { term: 'Amazon Elastic Transcoder', def: 'Legacy cloud media converter turning S3 clips into multi-device formats (modern replacement: Elemental MediaConvert)', tip: 'Convert video bitrates/formats in S3.' }
+        ]
+      },
+      terms_net: {
+        id: 'terms_net', name: 'Exam Terms: Networking & Protocols', weight: 'TERMS',
+        pairs: [
+          { term: 'CIDR Block (/16, /24, /28)', def: 'IPv4 subnet-mask range notation; AWS VPCs span 65,536 addresses down to 11 usable host addresses after 5 reserved', tip: 'Smaller slash number = more IP addresses.' },
+          { term: '0.0.0.0/0 vs. ::/0', def: 'Default catch-all route matching ALL IPv4 destinations versus ALL IPv6 destinations in VPC Route Tables', tip: 'IPv6 private outbound routes ::/0 to Egress-Only IGW.' },
+          { term: 'BGP (Border Gateway Protocol)', def: 'Dynamic autonomous-system routing standard exchanging prefixes automatically over Direct Connect and Site-to-Site VPN', tip: 'Enables automatic DX-to-VPN failover.' },
+          { term: 'X-Forwarded-For Header', def: 'HTTP metadata field injected by ALB and CloudFront preserving the original client IP for backend web servers', tip: 'NLB uses Proxy Protocol v2 or preserves client IP natively.' },
+          { term: 'SNI (Server Name Indication)', def: 'TLS extension letting a single ALB, NLB, or CloudFront distribution host multiple SSL/TLS domain certificates', tip: 'One load balancer can securely serve dozens of HTTPS domains.' },
+          { term: 'Cross-Zone Load Balancing', def: 'Distributes ELB traffic evenly across healthy targets in ALL AZs (free on ALB; optional per-GB fee on NLB)', tip: 'Prevents uneven load when AZ target counts differ.' },
+          { term: 'Managed Prefix Lists', def: 'Reusable named set of CIDR blocks referenced cleanly inside Security Groups and VPC Route Tables', tip: 'Simplifies managing dozens of partner or CloudFront IP ranges.' },
+          { term: 'Jumbo Frames (MTU 9001)', def: 'Large 9,001-byte Ethernet packets inside a VPC/Placement Group boosting throughput and cutting CPU overhead', tip: 'Standard internet MTU is 1,500 bytes.' },
+          { term: 'IPSec VPN', def: 'Network-layer cryptographic suite encrypting Site-to-Site internet tunnels between customer routers and AWS', tip: 'Pair IPSec VPN over Direct Connect for end-to-end private encryption.' },
+          { term: 'mTLS (Mutual TLS)', def: 'Two-way certificate authentication where BOTH client and server verify X.509 certificates (supported on ALB & API GW)', tip: 'Common in B2B financial and IoT security.' },
+          { term: 'Anycast IP', def: 'Single static address advertised from multiple global Edge PoPs so users hit the nearest location (Global Accelerator)', tip: 'Instant failover with zero DNS TTL wait.' },
+          { term: 'GENEVE (UDP Port 6081)', def: 'Encapsulation protocol used by AWS Gateway Load Balancer to tunnel raw packets to inline 3rd-party firewalls', tip: 'Transparent Layer 3 bump-in-the-wire inspection.' },
+          { term: 'Split-Horizon DNS', def: 'Same domain name resolves to private RFC 1918 IPs inside a VPC (Private Hosted Zone) and public IPs externally', tip: 'Implemented with matching Public & Private Route 53 Hosted Zones.' },
+          { term: 'Stateful vs. Stateless Firewall', def: 'First (Security Groups) auto-allows return packets | Second (NACLs) evaluates inbound AND outbound rules separately', tip: 'NACLs require ephemeral return ports 1024-65535.' }
+        ]
+      },
+      terms_resilience: {
+        id: 'terms_resilience', name: 'Exam Terms: Resilience, Scaling & 7 Rs', weight: 'TERMS',
+        pairs: [
+          { term: 'RPO vs. RTO', def: 'First: max acceptable data-loss window (backup cadence) | Second: max acceptable downtime to restore service', tip: 'Lower RPO/RTO = higher DR architecture cost.' },
+          { term: 'Horizontal vs. Vertical Scaling', def: 'First adds more stateless nodes across AZs | Second resizes to a bigger EC2/RDS instance class with more CPU/RAM', tip: 'Horizontal scaling removes single points of failure.' },
+          { term: 'Idempotency', def: 'Design property guaranteeing retrying the same API/SQS request multiple times produces the exact same result once', tip: 'Crucial with SQS Standard at-least-once delivery.' },
+          { term: 'Exponential Backoff & Jitter', def: 'Retry algorithm doubling wait intervals plus random variance to prevent thundering-herd API throttling storms', tip: 'Built into AWS SDKs by default.' },
+          { term: 'Eventual vs. Strong Consistency', def: 'First may briefly return stale replicas after a write | Second guarantees immediately reading the latest write', tip: 'Amazon S3 provides strong read-after-write consistency for all operations.' },
+          { term: 'Blue/Green vs. Canary Deploy', def: 'First swaps 100% traffic to a full parallel stack | Second shifts a small slice (e.g., 10%) first to verify health', tip: 'Both enable rapid rollback via Route 53 Weighted or CodeDeploy.' },
+          { term: 'Golden AMI & Immutable Infra', def: 'Pre-baked patched AMIs launched fresh on every release instead of patching live running EC2 servers in place', tip: 'Eliminates configuration drift and speeds Auto Scaling boot.' },
+          { term: 'Loose vs. Tight Coupling', def: 'First buffers tiers with SQS/SNS/EventBridge/ELB so one slow worker never crashes upstream callers; second chains them directly', tip: 'Core Domain 2 resilience principle.' },
+          { term: 'Blast Radius & Cell-Based Arch', def: 'Isolating workloads across accounts, Regions, AZs, or independent cells to limit maximum outage impact', tip: 'Multi-account isolation shrinks security and failure blast radius.' },
+          { term: 'Active-Active vs. Active-Passive', def: 'First serves live traffic from multiple Regions simultaneously | Second keeps DR standby via Failover DNS', tip: 'Active-Active gives near-zero RTO at highest cost.' },
+          { term: 'Stateless vs. Stateful Workload', def: 'First stores zero local session data on EC2 (externalized to Redis/DynamoDB) so Auto Scaling can replace any node safely', tip: 'Never rely on local disk or Sticky Sessions for stateless apps.' },
+          { term: 'Chaos Engineering / Game Days', def: 'Proactively injecting simulated AZ/server failures to test alarms, runbooks, and automatic recovery before real outages', tip: 'Well-Architected Operational Excellence & Reliability practice.' },
+          { term: 'Fault Tolerance vs. High Availability', def: 'First operates continuously with zero interruption during failure | Second minimizes downtime via rapid automatic failover', tip: 'Fault Tolerance requires active redundancy with zero single points of failure.' },
+          { term: '7 Rs: Rehost, Replatform, Refactor', def: 'Migration spectrum: lift-and-shift as-is | lift-tinker-shift (e.g. RDS) | cloud-native rewrite | SaaS | VMware Relocate', tip: 'Plus Retain (keep on-prem) and Retire (decommission).' }
+        ]
+      },
+      terms_sec_db: {
+        id: 'terms_sec_db', name: 'Exam Terms: Security, DB, Cache & FinOps', weight: 'TERMS',
+        pairs: [
+          { term: 'Envelope Encryption (KMS)', def: 'Fast symmetric Data Key encrypts large payloads locally while a master CMK wraps the tiny Data Key stored alongside data', tip: 'How KMS encrypts multi-GB S3/EBS files without sending data over network.' },
+          { term: 'ABAC vs. RBAC (IAM Tags)', def: 'First grants dynamic access by matching Principal & Resource key-value labels | Second assigns static roles per project', tip: 'Pick ABAC when new teams/projects spin up constantly.' },
+          { term: 'Principle of Least Privilege', def: 'Grant only the exact minimum IAM actions and resources required to perform a task—never wildcard AdminAccess', tip: 'Verify with IAM Access Analyzer policy generation.' },
+          { term: 'Defense in Depth', def: 'Layering independent controls (Edge WAF/Shield -> NACL -> Security Group -> IAM -> KMS encryption) at every tier', tip: 'No single control failure exposes customer data.' },
+          { term: 'SAML 2.0 vs. OIDC vs. JWT', def: 'First: enterprise AD/Okta XML SSO federation | Second: modern OAuth2 mobile/web login | Third: signed bearer auth token', tip: 'API Gateway validates Cognito JWT tokens natively.' },
+          { term: 'SQLi & XSS (L7) vs. DDoS (L3/4)', def: 'First two exploit application-layer HTTP payloads (blocked by WAF) | Third floods volumetric network pipes (blocked by Shield)', tip: 'Separate Layer 7 app exploits from Layer 3/4 traffic floods.' },
+          { term: 'OLTP vs. OLAP', def: 'First: fast transactional row reads/writes (RDS, Aurora, DynamoDB) | Second: complex analytical column aggregations (Redshift)', tip: 'Never run heavy BI reporting OLAP scans on prod OLTP primary.' },
+          { term: 'Partition Key & Hot Partition', def: 'DynamoDB hash attribute distributing items across shards; low-cardinality values cause uneven single-shard throttling', tip: 'Choose high-cardinality Partition Keys (e.g., user_id/order_id).' },
+          { term: 'DynamoDB GSI vs. LSI', def: 'First: alternate hash key, added/deleted anytime, eventual reads | Second: same hash key, created ONLY at table birth, strong reads', tip: 'Forgot an index after table creation? Only GSI can be added later!' },
+          { term: 'DynamoDB RCU / WCU & TTL', def: 'First two measure provisioned read/write throughput units | Third provides FREE automatic background item expiration', tip: 'Use TTL to purge expired sessions at zero WCU cost.' },
+          { term: 'Lazy Loading vs. Write-Through', def: 'First (Cache-Aside) populates cache only on miss (risks stale) | Second updates cache on every DB commit (fresh, higher latency)', tip: 'Combine Lazy Loading + TTL for optimal ElastiCache hit ratio.' },
+          { term: 'POSIX vs. NFS vs. SMB vs. iSCSI', def: 'Four storage protocols: parallel HPC Linux (FSx Lustre) | standard Linux file (EFS) | Windows share (FSx) | block over IP (Storage GW)', tip: 'Match protocol keyword straight to the AWS storage service.' },
+          { term: 'ACID & Columnar (Parquet / ORC)', def: 'First guarantees atomic/consistent SQL & Iceberg transactions | Second compresses data by field to cut Athena scans up to 90%', tip: 'Always convert raw CSV/JSON to Parquet in Glue.' },
+          { term: 'CapEx vs. OpEx, TCO & FinOps', def: 'Upfront hardware spend vs. variable cloud spend | Full lifecycle cost comparison | Cloud Financial Management & right-sizing', tip: 'Domain 4 cost optimization vocabulary.' }
         ]
       }
     };
 
+    const EXAM_CATEGORIES = [
+      { id: 'ALL', title: 'All 4 Exam Topics', weight: '100%', desc: 'All 17 decks (208 pairs) across every domain', decks: null },
+      { id: 'D1', title: '1. Design Secure Architectures', weight: '30%', desc: 'IAM, KMS, Multi-Account, S3 Security & Crypto Terms', decks: ['sec_obs', 'vpc_multi', 's3_faq', 'terms_sec_db', 'app_core'] },
+      { id: 'D2', title: '2. Design Resilient Architectures', weight: '26%', desc: 'DR, Multi-AZ/Region, Decoupling, Hybrid & Resilience Terms', decks: ['waf_dr', 'decouple_mig', 'hybrid_edge', 'terms_resilience', 'troubleshoot', 'app_niche'] },
+      { id: 'D3', title: '3. Design High-Performing', weight: '24%', desc: 'Lambda, RDS/DynamoDB, Storage, AI/ML, Networking & Limits', decks: ['lambda_dg', 'db_storage', 'ai_analytics', 'terms_net', 'limits', 'app_core'] },
+      { id: 'D4', title: '4. Design Cost-Optimized', weight: '20%', desc: 'Savings Plans, Storage Tiers, Look-Alike Traps, Fixes & FinOps', decks: ['traps', 's3_faq', 'db_storage', 'terms_sec_db', 'troubleshoot', 'app_core'] }
+    ];
+
     const STORAGE_KEY = 'aws_saa_c03_wp_matching_srs_v1';
     const state = {
+      catId: 'ALL',
       deckId: 's3_faq', rounds: [], roundIndex: 0, currentPairs: [], leftItems: [], rightItems: [],
       selectedLeft: null, selectedRight: null, matchedIds: new Set(), attempts: 0, correct: 0, streak: 0,
-      missedThisDeck: new Map(), isMissedDrill: false, focusDue: false, autoNarrate: false, locked: false,
+      missedThisDeck: new Map(), isMissedDrill: false, isCategoryBlitz: false, focusDue: false, autoNarrate: false, reverseMode: false, locked: false,
       srs: loadSrs()
     };
 
@@ -333,35 +579,84 @@
     function speak(txt) { if (window.Narrator && window.Narrator.isSupported()) { window.Narrator.speak(txt, { rate: 1.05 }); return; } if (!('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.rate = 1.05; window.speechSynthesis.speak(u); }
     function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+    function getVisibleDecks() {
+      const cat = EXAM_CATEGORIES.find(c => c.id === state.catId) || EXAM_CATEGORIES[0];
+      if (!cat.decks) return Object.values(DECKS);
+      return cat.decks.map(id => DECKS[id]).filter(Boolean);
+    }
+
+    function getCategoryPairs(catId) {
+      const cat = EXAM_CATEGORIES.find(c => c.id === catId) || EXAM_CATEGORIES[0];
+      const list = cat.decks ? cat.decks.map(id => DECKS[id]).filter(Boolean) : Object.values(DECKS);
+      const seen = new Set();
+      const out = [];
+      list.forEach(d => d.pairs.forEach(p => {
+        if (!seen.has(p.term)) { seen.add(p.term); out.push({ ...p, srcDeck: d.id }); }
+      }));
+      return out;
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('examCatGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      EXAM_CATEGORIES.forEach(cat => {
+        const pairs = getCategoryPairs(cat.id);
+        const deckCount = cat.decks ? cat.decks.length : Object.keys(DECKS).length;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `cat-btn ${state.catId === cat.id ? 'active' : ''}`;
+        b.innerHTML = `
+          <div class="cat-btn-top"><strong>${cat.title}</strong><span class="cat-wt">${cat.weight}</span></div>
+          <small>${deckCount} decks &middot; ${pairs.length} pairs &mdash; ${cat.desc}</small>
+        `;
+        b.onclick = () => {
+          state.catId = cat.id;
+          state.isCategoryBlitz = false;
+          const vis = getVisibleDecks();
+          if (vis.length && !vis.some(d => d.id === state.deckId)) state.deckId = vis[0].id;
+          renderCategories();
+          selectDeck(state.deckId);
+        };
+        grid.appendChild(b);
+      });
+      const playAllBtn = document.getElementById('btnPlayDomainAll');
+      if (playAllBtn) {
+        const activeCat = EXAM_CATEGORIES.find(c => c.id === state.catId) || EXAM_CATEGORIES[0];
+        const cnt = getCategoryPairs(activeCat.id).length;
+        playAllBtn.textContent = state.catId === 'ALL' ? `Play All-Topics Blitz (${cnt} Pairs)` : `Play Combined ${activeCat.id} Blitz (${cnt} Pairs)`;
+      }
+    }
+
     function renderTabs() {
       const c = document.getElementById('domainTabs'); c.innerHTML = '';
-      Object.values(DECKS).forEach(d => {
+      getVisibleDecks().forEach(d => {
         const m = d.pairs.filter(p => getBox(d.id, p.term) === 3).length;
         const pct = Math.round((m / d.pairs.length) * 100);
         const b = document.createElement('button');
-        b.className = `tab-btn ${state.deckId === d.id ? 'active' : ''}`;
+        b.className = `tab-btn ${!state.isCategoryBlitz && state.deckId === d.id ? 'active' : ''}`;
         b.innerHTML = `<div class="tab-top"><span class="tab-label">${d.name}</span><span class="tab-weight">${d.weight}</span></div><div class="tab-meta"><span>${d.pairs.length} pairs</span><span>${pct}% mastered</span></div><div class="tab-progress-bar"><div class="tab-progress-fill" style="width:${pct}%"></div></div>`;
-        b.onclick = () => selectDeck(d.id);
+        b.onclick = () => { state.isCategoryBlitz = false; selectDeck(d.id); };
         c.appendChild(b);
       });
     }
 
     function updateRing() {
-      const pairs = DECKS[state.deckId].pairs;
-      const m = pairs.filter(p => getBox(state.deckId, p.term) === 3).length;
-      const pct = Math.round((m / pairs.length) * 100);
+      const pairs = state.isCategoryBlitz ? getCategoryPairs(state.catId) : DECKS[state.deckId].pairs;
+      const m = pairs.filter(p => getBox(p.srcDeck || state.deckId, p.term) === 3).length;
+      const pct = pairs.length ? Math.round((m / pairs.length) * 100) : 0;
       document.getElementById('ringFill').style.strokeDashoffset = 131.95 * (1 - pct / 100);
       document.getElementById('ringPct').textContent = `${pct}%`;
     }
 
     function selectDeck(deckId, custom = null) {
-      state.deckId = deckId; state.isMissedDrill = Boolean(custom);
+      state.deckId = deckId; state.isMissedDrill = Boolean(custom && !state.isCategoryBlitz);
       let pool = custom ? [...custom] : [...DECKS[deckId].pairs];
       if (!custom && state.focusDue) { const due = pool.filter(p => getBox(deckId, p.term) < 3); if (due.length) pool = due; }
-      const ordered = [...shuffle(pool.filter(p => getBox(deckId, p.term) === 1)), ...shuffle(pool.filter(p => getBox(deckId, p.term) === 2)), ...shuffle(pool.filter(p => getBox(deckId, p.term) === 3))];
+      const ordered = [...shuffle(pool.filter(p => getBox(p.srcDeck || deckId, p.term) === 1)), ...shuffle(pool.filter(p => getBox(p.srcDeck || deckId, p.term) === 2)), ...shuffle(pool.filter(p => getBox(p.srcDeck || deckId, p.term) === 3))];
       state.rounds = []; for (let i = 0; i < ordered.length; i += 6) state.rounds.push(ordered.slice(i, i + 6));
       state.roundIndex = 0; if (!custom) state.missedThisDeck.clear();
-      renderTabs(); updateRing(); loadRound(0);
+      renderCategories(); renderTabs(); updateRing(); loadRound(0);
     }
 
     function loadRound(idx) {
@@ -395,15 +690,21 @@
     function renderBoard() {
       const lc = document.getElementById('leftColumn'), rc = document.getElementById('rightColumn');
       lc.innerHTML = ''; rc.innerHTML = '';
-      document.getElementById('leftCount').textContent = `${state.leftItems.length} terms`;
-      document.getElementById('rightCount').textContent = `${state.rightItems.length} rules`;
+      const lh = document.getElementById('leftHeading'), rh = document.getElementById('rightHeading');
+      if (lh) lh.textContent = state.reverseMode ? 'Exam Scenario / Trigger (Match ->)' : 'Whitepaper / Dev Guide Concept';
+      if (rh) rh.textContent = state.reverseMode ? 'Pick the Right AWS Service / Rule' : 'Exact SAA-C03 Fact / Trade-Off';
+      document.getElementById('leftCount').textContent = state.reverseMode ? `${state.leftItems.length} scenarios` : `${state.leftItems.length} terms`;
+      document.getElementById('rightCount').textContent = state.reverseMode ? `${state.rightItems.length} answers` : `${state.rightItems.length} rules`;
 
       state.leftItems.forEach((it, idx) => {
         const b = document.createElement('button');
         const matched = state.matchedIds.has(it.uid), sel = state.selectedLeft === it.uid;
         b.className = `match-card ${matched ? 'matched' : ''} ${sel ? 'selected' : ''}`;
         b.dataset.side = 'left'; b.dataset.uid = it.uid; b.disabled = matched;
-        b.innerHTML = `<span class="key-tag">${matched ? '✓' : idx + 1}</span><span class="term-text">${it.term}</span><span class="box-dot">B${getBox(state.deckId, it.term)}</span>`;
+        const bodyHtml = state.reverseMode
+          ? `<span class="def-text">${it.def}</span>`
+          : `<span class="term-text">${it.term}</span>`;
+        b.innerHTML = `<span class="key-tag">${matched ? '✓' : idx + 1}</span>${bodyHtml}<span class="box-dot">B${getBox(it.srcDeck || state.deckId, it.term)}</span>`;
         b.onclick = () => select('left', it.uid);
         lc.appendChild(b);
       });
@@ -413,7 +714,10 @@
         const matched = state.matchedIds.has(it.uid), sel = state.selectedRight === it.uid;
         b.className = `match-card ${matched ? 'matched' : ''} ${sel ? 'selected' : ''}`;
         b.dataset.side = 'right'; b.dataset.uid = it.uid; b.disabled = matched;
-        b.innerHTML = `<span class="key-tag">${matched ? '✓' : letters[idx]}</span><span class="def-text">${it.def}</span>`;
+        const bodyHtml = state.reverseMode
+          ? `<span class="term-text">${it.term}</span>`
+          : `<span class="def-text">${it.def}</span>`;
+        b.innerHTML = `<span class="key-tag">${matched ? '✓' : letters[idx]}</span>${bodyHtml}`;
         b.onclick = () => select('right', it.uid);
         rc.appendChild(b);
       });
@@ -430,17 +734,20 @@
     function evaluate(lu, ru) {
       state.attempts++;
       const lp = state.currentPairs.find(p => p.uid === lu);
+      const sDeck = lp.srcDeck || state.deckId;
       if (lu === ru) {
         state.correct++; state.streak++; state.matchedIds.add(lu);
         state.selectedLeft = null; state.selectedRight = null;
-        if (!lp.missed) setBox(state.deckId, lp.term, getBox(state.deckId, lp.term) + 1);
-        setFeedback('match', `Matched! ${lp.term} (Box ${getBox(state.deckId, lp.term)}) — ${lp.tip}`);
+        if (!lp.missed) setBox(sDeck, lp.term, getBox(sDeck, lp.term) + 1);
+        if (window.SonicSFX) window.SonicSFX.play('ring');
+        setFeedback('match', `Matched! ${lp.term} (Box ${getBox(sDeck, lp.term)}) — ${lp.tip}`);
         if (state.autoNarrate) speak(`${lp.term}. ${lp.tip}`);
         renderBoard(); renderTabs(); updateRing(); updateHud();
         if (state.matchedIds.size === state.currentPairs.length) finishRound();
       } else {
         state.streak = 0; state.locked = true; lp.missed = true;
-        setBox(state.deckId, lp.term, 1); state.missedThisDeck.set(lp.term, lp);
+        setBox(sDeck, lp.term, 1); state.missedThisDeck.set(lp.term, lp);
+        if (window.SonicSFX) window.SonicSFX.play('loseRings');
         setFeedback('mismatch', `Mismatch (requeued to Box 1) — Hint for ${lp.term}: ${lp.tip}`);
         if (state.autoNarrate) speak(`Hint for ${lp.term}: ${lp.tip}`);
         renderBoard(); updateRing(); updateHud();
@@ -451,6 +758,7 @@
     }
 
     function finishRound() {
+      if (window.SonicSFX) window.SonicSFX.play('actClear');
       const hasNext = state.roundIndex < state.rounds.length - 1;
       const missedNow = state.currentPairs.filter(p => p.missed);
       if (missedNow.length && hasNext) {
@@ -468,6 +776,19 @@
       document.getElementById('missedBox').innerHTML = mArr.map(m => `<div class="missed-item"><strong>${m.term}:</strong> <span style="color:var(--text-secondary);">${m.def}</span></div>`).join('');
     }
 
+    document.getElementById('btnPlayDomainAll').onclick = () => {
+      state.isCategoryBlitz = true;
+      let pool = getCategoryPairs(state.catId);
+      if (state.focusDue) { const due = pool.filter(p => getBox(p.srcDeck || state.deckId, p.term) < 3); if (due.length) pool = due; }
+      if (window.SonicSFX) window.SonicSFX.play('spindash');
+      selectDeck(state.deckId, pool);
+    };
+    document.getElementById('btnReverse').onclick = (e) => {
+      state.reverseMode = !state.reverseMode;
+      e.target.textContent = `Reverse Mode: ${state.reverseMode ? 'ON (Scenario -> Service)' : 'OFF'}`;
+      e.target.classList.toggle('toggled', state.reverseMode);
+      renderBoard();
+    };
     document.getElementById('btnVoice').onclick = (e) => { state.autoNarrate = !state.autoNarrate; e.target.textContent = `Auto-Narrate: ${state.autoNarrate ? 'ON' : 'OFF'}`; e.target.classList.toggle('toggled', state.autoNarrate); };
     document.getElementById('btnDue').onclick = (e) => { state.focusDue = !state.focusDue; e.target.textContent = `Box 1-2 Only: ${state.focusDue ? 'ON' : 'OFF'}`; e.target.classList.toggle('toggled', state.focusDue); selectDeck(state.deckId); };
     document.getElementById('btnShuffle').onclick = () => selectDeck(state.deckId);

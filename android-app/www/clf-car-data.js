@@ -1,4 +1,4 @@
-// Auto-synced CLF-C02 Car Mode Audio Data (70 Rules, 73 Rubric Objectives, 9 Chapters)
+// Auto-synced CLF-C02 Car Mode Audio Data (82 Rules, 73 Rubric Objectives, 10 Chapters)
 window.CLF_CAR_RULES = [
   {
     "cat": "Cloud Concepts",
@@ -419,6 +419,78 @@ window.CLF_CAR_RULES = [
     "trigger": "Pooled TAMs + less than 30 min vs Dedicated TAM + less than 15 min business-critical SLA",
     "answer": "Enterprise On-Ramp ( less than 30m, pooled) vs Enterprise ( less than 15m, dedicated TAM)",
     "trap": "Business Support (no TAM, no Concierge)"
+  },
+  {
+    "cat": "Compute & Deploy",
+    "trigger": "Fully managed front door for REST / HTTP / WebSocket APIs with throttling and auth",
+    "answer": "Amazon API Gateway",
+    "trap": "Application Load Balancer (no API keys/usage plans/throttling)"
+  },
+  {
+    "cat": "Compute & Deploy",
+    "trigger": "Deploy a containerized web app directly from GitHub/ECR with zero cluster ops",
+    "answer": "AWS App Runner",
+    "trap": "Amazon EKS (requires managing Kubernetes clusters)"
+  },
+  {
+    "cat": "Compute & Deploy",
+    "trigger": "Automate CI/CD release pipeline (Source to Build to Deploy)",
+    "answer": "AWS CodePipeline + CodeBuild (build/test) + CodeDeploy (rollout)",
+    "trap": "AWS CloudFormation (provisions infrastructure, not CI/CD builds)"
+  },
+  {
+    "cat": "Compute & Deploy",
+    "trigger": "Distributed tracing across microservices to pinpoint end-to-end latency bottlenecks",
+    "answer": "AWS X-Ray",
+    "trap": "Amazon CloudWatch (metrics/logs) or AWS CloudTrail (API audit)"
+  },
+  {
+    "cat": "Compute & Deploy",
+    "trigger": "Roll out feature flags and runtime config safely without redeploying code",
+    "answer": "AWS AppConfig (Systems Manager)",
+    "trap": "AWS CodeDeploy (redeploys app binaries)"
+  },
+  {
+    "cat": "Compute & Deploy",
+    "trigger": "Test mobile and web apps on real physical iOS and Android devices in AWS",
+    "answer": "AWS Device Farm",
+    "trap": "AWS Amplify (hosting/backend) or EC2"
+  },
+  {
+    "cat": "Security & IAM",
+    "trigger": "Fastest way to set up a governed multi-account Landing Zone with guardrails",
+    "answer": "AWS Control Tower (built on top of AWS Organizations)",
+    "trap": "Manually configuring accounts without Control Tower"
+  },
+  {
+    "cat": "Security & IAM",
+    "trigger": "Share VPC subnets, Transit Gateways, or licenses across accounts without duplicating",
+    "answer": "AWS Resource Access Manager (AWS RAM)",
+    "trap": "VPC Peering or copying resources into each account"
+  },
+  {
+    "cat": "Security & IAM",
+    "trigger": "Curated self-service IT-approved CloudFormation portfolios vs BYOL license tracking",
+    "answer": "AWS Service Catalog (approved stacks) | AWS License Manager (licenses)",
+    "trap": "AWS Marketplace (3rd-party public software store)"
+  },
+  {
+    "cat": "Security & IAM",
+    "trigger": "Managed Microsoft Active Directory in AWS for Windows domain join",
+    "answer": "AWS Directory Service (Managed Microsoft AD)",
+    "trap": "Amazon Cognito (external consumer logins)"
+  },
+  {
+    "cat": "Storage & S3",
+    "trigger": "Inventory on-prem servers | Track all migrations | Continuous DR replication",
+    "answer": "Application Discovery Service | Migration Hub | Elastic Disaster Recovery (DRS)",
+    "trap": "AWS DMS (databases only, not full server DR)"
+  },
+  {
+    "cat": "Databases & AI",
+    "trigger": "Durable Redis DB | IoT time-series DB | Real-time payment fraud ML | Custom reseller bills",
+    "answer": "MemoryDB | Timestream | Fraud Detector | AWS Billing Conductor",
+    "trap": "ElastiCache (volatile cache) or Cost Explorer (standard billing)"
   }
 ];
 window.CLF_CAR_SKILLS = [
@@ -1309,6 +1381,46 @@ window.CLF_CAR_CHAPTERS = [
           "AWS Trusted Advisor (5 Pillars): Automated inspection across Cost Optimization, Performance, Security, Fault Tolerance, and Service Limits (7 free core checks on Basic/Dev; FULL checks require Business or higher).",
           "AWS re:Post and Knowledge Center: Community Q and A forum and official AWS troubleshooting articles.",
           "AWS Professional Services vs APN vs Marketplace: AWS Professional Services = AWS own global consultants; AWS Partner Network (APN) = vetted third-party consulting/tech partners; AWS Marketplace = digital catalog to buy/deploy third-party software billed directly on your AWS invoice."
+        ]
+      }
+    ]
+  },
+  {
+    "num": 10,
+    "id": "cicd_governance_specialty",
+    "title": "API Gateway, CI/CD, Governance & Specialty Services",
+    "domain": "All 4 Official Domains · Complete Appendix Closure",
+    "trap": "Don't confuse AWS Organizations (account grouping + SCPs + Consolidated Billing) with AWS Control Tower (turnkey Landing Zone built ON TOP of Organizations). Don't confuse AWS X-Ray (distributed trace latency across microservices) with CloudWatch (metrics/logs) or CloudTrail (API WHO audit).",
+    "sections": [
+      {
+        "heading": "API Management, Containers & Developer CI/CD Suite",
+        "bullets": [
+          "Amazon API Gateway: Fully managed serverless front door to create, publish, throttle, secure, and monitor REST, HTTP, and WebSocket APIs at any scale (often fronts AWS Lambda).",
+          "AWS App Runner: Fastest serverless way to deploy containerized web apps and APIs directly from source code or Amazon ECR with automatic HTTPS and scaling — zero cluster management.",
+          "AWS CodePipeline: Fully managed Continuous Integration / Continuous Delivery (CI/CD) orchestrator automating build, test, and deploy release stages.",
+          "AWS CodeBuild and AWS CodeDeploy: CodeBuild compiles source code and runs unit tests serverlessly; CodeDeploy automates zero-downtime code deployments to EC2, Lambda, ECS, or on-premises servers; CodeCommit is managed Git source control.",
+          "AWS X-Ray: Distributed request tracing to visualize microservices maps and pinpoint latency bottlenecks across Lambda, API Gateway, and EC2.",
+          "AWS AppConfig and AWS Device Farm: AppConfig (part of Systems Manager) safely rolls out feature flags and runtime app configuration without redeploying code; Device Farm tests mobile and web apps on real cloud-hosted iOS/Android devices."
+        ]
+      },
+      {
+        "heading": "Multi-Account Governance, Directory & Billing Control",
+        "bullets": [
+          "AWS Control Tower: Fastest way to set up and govern a secure, multi-account AWS Landing Zone with pre-packaged guardrails built on top of AWS Organizations.",
+          "AWS Resource Access Manager (RAM): Securely share AWS resources (like VPC subnets, Transit Gateways, Route 53 Resolver rules, and License configurations) across accounts without duplicating them.",
+          "AWS Service Catalog: Create and govern curated portfolios of IT-approved CloudFormation infrastructure products so teams launch only compliant self-service stacks.",
+          "AWS License Manager: Centrally track, manage, and enforce third-party software licenses (Windows Server, SQL Server, Oracle, SAP) across AWS and on-premises.",
+          "AWS Directory Service: Managed Microsoft Active Directory (AWS Managed Microsoft AD, AD Connector, Simple AD) for joining EC2/WorkSpaces/FSx to Windows domains.",
+          "AWS Billing Conductor: Customize billing rates, pro-forma invoices, and cost-visibility groups for internal chargebacks or MSP reseller customers."
+        ]
+      },
+      {
+        "heading": "Migration Trackers, Disaster Recovery & Specialized Data/AI",
+        "bullets": [
+          "AWS Migration Hub and Application Discovery Service: Application Discovery Service inventories on-premises servers, specs, and dependencies; Migration Hub provides a single dashboard tracking migration progress across MGN, DMS, and Snow.",
+          "AWS Elastic Disaster Recovery (AWS DRS): Minimizes downtime and data loss via continuous block-level replication from on-premises or cloud servers to AWS for fast RPO/RTO failover.",
+          "Amazon MemoryDB and Amazon Timestream: MemoryDB is a durable, Redis-compatible in-memory database (unlike volatile caches); Timestream is a serverless time-series database built for IoT sensors and DevOps telemetry.",
+          "Amazon Fraud Detector: Managed ML service that identifies potentially fraudulent online activity (fake account sign-ups, stolen credit card transactions) in milliseconds."
         ]
       }
     ]

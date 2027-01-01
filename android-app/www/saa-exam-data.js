@@ -1,4 +1,4 @@
-// Auto-compiled AWS SAA-C03 Practice Exams 01-04 (260 Clean Task-Aligned Questions)
+// Auto-compiled AWS SAA-C03 Practice Exams 01-05 (325 Clean Task-Aligned Questions)
 window.SAA_TASKS = {
   "T1.1": "Task 1.1: Design secure access to AWS resources",
   "T1.2": "Task 1.2: Design secure workloads and applications",
@@ -7380,6 +7380,1849 @@ window.SAA_EXAMS = {
           "B"
         ],
         "rationale": "**AWS Cost Anomaly Detection** uses ML to automatically spot unusual spend spikes across AWS Organizations and alert via SNS/email with no static thresholds."
+      }
+    ]
+  },
+  "saa05": {
+    "id": "saa05",
+    "title": "SAA-C03 Practice Exam 05 (Instant Review Mastery)",
+    "subtitle": "65 Fresh Multi-Service Scenarios - 130 Min - All 14 Tasks (T1.1-T4.4) & Top Exam Traps",
+    "durationMinutes": 130,
+    "questions": [
+      {
+        "id": 1,
+        "domain": "D1",
+        "task": "T1.1",
+        "prompt": "A company runs EC2 instances inside private subnets that download 40 TB/month of datasets from Amazon S3 in the same Region. Traffic currently routes through a NAT Gateway, creating high monthly data-processing costs. Security requires S3 traffic to stay off the public internet and only allow access from this VPC. Which solution meets these requirements at the LOWEST cost?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Create an Interface VPC Endpoint for Amazon S3 and update EC2 Security Groups."
+          },
+          {
+            "key": "B",
+            "text": "Create a Gateway VPC Endpoint for Amazon S3, add its route to the private subnet route tables, and restrict the S3 bucket policy with aws:SourceVpce."
+          },
+          {
+            "key": "C",
+            "text": "Move the EC2 instances to public subnets with Elastic IPs and route through an Internet Gateway."
+          },
+          {
+            "key": "D",
+            "text": "Deploy a self-managed NAT instance on an EC2 c6i.xlarge instance in the public subnet."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Gateway VPC Endpoints** for S3 and DynamoDB are **FREE** (zero hourly or per-GB charges), keep traffic on the private AWS network, and enforce VPC-only bucket access via `aws:SourceVpce`."
+      },
+      {
+        "id": 2,
+        "domain": "D1",
+        "task": "T1.1",
+        "prompt": "An organization manages 60 AWS accounts under AWS Organizations. Compliance dictates that NO accountâ€”not even a member account root userâ€”may disable AWS CloudTrail or launch EC2 instances outside us-east-1 and us-west-2. What should a solutions architect implement?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Create IAM Permission Boundaries and attach them to every IAM user in all 60 accounts."
+          },
+          {
+            "key": "B",
+            "text": "Attach Service Control Policies (SCPs) to the target Organizational Units (OUs) explicitly denying cloudtrail:StopLogging and EC2 actions outside approved Regions."
+          },
+          {
+            "key": "C",
+            "text": "Deploy AWS Config rules in each account to alert Security Hub after unapproved launches."
+          },
+          {
+            "key": "D",
+            "text": "Attach an S3 Bucket Policy blocking CloudTrail changes in the management account."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Service Control Policies (SCPs)** enforce hard maximum-permission guardrails across OUs and member accountsâ€”including blocking member account root users."
+      },
+      {
+        "id": 3,
+        "domain": "D1",
+        "task": "T1.1",
+        "prompt": "A mobile gaming studio expects 5 million external players to sign up with Apple, Google, or email credentials and upload custom profile avatars directly to their own private Amazon S3 prefix without routing image bytes through backend EC2 servers. Which combination meets this securely with minimal code?",
+        "options": [
+          {
+            "key": "A",
+            "text": "AWS IAM Identity Center with SAML 2.0 federation and long-term IAM Access Keys."
+          },
+          {
+            "key": "B",
+            "text": "Amazon Cognito User Pools for player sign-up/social login paired with Cognito Identity Pools issuing temporary least-privilege IAM credentials scoped to each user prefix in S3."
+          },
+          {
+            "key": "C",
+            "text": "Create an individual IAM User per player and generate temporary STS tokens via Lambda."
+          },
+          {
+            "key": "D",
+            "text": "Make the S3 bucket publicly writable and validate filenames with a nightly AWS Batch job."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Cognito User Pools** handle millions of external players + social login, while **Cognito Identity Pools** vend temporary scoped IAM credentials for direct S3 uploads."
+      },
+      {
+        "id": 4,
+        "domain": "D1",
+        "task": "T1.1",
+        "prompt": "An application running on Amazon EC2 reads an encrypted SecureString database password from AWS Systems Manager Parameter Store encrypted with a Customer Managed Key (CMK) in AWS KMS. The app receives AccessDeniedException despite having ssm:GetParameter attached to its IAM Role. What is missing?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Attach an S3 read-only policy to the EC2 IAM Role."
+          },
+          {
+            "key": "B",
+            "text": "Grant kms:Decrypt permission on the KMS Customer Managed Key to the EC2 IAM Role (in both the IAM policy and KMS Key Policy if cross-account)."
+          },
+          {
+            "key": "C",
+            "text": "Enable Amazon GuardDuty in the same Region."
+          },
+          {
+            "key": "D",
+            "text": "Switch the parameter from SecureString to StringList."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "Reading an encrypted SSM Parameter Store `SecureString` requires **BOTH** `ssm:GetParameter` **AND** `kms:Decrypt` on the encrypting KMS key."
+      },
+      {
+        "id": 5,
+        "domain": "D1",
+        "task": "T1.1",
+        "prompt": "A company wants to eliminate all SSH bastion hosts, close inbound port 22 across every EC2 Security Group, stop distributing .pem keys, and record every administrator shell command to Amazon S3 for auditing. Which solution meets these requirements with the LEAST operational overhead?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Place an Auto Scaling group of hardened SSH bastion hosts behind a Network Load Balancer."
+          },
+          {
+            "key": "B",
+            "text": "Attach an IAM Role with AmazonSSMManagedInstanceCore to EC2 instances, use AWS Systems Manager Session Manager, and enable S3/CloudWatch session logging."
+          },
+          {
+            "key": "C",
+            "text": "Configure AWS Client VPN and require admins to SSH over private IPs."
+          },
+          {
+            "key": "D",
+            "text": "Install a third-party jump box from AWS Marketplace in a DMZ subnet."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**AWS Systems Manager Session Manager** eliminates inbound port 22, bastions, and `.pem` keys entirely while logging every shell session to S3 or CloudWatch Logs."
+      },
+      {
+        "id": 6,
+        "domain": "D1",
+        "task": "T1.1",
+        "prompt": "A cross-account partner needs read-only access to specific objects in your Amazon S3 bucket without you creating permanent IAM Users or sharing access keys. Security also wants to prevent the \"confused deputy\" problem. What should you configure?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Create an IAM Role in your account trusting the partner AWS account with a required ExternalId condition, and grant least-privilege s3:GetObject."
+          },
+          {
+            "key": "B",
+            "text": "Create an IAM User for the partner and email them rotated access keys every 90 days."
+          },
+          {
+            "key": "C",
+            "text": "Set the S3 bucket ACL to AuthenticatedUsers read-only."
+          },
+          {
+            "key": "D",
+            "text": "Create a VPC Peering connection between your VPC and the partner VPC."
+          }
+        ],
+        "answers": [
+          "A"
+        ],
+        "rationale": "Cross-account access always uses an **IAM Role** (temporary STS credentials), and specifying an **`ExternalId`** condition prevents the third-party confused deputy attack."
+      },
+      {
+        "id": 7,
+        "domain": "D1",
+        "task": "T1.2",
+        "prompt": "Users are bypassing an Amazon CloudFront distribution and downloading paid video thumbnails directly from the Amazon S3 origin URL. How should a solutions architect lock down S3 so ONLY CloudFront can fetch objects?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Enable S3 Transfer Acceleration and remove the S3 bucket website endpoint."
+          },
+          {
+            "key": "B",
+            "text": "Block all S3 public access, create a CloudFront Origin Access Control (OAC), and update the S3 Bucket Policy to allow s3:GetObject solely from the CloudFront distribution ARN."
+          },
+          {
+            "key": "C",
+            "text": "Attach a Security Group to the Amazon S3 bucket allowing only CloudFront IP ranges."
+          },
+          {
+            "key": "D",
+            "text": "Move the objects to Amazon S3 One Zone-IA and enable S3 Versioning."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**CloudFront Origin Access Control (OAC)** paired with Block Public Access and a scoped S3 Bucket Policy blocks all direct S3 URL bypasses."
+      },
+      {
+        "id": 8,
+        "domain": "D1",
+        "task": "T1.2",
+        "prompt": "A financial web application behind an Application Load Balancer is experiencing targeted SQL injection attempts and credential-stuffing bot floods from a few rotating IP ranges. The security team wants centralized rule enforcement across 15 AWS accounts in AWS Organizations. Which services should they pair?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Network ACLs and VPC Flow Logs."
+          },
+          {
+            "key": "B",
+            "text": "AWS WAF (managed SQLi and bot-control rules) managed centrally across accounts with AWS Firewall Manager."
+          },
+          {
+            "key": "C",
+            "text": "AWS Shield Standard and Amazon Inspector."
+          },
+          {
+            "key": "D",
+            "text": "Amazon GuardDuty and AWS Artifact."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**AWS WAF** blocks Layer 7 SQLi/bots on ALB/CloudFront, and **AWS Firewall Manager** centrally enforces consistent WAF rules across all AWS Organizations accounts."
+      },
+      {
+        "id": 9,
+        "domain": "D1",
+        "task": "T1.2",
+        "prompt": "A private subnet contains EC2 instances running an IPv6-only microservice that must download software patches from public IPv6 repositories on the internet, while strictly blocking any unsolicited inbound connections from the internet. What should the architect attach to the VPC?",
+        "options": [
+          {
+            "key": "A",
+            "text": "A Managed NAT Gateway in a public subnet."
+          },
+          {
+            "key": "B",
+            "text": "An Egress-Only Internet Gateway with a private subnet IPv6 default route (::/0) pointing to it."
+          },
+          {
+            "key": "C",
+            "text": "A standard Internet Gateway with a Security Group blocking port 80."
+          },
+          {
+            "key": "D",
+            "text": "A Gateway VPC Endpoint."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "NAT Gateways are **IPv4-only**. For private **IPv6** outbound-only internet access, always deploy an **Egress-Only Internet Gateway**."
+      },
+      {
+        "id": 10,
+        "domain": "D1",
+        "task": "T1.2",
+        "prompt": "A compliance officer requires blocking all outbound traffic from private VPC subnets to unauthorized internet domains while permitting outbound HTTPS strictly to *.trustedpartner.com and *.github.com. Security Groups and NACLs cannot filter by domain name. Which AWS service solves this?",
+        "options": [
+          {
+            "key": "A",
+            "text": "AWS WAF attached to the VPC Internet Gateway."
+          },
+          {
+            "key": "B",
+            "text": "AWS Network Firewall (stateful domain list inspection) or Route 53 Resolver DNS Firewall."
+          },
+          {
+            "key": "C",
+            "text": "Amazon GuardDuty with custom threat lists."
+          },
+          {
+            "key": "D",
+            "text": "AWS Shield Advanced."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**AWS Network Firewall** performs stateful FQDN/domain filtering for VPC egress traffic (unlike IP/port-only Security Groups and NACLs)."
+      },
+      {
+        "id": 11,
+        "domain": "D1",
+        "task": "T1.2",
+        "prompt": "A SaaS vendor wants to privately expose an internal REST API hosted in their VPC to 45 external customer VPCs whose IPv4 CIDR blocks overlap with the vendor VPC. Traffic must flow unidirectionally from customer to vendor without exposing the rest of the vendor network. Which service fits BEST?",
+        "options": [
+          {
+            "key": "A",
+            "text": "AWS Transit Gateway connecting all 45 customer VPCs."
+          },
+          {
+            "key": "B",
+            "text": "VPC Peering connections with custom route tables."
+          },
+          {
+            "key": "C",
+            "text": "AWS PrivateLink (Network Load Balancer + VPC Endpoint Service consumed via Interface Endpoints in customer VPCs)."
+          },
+          {
+            "key": "D",
+            "text": "AWS Site-to-Site VPN tunnels to each customer VPC."
+          }
+        ],
+        "answers": [
+          "C"
+        ],
+        "rationale": "**AWS PrivateLink** works seamlessly even with **overlapping CIDRs**, exposes only a single NLB-backed service unidirectionally, and scales to hundreds of consumer VPCs."
+      },
+      {
+        "id": 12,
+        "domain": "D1",
+        "task": "T1.2",
+        "prompt": "A security team notices an EC2 instance inside a VPC is being probed repeatedly by a single external malicious IPv4 address on port 443 and needs to explicitly DENY that IP at the subnet boundary immediately. Which VPC control supports explicit DENY rules?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Add an inbound DENY rule to the EC2 instance Security Group."
+          },
+          {
+            "key": "B",
+            "text": "Add a low-numbered inbound DENY rule for that /32 IP in the subnet Network ACL (NACL)."
+          },
+          {
+            "key": "C",
+            "text": "Disable DNS resolution in the VPC settings."
+          },
+          {
+            "key": "D",
+            "text": "Attach an IAM inline deny policy to the EC2 instance profile."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Security Groups** are allow-only; **Network ACLs (NACLs)** are evaluated in rule-number order at the subnet level and support **explicit DENY** rules."
+      },
+      {
+        "id": 13,
+        "domain": "D1",
+        "task": "T1.2",
+        "prompt": "A company deploys third-party virtual firewall and intrusion prevention appliances (Palo Alto / Fortinet) in a centralized inspection VPC and needs transparent inline Layer 3 inspection that scales horizontally without source-NAT complexity. Which load balancer should they use?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Application Load Balancer (ALB)."
+          },
+          {
+            "key": "B",
+            "text": "Network Load Balancer (NLB)."
+          },
+          {
+            "key": "C",
+            "text": "Gateway Load Balancer (GWLB) using GENEVE encapsulation and GWLB Endpoints."
+          },
+          {
+            "key": "D",
+            "text": "Classic Load Balancer (CLB)."
+          }
+        ],
+        "answers": [
+          "C"
+        ],
+        "rationale": "**Gateway Load Balancer (GWLB)** operates at Layer 3 using GENEVE (port 6081) specifically to deploy, scale, and manage inline third-party virtual security appliances."
+      },
+      {
+        "id": 14,
+        "domain": "D1",
+        "task": "T1.3",
+        "prompt": "A broker-dealer must retain trade confirmation records in Amazon S3 for 7 years under SEC Rule 17a-4 WORM rules so that NO userâ€”including the AWS account root userâ€”can delete or overwrite objects before retention expires. What must be configured?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Enable S3 Versioning and S3 MFA Delete on the bucket."
+          },
+          {
+            "key": "B",
+            "text": "Enable S3 Object Lock in Compliance Mode with a 7-year retention period."
+          },
+          {
+            "key": "C",
+            "text": "Enable S3 Object Lock in Governance Mode and deny s3:DeleteObject in IAM."
+          },
+          {
+            "key": "D",
+            "text": "Encrypt the bucket with SSE-KMS and disable the KMS key."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**S3 Object Lock in Compliance Mode** enforces strict WORM immutability that not even the AWS root user can override (unlike Governance Mode or MFA Delete)."
+      },
+      {
+        "id": 15,
+        "domain": "D1",
+        "task": "T1.3",
+        "prompt": "A legacy unencrypted Amazon RDS for PostgreSQL production database must be encrypted at rest using AWS KMS with minimal data loss. What is the ONLY valid procedure?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Modify the RDS DB instance in the console and toggle Enable Encryption directly in place."
+          },
+          {
+            "key": "B",
+            "text": "Take a DB snapshot, copy the snapshot with KMS encryption enabled, restore a new encrypted RDS instance from the encrypted snapshot, and cut over traffic."
+          },
+          {
+            "key": "C",
+            "text": "Enable SSE-KMS on the underlying EBS volume while RDS is running."
+          },
+          {
+            "key": "D",
+            "text": "Create an encrypted RDS Read Replica directly from the unencrypted primary."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "You cannot encrypt an existing unencrypted RDS instance in placeâ€”you MUST **Snapshot â†’ Copy Snapshot (Encrypted) â†’ Restore new encrypted RDS**."
+      },
+      {
+        "id": 16,
+        "domain": "D1",
+        "task": "T1.3",
+        "prompt": "An audit requires that every S3 object encryption key support annual automatic key rotation, a custom key policy restricting decrypt access to a single IAM role, and full CloudTrail auditing of every key usage. Which S3 encryption option satisfies all requirements?",
+        "options": [
+          {
+            "key": "A",
+            "text": "SSE-S3 (AES-256)."
+          },
+          {
+            "key": "B",
+            "text": "SSE-KMS with a Customer Managed Key (CMK) and automatic key rotation enabled."
+          },
+          {
+            "key": "C",
+            "text": "SSE-KMS with the default AWS Managed Key (aws/s3)."
+          },
+          {
+            "key": "D",
+            "text": "SSE-C (Customer-Provided Keys)."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "Only **SSE-KMS with a Customer Managed Key (CMK)** allows custom key policies, CloudTrail usage auditing, and automatic annual key rotation."
+      },
+      {
+        "id": 17,
+        "domain": "D1",
+        "task": "T1.3",
+        "prompt": "A production web application connects to Amazon Aurora PostgreSQL and must automatically rotate database passwords every 30 days with zero application downtime and zero hardcoded credentials. Which AWS service provides built-in Aurora password rotation?",
+        "options": [
+          {
+            "key": "A",
+            "text": "AWS Systems Manager Parameter Store Standard tier."
+          },
+          {
+            "key": "B",
+            "text": "AWS Secrets Manager with native Lambda-backed automatic rotation."
+          },
+          {
+            "key": "C",
+            "text": "AWS KMS Data Key caching."
+          },
+          {
+            "key": "D",
+            "text": "AWS Certificate Manager (ACM)."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**AWS Secrets Manager** natively integrates with RDS, Aurora, Redshift, and DocumentDB for zero-downtime automatic credential rotation."
+      },
+      {
+        "id": 18,
+        "domain": "D1",
+        "task": "T1.3",
+        "prompt": "A healthcare company stores 200 TB of patient files across dozens of Amazon S3 buckets and needs an automated way to continuously scan buckets for accidentally exposed SSNs and protected health information (PHI), sending alerts into a single security dashboard. Which TWO services should they enable? (Choose TWO)",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon Macie to discover and classify sensitive PII/PHI inside S3."
+          },
+          {
+            "key": "B",
+            "text": "Amazon Inspector to scan S3 objects for PII."
+          },
+          {
+            "key": "C",
+            "text": "AWS Security Hub to aggregate and prioritize security findings in one console."
+          },
+          {
+            "key": "D",
+            "text": "AWS Artifact to scan buckets automatically."
+          },
+          {
+            "key": "E",
+            "text": "Amazon CloudWatch Logs Insights."
+          }
+        ],
+        "answers": [
+          "A",
+          "C"
+        ],
+        "rationale": "**Amazon Macie** uses ML specifically to detect sensitive PII/PHI in S3, and **AWS Security Hub** aggregates findings centrally."
+      },
+      {
+        "id": 19,
+        "domain": "D1",
+        "task": "T1.3",
+        "prompt": "A media platform streams paid courses via Amazon CloudFront where each course consists of 40 private HLS video segments and PDF handouts. Learners should authenticate once and access all 40 files seamlessly without modifying every segment URL. Which CloudFront feature fits BEST?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon S3 Presigned URLs for every video segment."
+          },
+          {
+            "key": "B",
+            "text": "CloudFront Signed Cookies paired with Origin Access Control (OAC)."
+          },
+          {
+            "key": "C",
+            "text": "CloudFront Signed URLs generated per HTTP range request."
+          },
+          {
+            "key": "D",
+            "text": "S3 Requester Pays."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**CloudFront Signed Cookies** authorize access to **multiple** restricted files/HLS streams without changing individual URLs (Signed URLs are for 1 specific file)."
+      },
+      {
+        "id": 20,
+        "domain": "D1",
+        "task": "T1.3",
+        "prompt": "An organization must prove to external auditors that its AWS CloudTrail API audit logs archived in Amazon S3 have NEVER been modified or deleted after delivery. Which TWO controls provide cryptographic tamper-evidence and immutability? (Choose TWO)",
+        "options": [
+          {
+            "key": "A",
+            "text": "Enable CloudTrail Log File Integrity Validation (SHA-256 digest files)."
+          },
+          {
+            "key": "B",
+            "text": "Enable S3 Object Lock (Compliance Mode) on the centralized CloudTrail S3 bucket."
+          },
+          {
+            "key": "C",
+            "text": "Enable S3 Transfer Acceleration on the log bucket."
+          },
+          {
+            "key": "D",
+            "text": "Store CloudTrail logs on EC2 Instance Store volumes."
+          },
+          {
+            "key": "E",
+            "text": "Enable CloudWatch Detailed Monitoring."
+          }
+        ],
+        "answers": [
+          "A",
+          "B"
+        ],
+        "rationale": "**CloudTrail Log File Validation** detects any modification cryptographically, and **S3 Object Lock Compliance Mode** prevents deletion."
+      },
+      {
+        "id": 21,
+        "domain": "D2",
+        "task": "T2.1",
+        "prompt": "An e-commerce checkout API calls three downstream microservices (Inventory, Shipping, Loyalty Points). When Loyalty Points slows down, checkout timeouts spike. The architect wants ONE checkout event to fan out reliably to all three independent services with automatic retries and zero lost orders. Which pattern fits BEST?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Send all checkout events into a single Amazon SQS Standard queue polled by all three services."
+          },
+          {
+            "key": "B",
+            "text": "Publish the checkout event to an Amazon SNS topic subscribed by three separate Amazon SQS queues (SNS + SQS Fan-Out), each with its own Dead-Letter Queue."
+          },
+          {
+            "key": "C",
+            "text": "Increase the Application Load Balancer idle timeout to 300 seconds."
+          },
+          {
+            "key": "D",
+            "text": "Use Amazon CloudFront to cache checkout POST requests."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**SNS + SQS Fan-Out** delivers a copy of each event simultaneously to independent durable queuesâ€”whereas a single SQS queue delivers each message to only ONE consumer!"
+      },
+      {
+        "id": 22,
+        "domain": "D2",
+        "task": "T2.1",
+        "prompt": "Workers polling an Amazon SQS queue take 4 minutes to render each PDF invoice, but the queue uses the default 30-second Visibility Timeout. As a result, multiple workers render and email the exact same invoice repeatedly. What is the simplest fix?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Convert the queue from SQS Standard to SQS FIFO without changing timeouts."
+          },
+          {
+            "key": "B",
+            "text": "Increase the SQS queue Visibility Timeout to greater than the maximum processing time (e.g., 6 minutes) and enable a Dead-Letter Queue for failed poison pills."
+          },
+          {
+            "key": "C",
+            "text": "Switch from Long Polling to Short Polling."
+          },
+          {
+            "key": "D",
+            "text": "Replace SQS with Amazon SNS."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "When processing takes longer than the **Visibility Timeout**, the message reappears in the queue and another worker grabs it. Raise Visibility Timeout above job duration."
+      },
+      {
+        "id": 23,
+        "domain": "D2",
+        "task": "T2.1",
+        "prompt": "A legacy Java enterprise app migrating to AWS relies on an on-premises Apache ActiveMQ broker using JMS and AMQP protocols. The team must migrate to a managed AWS broker in 2 weeks WITHOUT rewriting application messaging code. Which service should they choose?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon SQS FIFO."
+          },
+          {
+            "key": "B",
+            "text": "Amazon SNS."
+          },
+          {
+            "key": "C",
+            "text": "Amazon MQ (ActiveMQ / RabbitMQ compatible managed broker)."
+          },
+          {
+            "key": "D",
+            "text": "Amazon EventBridge."
+          }
+        ],
+        "answers": [
+          "C"
+        ],
+        "rationale": "**Amazon MQ** supports industry-standard JMS, AMQP, MQTT, and STOMP protocols for lift-and-shift broker migrations without rewriting code."
+      },
+      {
+        "id": 24,
+        "domain": "D2",
+        "task": "T2.1",
+        "prompt": "A fleet of EC2 worker instances pulls image-processing jobs from an Amazon SQS queue. Traffic bursts randomly 10x during evening hours, causing queue backlog delays. How should the architect scale the EC2 Auto Scaling group most cost-effectively?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Keep twice as many On-Demand EC2 instances running 24/7."
+          },
+          {
+            "key": "B",
+            "text": "Configure an EC2 Auto Scaling Target Tracking policy based on a custom CloudWatch metric for SQS ApproximateNumberOfMessagesVisible per instance (backlog per instance)."
+          },
+          {
+            "key": "C",
+            "text": "Scale strictly on EC2 NetworkIn bytes."
+          },
+          {
+            "key": "D",
+            "text": "Replace SQS with Amazon Kinesis Data Streams."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "Scaling an ASG on **SQS Queue Depth** (`ApproximateNumberOfMessagesVisible` / backlog per instance) adds capacity strictly proportional to pending work."
+      },
+      {
+        "id": 25,
+        "domain": "D2",
+        "task": "T2.1",
+        "prompt": "A serverless order fulfillment pipeline must validate payment, wait up to 24 hours for optional manual fraud review, retry transient inventory API errors, and branch cleanly on failure. Which AWS service should orchestrate this workflow?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chain 5 AWS Lambda functions calling each other synchronously inside a loop."
+          },
+          {
+            "key": "B",
+            "text": "AWS Step Functions Standard Workflow with task tokens/callbacks and built-in retry/catch blocks."
+          },
+          {
+            "key": "C",
+            "text": "Amazon CloudWatch Alarms."
+          },
+          {
+            "key": "D",
+            "text": "AWS Elastic Beanstalk."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Step Functions Standard Workflows** run up to 1 year, support human-approval callback tokens cleanly, and handle retries/branching with zero idle Lambda billing."
+      },
+      {
+        "id": 26,
+        "domain": "D2",
+        "task": "T2.1",
+        "prompt": "A retail website runs stateless EC2 instances behind an Application Load Balancer inside an Auto Scaling group. Whenever Auto Scaling scales in during off-peak hours, shoppers complain that their shopping carts vanishâ€”even though ALB Sticky Sessions are enabled. How should the architect fix this?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Increase the ALB Sticky Session cookie duration to 7 days."
+          },
+          {
+            "key": "B",
+            "text": "Externalize shopping-cart session state out of EC2 memory into Amazon ElastiCache for Redis or Amazon DynamoDB."
+          },
+          {
+            "key": "C",
+            "text": "Disable Auto Scaling scale-in actions permanently."
+          },
+          {
+            "key": "D",
+            "text": "Attach an Amazon EBS gp3 volume to each EC2 instance for local session storage."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "Sticky Sessions still lose state when an EC2 terminates! Externalizing sessions to **ElastiCache for Redis** or **DynamoDB** makes the web tier truly stateless."
+      },
+      {
+        "id": 27,
+        "domain": "D2",
+        "task": "T2.1",
+        "prompt": "A business analytics team needs a serverless, no-code bidirectional integration that pulls customer records from Salesforce and ServiceNow into Amazon S3 and Amazon Redshift on a schedule with automatic field mapping and encryption. Which AWS service fits BEST?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Custom Python cron jobs running on Amazon EC2."
+          },
+          {
+            "key": "B",
+            "text": "Amazon AppFlow."
+          },
+          {
+            "key": "C",
+            "text": "AWS Direct Connect."
+          },
+          {
+            "key": "D",
+            "text": "AWS DataSync."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Amazon AppFlow** is AWS's fully managed bidirectional SaaS-to-AWS integration service for Salesforce, SAP, ServiceNow, and Zendesk."
+      },
+      {
+        "id": 28,
+        "domain": "D2",
+        "task": "T2.1",
+        "prompt": "An EC2 Auto Scaling group launches complex Java servers that require 4 minutes to bootstrap and warm caches before responding HTTP 200. Currently, the ALB marks new instances unhealthy after 60 seconds and terminates them in an endless loop. What should be adjusted?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Disable ELB health checks on the Auto Scaling group."
+          },
+          {
+            "key": "B",
+            "text": "Increase the Auto Scaling Health Check Grace Period to at least 300 seconds (5 minutes) so instances finish booting before health checks act."
+          },
+          {
+            "key": "C",
+            "text": "Switch from an ALB to a Gateway Load Balancer."
+          },
+          {
+            "key": "D",
+            "text": "Enable Termination Protection on the Launch Template."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "Raising the **Auto Scaling Health Check Grace Period** gives slow-booting instances time to initialize before ELB health checks trigger replacement."
+      },
+      {
+        "id": 29,
+        "domain": "D2",
+        "task": "T2.1",
+        "prompt": "An application behind an Application Load Balancer drops active long-polling HTTP uploads whenever Auto Scaling scales in an EC2 instance. Which ELB setting allows in-flight requests to finish cleanly before the instance shuts down?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Enable ALB Sticky Sessions."
+          },
+          {
+            "key": "B",
+            "text": "Configure ELB Deregistration Delay (Connection Draining) on the target group."
+          },
+          {
+            "key": "C",
+            "text": "Enable Cross-Zone Load Balancing."
+          },
+          {
+            "key": "D",
+            "text": "Attach a Network ACL allowing ephemeral ports."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**ELB Deregistration Delay (Connection Draining)** stops sending *new* requests to a draining target while giving in-flight requests time to finish."
+      },
+      {
+        "id": 30,
+        "domain": "D2",
+        "task": "T2.2",
+        "prompt": "A mission-critical payment API requires a multi-Region disaster recovery strategy with an RTO of ~10 minutes and RPO of < 1 minute, while keeping standby compute costs significantly lower than full Active-Active production. The database is replicated live in the DR Region, and a scaled-down copy of the stateless app servers stays running ready to scale out. Which DR strategy is this?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Backup and Restore."
+          },
+          {
+            "key": "B",
+            "text": "Pilot Light."
+          },
+          {
+            "key": "C",
+            "text": "Warm Standby."
+          },
+          {
+            "key": "D",
+            "text": "Multi-Site Active-Active."
+          }
+        ],
+        "answers": [
+          "C"
+        ],
+        "rationale": "**Warm Standby** keeps the replicated DB live **AND** a scaled-down core app stack running (minutes RTO). **Pilot Light** keeps DB live with app servers **OFF**."
+      },
+      {
+        "id": 31,
+        "domain": "D2",
+        "task": "T2.2",
+        "prompt": "A global application uses Amazon Aurora PostgreSQL and requires automatic replication to a secondary AWS Region with less than 1-second replication lag and fast DR promotion (< 1 minute RTO). Which Aurora feature meets this requirement?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Standard nightly RDS automated snapshots copied via Lambda."
+          },
+          {
+            "key": "B",
+            "text": "Amazon Aurora Global Database."
+          },
+          {
+            "key": "C",
+            "text": "Single-Region Aurora Multi-AZ."
+          },
+          {
+            "key": "D",
+            "text": "AWS Database Migration Service (DMS) full-load tasks."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Aurora Global Database** uses storage-level cross-Region replication with **< 1 second** typical lag and sub-minute DR promotion."
+      },
+      {
+        "id": 32,
+        "domain": "D2",
+        "task": "T2.2",
+        "prompt": "A developer accidentally ran a DELETE query without a WHERE clause on an Amazon Aurora MySQL database 20 minutes ago. The DBA wants to rewind the database IN PLACE to 25 minutes ago in seconds without restoring a full snapshot into a new cluster. Which Aurora feature allows this?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Aurora Fast Cloning."
+          },
+          {
+            "key": "B",
+            "text": "Aurora Backtrack."
+          },
+          {
+            "key": "C",
+            "text": "RDS Multi-AZ Failover."
+          },
+          {
+            "key": "D",
+            "text": "AWS Backup Vault Lock."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Aurora Backtrack** rewinds an Aurora MySQL cluster **in place** within seconds; **Aurora Fast Cloning** creates a copy-on-write staging copy."
+      },
+      {
+        "id": 33,
+        "domain": "D2",
+        "task": "T2.2",
+        "prompt": "A multi-tier app runs in private subnets across 3 Availability Zones and sends outbound API calls to a payment processor via a single NAT Gateway located in AZ-A. During an AZ-A outage, instances in AZ-B and AZ-C lose all outbound internet connectivity. How do you make egress highly available?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Attach an Internet Gateway directly to the private subnets."
+          },
+          {
+            "key": "B",
+            "text": "Deploy one NAT Gateway in a public subnet in EACH Availability Zone (AZ-A, AZ-B, AZ-C) and update each AZ's private route table to route 0.0.0.0/0 to its local AZ NAT Gateway."
+          },
+          {
+            "key": "C",
+            "text": "Enable Multi-AZ mode on the existing NAT Gateway."
+          },
+          {
+            "key": "D",
+            "text": "Add a second Elastic IP to the NAT Gateway in AZ-A."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "NAT Gateways are AZ-scopedâ€”always deploy **1 NAT Gateway per AZ** with AZ-local private route tables to remove single-AZ failure points."
+      },
+      {
+        "id": 34,
+        "domain": "D2",
+        "task": "T2.2",
+        "prompt": "A global multiplayer game uses UDP traffic and requires instant automatic failover across 3 AWS Regions with 2 fixed static IP addresses that players' corporate firewalls can allowlistâ€”without waiting for DNS TTL expiration. Which service meets this?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon CloudFront."
+          },
+          {
+            "key": "B",
+            "text": "Amazon Route 53 Latency-Based Routing."
+          },
+          {
+            "key": "C",
+            "text": "AWS Global Accelerator with endpoint groups in all 3 Regions."
+          },
+          {
+            "key": "D",
+            "text": "Amazon S3 Transfer Acceleration."
+          }
+        ],
+        "answers": [
+          "C"
+        ],
+        "rationale": "**AWS Global Accelerator** provides **2 static Anycast IPs** supporting TCP & **UDP** with instant health-checked regional failover independent of DNS TTLs."
+      },
+      {
+        "id": 35,
+        "domain": "D2",
+        "task": "T2.2",
+        "prompt": "A compliance policy requires duplicating every newly uploaded object in an Amazon S3 bucket in us-east-1 automatically into eu-west-1 for disaster recovery. The architect tries to create a Cross-Region Replication (CRR) rule, but AWS rejects it. What prerequisite is missing?",
+        "options": [
+          {
+            "key": "A",
+            "text": "S3 Transfer Acceleration must be enabled on both buckets."
+          },
+          {
+            "key": "B",
+            "text": "S3 Versioning must be enabled on BOTH the source and destination buckets."
+          },
+          {
+            "key": "C",
+            "text": "Both buckets must be in the S3 Glacier Flexible Retrieval class."
+          },
+          {
+            "key": "D",
+            "text": "Both buckets must have public read ACLs."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**S3 Cross-Region Replication (CRR)** strictly requires **S3 Versioning** enabled on **BOTH** source and destination buckets."
+      },
+      {
+        "id": 36,
+        "domain": "D2",
+        "task": "T2.2",
+        "prompt": "A critical high-frequency trading engine runs 6 specialized EC2 nodes in a single Availability Zone. To minimize correlated hardware failure risk, each node MUST run on completely distinct physical server racks with separate power and network switches. Which EC2 Placement Group should be selected?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Cluster Placement Group."
+          },
+          {
+            "key": "B",
+            "text": "Spread Placement Group (supports up to 7 instances per AZ on strictly separate hardware)."
+          },
+          {
+            "key": "C",
+            "text": "Partition Placement Group."
+          },
+          {
+            "key": "D",
+            "text": "Dedicated Hosts in a single rack."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Spread Placement Groups** place up to **7 critical instances per AZ** on distinct underlying hardware racks. (**Partition** is for large HDFS/Kafka/Cassandra clusters; **Cluster** packs nodes close for HPC latency.)"
+      },
+      {
+        "id": 37,
+        "domain": "D2",
+        "task": "T2.2",
+        "prompt": "A company uses an AWS Direct Connect link from its headquarters to AWS for mission-critical ERP workloads and needs an automatic, cost-effective encrypted backup path if the physical fiber is cut by construction. What is the recommended resilient hybrid design?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Order a second Direct Connect link only after an outage occurs."
+          },
+          {
+            "key": "B",
+            "text": "Configure an AWS Site-to-Site VPN connection over the internet as a BGP failover backup alongside Direct Connect (e.g., via Transit Gateway or VGW)."
+          },
+          {
+            "key": "C",
+            "text": "Route traffic through Amazon S3 Transfer Acceleration."
+          },
+          {
+            "key": "D",
+            "text": "Attach an Egress-Only Internet Gateway to the VPC."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Direct Connect + Site-to-Site VPN failover** provides automatic BGP failover over encrypted public internet at minimal monthly backup cost."
+      },
+      {
+        "id": 38,
+        "domain": "D3",
+        "task": "T3.1",
+        "prompt": "A genomics research team runs a tightly coupled Linux HPC cluster across 80 EC2 instances that requires sub-millisecond parallel POSIX file system throughput exceeding 100 GB/s, reading input datasets directly from Amazon S3 and writing results back to S3. Which storage service fits BEST?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon EFS in Bursting Throughput mode."
+          },
+          {
+            "key": "B",
+            "text": "Amazon FSx for Lustre linked to the Amazon S3 bucket."
+          },
+          {
+            "key": "C",
+            "text": "Amazon FSx for Windows File Server."
+          },
+          {
+            "key": "D",
+            "text": "Amazon EBS st1 volumes attached via Multi-Attach."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Amazon FSx for Lustre** delivers sub-ms, hundreds-of-GB/s parallel POSIX storage natively synchronized with Amazon S3 for HPC and ML workloads."
+      },
+      {
+        "id": 39,
+        "domain": "D3",
+        "task": "T3.1",
+        "prompt": "A clustered enterprise database running on 4 Linux EC2 instances inside a single Availability Zone requires a shared high-performance block storage volume capable of 100,000 IOPS with concurrent block-level attachment to all 4 nodes. Which EBS configuration supports this?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon EBS gp3 with Multi-Attach enabled."
+          },
+          {
+            "key": "B",
+            "text": "Amazon EBS io2 Block Express with EBS Multi-Attach enabled."
+          },
+          {
+            "key": "C",
+            "text": "Amazon EBS st1 Throughput Optimized HDD."
+          },
+          {
+            "key": "D",
+            "text": "EC2 Instance Store NVMe RAID 0."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "Only **Provisioned IOPS SSD (`io1` / `io2` / `io2 Block Express`)** supports **EBS Multi-Attach** (up to 16 Nitro EC2s in 1 AZ) and > 64,000 IOPS."
+      },
+      {
+        "id": 40,
+        "domain": "D3",
+        "task": "T3.1",
+        "prompt": "A Windows enterprise file server migration requires native SMB protocol support, Active Directory NTFS permissions, Distributed File System Replication (DFSR), and Multi-AZ high availability without managing Windows OS servers. Which AWS service should be used?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon EFS."
+          },
+          {
+            "key": "B",
+            "text": "Amazon FSx for Windows File Server (Multi-AZ)."
+          },
+          {
+            "key": "C",
+            "text": "Amazon S3 File Gateway."
+          },
+          {
+            "key": "D",
+            "text": "Amazon EBS gp3."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Amazon FSx for Windows File Server** is purpose-built for native Windows **SMB**, NTFS ACLs, Active Directory, and Multi-AZ HA (EFS is Linux NFS only)."
+      },
+      {
+        "id": 41,
+        "domain": "D3",
+        "task": "T3.1",
+        "prompt": "An Apache Kafka streaming cluster running on EC2 instances writes continuous, large sequential log batches (non-boot data volumes) requiring high MB/s throughput at lower cost than SSDs. Which EBS volume type is optimized specifically for frequent sequential throughput?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon EBS io2."
+          },
+          {
+            "key": "B",
+            "text": "Amazon EBS gp3."
+          },
+          {
+            "key": "C",
+            "text": "Amazon EBS st1 (Throughput Optimized HDD)."
+          },
+          {
+            "key": "D",
+            "text": "Amazon EBS sc1 (Cold HDD)."
+          }
+        ],
+        "answers": [
+          "C"
+        ],
+        "rationale": "**EBS `st1` (Throughput Optimized HDD)** is designed for frequent, large sequential throughput workloads like Kafka, Big Data, and log processing (non-boot)."
+      },
+      {
+        "id": 42,
+        "domain": "D3",
+        "task": "T3.1",
+        "prompt": "Global photographers upload 15 GB RAW photo archives from Asia and Europe into a single Amazon S3 bucket in us-east-1, complaining of slow transfers and frequent disconnects. Which TWO S3 features maximize upload speed and resilience? (Choose TWO)",
+        "options": [
+          {
+            "key": "A",
+            "text": "Enable S3 Transfer Acceleration (uploads via nearest CloudFront Edge Location over the AWS backbone)."
+          },
+          {
+            "key": "B",
+            "text": "Use S3 Multipart Upload (parallel chunks with chunk-level retries for objects > 100 MB)."
+          },
+          {
+            "key": "C",
+            "text": "Move the bucket to S3 Glacier Instant Retrieval."
+          },
+          {
+            "key": "D",
+            "text": "Enable S3 Intelligent-Tiering."
+          },
+          {
+            "key": "E",
+            "text": "Configure S3 Static Website Hosting."
+          }
+        ],
+        "answers": [
+          "A",
+          "B"
+        ],
+        "rationale": "**S3 Transfer Acceleration** speeds long-distance uploads via Edge Locations, and **S3 Multipart Upload** parallelizes multi-GB files and retries only failed parts."
+      },
+      {
+        "id": 43,
+        "domain": "D3",
+        "task": "T3.2",
+        "prompt": "A latency-sensitive Java microservice hosted on AWS Lambda experiences 2-second latency spikes on the first requests each morning due to JVM initialization cold starts. How should the architect guarantee sub-100ms response times consistently?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Configure Lambda Reserved Concurrency to 50."
+          },
+          {
+            "key": "B",
+            "text": "Configure Lambda Provisioned Concurrency (optionally scheduled with Application Auto Scaling for business hours)."
+          },
+          {
+            "key": "C",
+            "text": "Increase Lambda ephemeral /tmp storage to 10 GB."
+          },
+          {
+            "key": "D",
+            "text": "Place the Lambda inside a public VPC subnet."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Lambda Provisioned Concurrency** keeps execution environments pre-warmed to eliminate cold starts. (**Reserved Concurrency** only sets a max concurrency cap!)"
+      },
+      {
+        "id": 44,
+        "domain": "D3",
+        "task": "T3.2",
+        "prompt": "A video transcoding workflow takes 35 to 50 minutes per 4K file and must run in a completely serverless container environment with zero EC2 patching. Which compute option fits BEST?",
+        "options": [
+          {
+            "key": "A",
+            "text": "AWS Lambda with a 60-minute timeout."
+          },
+          {
+            "key": "B",
+            "text": "Amazon ECS with AWS Fargate launch type triggered via EventBridge or Step Functions."
+          },
+          {
+            "key": "C",
+            "text": "Amazon Lightsail."
+          },
+          {
+            "key": "D",
+            "text": "Amazon CloudFront Functions."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "AWS Lambda has a hard **15-minute** max runtime. For 35â€“50 minute serverless container workloads, choose **ECS + AWS Fargate** (or AWS Batch on Fargate)."
+      },
+      {
+        "id": 45,
+        "domain": "D3",
+        "task": "T3.2",
+        "prompt": "A payroll SaaS platform experiences a massive predictable traffic surge at exactly 8:00 AM on the 1st and 15th of every month. Reactive target-tracking scaling launches EC2 instances too late, causing 5 minutes of slowness. What Auto Scaling policy eliminates the lag?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Simple Scaling policy on CPU > 70%."
+          },
+          {
+            "key": "B",
+            "text": "EC2 Auto Scaling Scheduled Scaling policy pre-warming capacity at 7:45 AM on the 1st and 15th."
+          },
+          {
+            "key": "C",
+            "text": "Step Scaling policy with a 10-minute cooldown."
+          },
+          {
+            "key": "D",
+            "text": "Disable Auto Scaling and manually start EC2s."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "Known calendar/clock spikes always map to **Scheduled Scaling** so capacity is ready *before* users arrive."
+      },
+      {
+        "id": 46,
+        "domain": "D3",
+        "task": "T3.3",
+        "prompt": "A serverless API using AWS Lambda connects directly to an Amazon RDS for MySQL database. During flash sales, thousands of concurrent Lambda invocations exhaust max_connections and crash the database. Which managed AWS feature resolves connection exhaustion with minimal code changes?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Add an Application Load Balancer in front of RDS."
+          },
+          {
+            "key": "B",
+            "text": "Deploy Amazon RDS Proxy to pool and multiplex Lambda database connections cleanly."
+          },
+          {
+            "key": "C",
+            "text": "Increase Lambda memory from 256 MB to 10 GB."
+          },
+          {
+            "key": "D",
+            "text": "Convert RDS to Multi-AZ."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Amazon RDS Proxy** pools and shares database connections across thousands of ephemeral Lambda functions and reduces failover time up to 66%."
+      },
+      {
+        "id": 47,
+        "domain": "D3",
+        "task": "T3.3",
+        "prompt": "A gaming leaderboard powered by Amazon DynamoDB gets 10x read spikes during tournaments and needs read latency reduced from single-digit milliseconds down to MICROSECONDS without rewriting existing DynamoDB API calls. Which service should be added?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon ElastiCache for Memcached."
+          },
+          {
+            "key": "B",
+            "text": "Amazon DynamoDB Accelerator (DAX)."
+          },
+          {
+            "key": "C",
+            "text": "DynamoDB Global Tables."
+          },
+          {
+            "key": "D",
+            "text": "Amazon RDS Read Replicas."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**DynamoDB Accelerator (DAX)** is an in-memory DynamoDB-API-compatible cache cutting reads from milliseconds to **microseconds** with zero app query rewrite."
+      },
+      {
+        "id": 48,
+        "domain": "D3",
+        "task": "T3.3",
+        "prompt": "A worldwide mobile app requires active-active multi-Region READS AND WRITES with local single-digit millisecond latency in North America, Europe, and Asia using a serverless NoSQL database. What should the architect enable?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon RDS Multi-AZ."
+          },
+          {
+            "key": "B",
+            "text": "Amazon DynamoDB Global Tables."
+          },
+          {
+            "key": "C",
+            "text": "Amazon Redshift Multi-Node cluster."
+          },
+          {
+            "key": "D",
+            "text": "Amazon ElastiCache for Redis."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**DynamoDB Global Tables** deliver fully managed multi-Region, **active-active** reads and writes."
+      },
+      {
+        "id": 49,
+        "domain": "D3",
+        "task": "T3.4",
+        "prompt": "An enterprise operates 35 AWS VPCs across 3 Regions plus an on-premises data center connected via Direct Connect. They need transitive hub-and-spoke routing between all VPCs and on-prem without maintaining a full mesh of hundreds of peering links. Which networking service solves this?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Full-mesh VPC Peering."
+          },
+          {
+            "key": "B",
+            "text": "AWS Transit Gateway (with Inter-Region Peering and Direct Connect Gateway)."
+          },
+          {
+            "key": "C",
+            "text": "AWS PrivateLink."
+          },
+          {
+            "key": "D",
+            "text": "Amazon CloudFront."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**AWS Transit Gateway** acts as a scalable cloud hub-and-spoke router supporting transitive routing across dozens or thousands of VPCs and Direct Connect."
+      },
+      {
+        "id": 50,
+        "domain": "D3",
+        "task": "T3.4",
+        "prompt": "A hybrid company needs on-premises servers to resolve private DNS hostnames inside AWS Route 53 Private Hosted Zones AND needs AWS EC2 instances to resolve on-premises corp.internal DNS names over Direct Connect. Which Route 53 feature enables two-way hybrid DNS?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Route 53 Public Hosted Zones with Alias records."
+          },
+          {
+            "key": "B",
+            "text": "Route 53 Resolver Inbound Endpoints (on-prem -> AWS) and Outbound Endpoints with Forwarding Rules (AWS -> on-prem)."
+          },
+          {
+            "key": "C",
+            "text": "Route 53 Geoproximity Routing."
+          },
+          {
+            "key": "D",
+            "text": "VPC Peering DNS resolution."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Route 53 Resolver Inbound Endpoints** accept queries from on-prem into AWS, while **Outbound Endpoints + Forwarding Rules** forward AWS queries to on-prem DNS."
+      },
+      {
+        "id": 51,
+        "domain": "D3",
+        "task": "T3.5",
+        "prompt": "A clickstream analytics team ingests 50,000 JSON events/sec and needs them automatically converted to Apache Parquet and landed in Amazon S3 every 60 seconds with LEAST operational overhead so analysts can query them via SQL. Which serverless stack fits BEST?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Kinesis Data Streams + custom EC2 consumers + Amazon Redshift."
+          },
+          {
+            "key": "B",
+            "text": "Amazon Data Firehose (auto-converting JSON to Parquet via AWS Glue Data Catalog) -> Amazon S3 -> Amazon Athena."
+          },
+          {
+            "key": "C",
+            "text": "Amazon SQS + AWS Batch -> Amazon EFS."
+          },
+          {
+            "key": "D",
+            "text": "AWS DMS -> Amazon RDS."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Amazon Data Firehose** handles near-real-time ingestion + built-in Parquet conversion directly into S3 with zero servers, queried serverlessly by **Amazon Athena**."
+      },
+      {
+        "id": 52,
+        "domain": "D3",
+        "task": "T3.5",
+        "prompt": "A data engineering team stores high-volume Apache Iceberg tabular datasets in Amazon S3 and spends significant Spark/Glue engineering hours scheduling compaction, snapshot expiration, and unreferenced file cleanup to maintain query TPS. Which native S3 capability automates this?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon S3 Standard-IA."
+          },
+          {
+            "key": "B",
+            "text": "Amazon S3 Tables (Table Buckets with built-in Apache Iceberg maintenance, auto-compaction, and up to 10x TPS)."
+          },
+          {
+            "key": "C",
+            "text": "Amazon S3 Glacier Flexible Retrieval."
+          },
+          {
+            "key": "D",
+            "text": "Amazon S3 Transfer Acceleration."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Amazon S3 Tables** provide purpose-built Apache Iceberg storage with automated table compaction, snapshot management, and significantly higher query performance."
+      },
+      {
+        "id": 53,
+        "domain": "D4",
+        "task": "T4.1",
+        "prompt": "A company stores 300 TB of user-generated documents in Amazon S3 whose access frequency is completely unpredictableâ€”some old documents suddenly spike months later. They want to cut storage costs automatically with ZERO retrieval fees and zero engineering effort. Which storage class should they choose?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon S3 Standard-IA."
+          },
+          {
+            "key": "B",
+            "text": "Amazon S3 Intelligent-Tiering."
+          },
+          {
+            "key": "C",
+            "text": "Amazon S3 Glacier Instant Retrieval."
+          },
+          {
+            "key": "D",
+            "text": "Amazon S3 One Zone-IA."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**S3 Intelligent-Tiering** automatically shifts objects across frequent/infrequent/archive tiers based on changing access patterns with **zero retrieval fees**."
+      },
+      {
+        "id": 54,
+        "domain": "D4",
+        "task": "T4.1",
+        "prompt": "A media workflow generates low-resolution video thumbnails stored in Amazon S3 that are rarely viewed after 30 days and can be trivially regenerated from original master videos if an Availability Zone fails. What is the MOST cost-effective S3 storage class with millisecond retrieval?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon S3 Standard."
+          },
+          {
+            "key": "B",
+            "text": "Amazon S3 Standard-IA."
+          },
+          {
+            "key": "C",
+            "text": "Amazon S3 One Zone-IA (20% cheaper than Standard-IA for easily recreatable data)."
+          },
+          {
+            "key": "D",
+            "text": "Amazon S3 Glacier Deep Archive."
+          }
+        ],
+        "answers": [
+          "C"
+        ],
+        "rationale": "**S3 One Zone-IA** saves 20% over Standard-IA with millisecond retrievalâ€”ideal specifically for **easily recreatable** secondary data."
+      },
+      {
+        "id": 55,
+        "domain": "D4",
+        "task": "T4.1",
+        "prompt": "Hundreds of legacy Amazon EBS gp2 volumes across an AWS account are over-provisioned strictly to gain extra IOPS. The team wants to cut EBS spend by ~20% with zero downtime while decoupling IOPS from volume size. What should they do?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Snapshot every gp2 volume, terminate the EC2 instances, and rebuild on io2."
+          },
+          {
+            "key": "B",
+            "text": "Modify the volumes live via Elastic Volumes from gp2 to gp3 and configure exact IOPS independently of storage capacity."
+          },
+          {
+            "key": "C",
+            "text": "Migrate all OS boot volumes to Amazon EBS st1."
+          },
+          {
+            "key": "D",
+            "text": "Move root volumes to EC2 Instance Store."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "Migrating **`gp2` â†’ `gp3`** live via Elastic Volumes cuts storage cost ~20%, gives 3,000 baseline IOPS free, and decouples IOPS from GB size with zero downtime."
+      },
+      {
+        "id": 56,
+        "domain": "D4",
+        "task": "T4.1",
+        "prompt": "A shared Linux Amazon EFS file system holds 40 TB of historical research files, 85% of which have not been opened in over 60 days. How can the architect slash EFS storage costs automatically without changing any application mount paths?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Copy old files manually to Amazon EBS sc1 every month."
+          },
+          {
+            "key": "B",
+            "text": "Enable an EFS Lifecycle Management policy transitioning files untouched for 30 or 60 days to EFS Infrequent Access (EFS-IA) or EFS Archive."
+          },
+          {
+            "key": "C",
+            "text": "Migrate the Linux NFS mount to Amazon FSx for Windows."
+          },
+          {
+            "key": "D",
+            "text": "Turn off EFS Multi-AZ encryption."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**EFS Lifecycle Management -> EFS-IA / Archive** automatically slashes costs up to 92% on cold files while keeping them transparently accessible on the exact same mount path."
+      },
+      {
+        "id": 57,
+        "domain": "D4",
+        "task": "T4.1",
+        "prompt": "A university hosts a 50 TB public climate dataset in Amazon S3 that external researchers in other AWS accounts download heavily, causing huge S3 outbound data transfer charges for the university. How can the university shift download egress fees onto the downloading researchers?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Enable S3 Requester Pays on the bucket so authenticated AWS requesters pay for data transfer and request costs."
+          },
+          {
+            "key": "B",
+            "text": "Enable S3 Cross-Region Replication to every AWS Region."
+          },
+          {
+            "key": "C",
+            "text": "Switch the bucket to S3 Intelligent-Tiering."
+          },
+          {
+            "key": "D",
+            "text": "Place an Application Load Balancer in front of S3."
+          }
+        ],
+        "answers": [
+          "A"
+        ],
+        "rationale": "**S3 Requester Pays** shifts data transfer and request charges onto the requester's AWS account (bucket owner pays only for storage)."
+      },
+      {
+        "id": 58,
+        "domain": "D4",
+        "task": "T4.2",
+        "prompt": "A stateless web application needs a guaranteed baseline of 4 EC2 instances 24/7 plus burst capacity up to 20 instances during unpredictable daily peaks at the LOWEST cost without risking a complete outage if spare capacity is reclaimed. Which Auto Scaling configuration fits BEST?",
+        "options": [
+          {
+            "key": "A",
+            "text": "100% On-Demand Instances."
+          },
+          {
+            "key": "B",
+            "text": "100% Spot Instances across a single instance type."
+          },
+          {
+            "key": "C",
+            "text": "EC2 Auto Scaling Mixed Instances Policy using On-Demand/Savings Plan for the 4-instance baseline and capacity-optimized Spot Instances across multiple families for burst."
+          },
+          {
+            "key": "D",
+            "text": "Dedicated Hosts for all 20 instances."
+          }
+        ],
+        "answers": [
+          "C"
+        ],
+        "rationale": "A **Mixed Instances Policy** guarantees availability via an On-Demand/RI/Savings-Plan baseline while slashing burst cost up to 90% with diversified **Spot Instances**."
+      },
+      {
+        "id": 59,
+        "domain": "D4",
+        "task": "T4.2",
+        "prompt": "A company plans to commit to consistent compute spend for 3 years, but expects to shift workloads from Intel EC2 to ARM Graviton EC2, move several microservices to AWS Fargate and AWS Lambda, and expand into a new AWS Region next year. Which pricing option preserves their discount across ALL changes?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Standard Reserved Instances."
+          },
+          {
+            "key": "B",
+            "text": "EC2 Instance Savings Plans."
+          },
+          {
+            "key": "C",
+            "text": "Compute Savings Plans (applies automatically across EC2 families, OS, Regions, Fargate, and Lambda)."
+          },
+          {
+            "key": "D",
+            "text": "EC2 Spot Fleet."
+          }
+        ],
+        "answers": [
+          "C"
+        ],
+        "rationale": "**Compute Savings Plans** deliver up to 66% savings with maximum flexibility across EC2 instance families, Regions, **AWS Fargate**, and **AWS Lambda**."
+      },
+      {
+        "id": 60,
+        "domain": "D4",
+        "task": "T4.2",
+        "prompt": "An Amazon EMR cluster runs nightly 3-hour Apache Spark ETL jobs processing 10 TB in Amazon S3. How can the architect cut EMR compute costs dramatically WITHOUT risking HDFS data loss or cluster failure?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Run the EMR Primary (Master) and Core nodes on Spot Instances."
+          },
+          {
+            "key": "B",
+            "text": "Use On-Demand for Primary and Core nodes (which hold HDFS state) and use EC2 Spot Instances ONLY on EMR Task nodes."
+          },
+          {
+            "key": "C",
+            "text": "Run the entire cluster on a single Dedicated Host."
+          },
+          {
+            "key": "D",
+            "text": "Replace EMR with AWS Lambda."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "In **Amazon EMR**, never put Spot on Primary/Core nodes (Core holds HDFS); use **Spot ONLY on Task nodes** for safe, massive cost savings."
+      },
+      {
+        "id": 61,
+        "domain": "D4",
+        "task": "T4.2",
+        "prompt": "An internal QA staging environment runs on Amazon EC2 and Amazon RDS only from 8:00 AM to 6:00 PM Mondayâ€“Friday. It currently runs 24/7, wasting over 65% of monthly spend. What is the lowest-effort AWS-native automation to cut idle waste?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Ask engineers to manually terminate and rebuild the environment every Friday."
+          },
+          {
+            "key": "B",
+            "text": "Use AWS Instance Scheduler (or EventBridge scheduled rules + Lambda/SSM Automation) to automatically stop EC2 and RDS outside business hours."
+          },
+          {
+            "key": "C",
+            "text": "Purchase 3-Year All Upfront Reserved Instances for the idle nights."
+          },
+          {
+            "key": "D",
+            "text": "Migrate QA to AWS Outposts."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "Automated start/stop scheduling via **AWS Instance Scheduler** or **EventBridge + Lambda** immediately eliminates 65%+ idle non-prod compute costs."
+      },
+      {
+        "id": 62,
+        "domain": "D4",
+        "task": "T4.3",
+        "prompt": "A new startup launches a DynamoDB-backed app with completely unknown, wildly spiky trafficâ€”near zero overnight and sudden viral surges during livestreams. Which DynamoDB capacity mode prevents throttling while minimizing idle cost?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Provisioned mode set permanently to peak livestream capacity."
+          },
+          {
+            "key": "B",
+            "text": "DynamoDB On-Demand capacity mode (pay strictly per read/write request with instant scaling)."
+          },
+          {
+            "key": "C",
+            "text": "DynamoDB Reserved Capacity (3-year commitment)."
+          },
+          {
+            "key": "D",
+            "text": "Move DynamoDB tables to Amazon Redshift."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**DynamoDB On-Demand** fits unknown or highly spiky workloads bestâ€”you pay strictly per request with zero idle provisioned capacity."
+      },
+      {
+        "id": 63,
+        "domain": "D4",
+        "task": "T4.3",
+        "prompt": "An internal financial reporting application uses PostgreSQL heavily for 2 hours every Monday morning and sits completely idle the rest of the week. Which AWS database option minimizes cost while supporting instant scaling on Monday mornings?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Amazon RDS Multi-AZ db.r6g.8xlarge running 24/7."
+          },
+          {
+            "key": "B",
+            "text": "Amazon Aurora Serverless v2 (auto-scales ACUs smoothly down to minimal/0 capacity during idle periods)."
+          },
+          {
+            "key": "C",
+            "text": "Self-managed PostgreSQL on Dedicated Hosts."
+          },
+          {
+            "key": "D",
+            "text": "Amazon Redshift ra3.16xlarge."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Aurora Serverless v2** scales compute granularity automatically in fractions of a second for intermittent, variable SQL workloads."
+      },
+      {
+        "id": 64,
+        "domain": "D4",
+        "task": "T4.4",
+        "prompt": "An enterprise runs EC2 workloads in private subnets that call Amazon SQS, AWS Secrets Manager, and AWS KMS heavily, incurring high NAT Gateway per-GB processing charges. Security also requires zero internet traversal. Which VPC configuration eliminates NAT Gateway egress fees for these AWS APIs?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Deploy Gateway VPC Endpoints for SQS, Secrets Manager, and KMS."
+          },
+          {
+            "key": "B",
+            "text": "Deploy Interface VPC Endpoints (AWS PrivateLink) for SQS, Secrets Manager, and KMS inside the VPC."
+          },
+          {
+            "key": "C",
+            "text": "Route all AWS API calls through an Internet Gateway."
+          },
+          {
+            "key": "D",
+            "text": "Enable VPC Peering to the AWS public IP range."
+          }
+        ],
+        "answers": [
+          "B"
+        ],
+        "rationale": "**Gateway Endpoints** ONLY support S3 and DynamoDB. For SQS, Secrets Manager, KMS, SSM, and other AWS APIs, deploy **Interface VPC Endpoints (AWS PrivateLink)**."
+      },
+      {
+        "id": 65,
+        "domain": "D4",
+        "task": "T4.4",
+        "prompt": "A media company distributes 100 TB/month of 4K video files directly from Amazon S3 to global viewers, resulting in steep S3 internet data-transfer-out charges. How can they simultaneously cut egress cost AND improve viewer latency?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Place Amazon CloudFront in front of Amazon S3 (S3 -> CloudFront origin fetch is FREE and CloudFront egress pricing is lower + edge-cached)."
+          },
+          {
+            "key": "B",
+            "text": "Enable S3 Transfer Acceleration for viewer downloads."
+          },
+          {
+            "key": "C",
+            "text": "Replicate the S3 bucket to 10 AWS Regions and serve directly from S3."
+          },
+          {
+            "key": "D",
+            "text": "Route viewer downloads through a NAT Gateway."
+          }
+        ],
+        "answers": [
+          "A"
+        ],
+        "rationale": "Origin fetches from **Amazon S3 â†’ Amazon CloudFront are FREE**, and CloudFront includes a generous free egress tier + lower global per-GB rates + faster edge caching."
       }
     ]
   }

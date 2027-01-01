@@ -9,8 +9,10 @@
   if (window.__AG_NARRATOR_V2) return;
   window.__AG_NARRATOR_V2 = true;
 
-  var nativeBridge = window.NativeTTS || window.RhelStudyBridge || window.AndroidBridge;
-  var hasNativeTts = !!(nativeBridge && typeof nativeBridge.speak === 'function');
+  function getNativeBridge() {
+    var b = window.NativeTTS || window.RhelStudyBridge || window.AndroidBridge;
+    return (b && typeof b.speak === 'function') ? b : null;
+  }
 
   // Preserve real browser speechSynthesis if present (and non-empty voices on desktop)
   var rawBrowserSynth = ('speechSynthesis' in window && window.speechSynthesis && typeof window.speechSynthesis.speak === 'function')
@@ -18,9 +20,7 @@
   var RawBrowserUtterance = ('SpeechSynthesisUtterance' in window) ? window.SpeechSynthesisUtterance : null;
 
   function useAndroidNative() {
-    if (!hasNativeTts) return false;
-    // Always prefer native Android TextToSpeech inside our Android APKs — far more reliable than WebView Web Speech
-    return true;
+    return !!getNativeBridge();
   }
 
   function normalizeForSpeech(text) {
@@ -137,8 +137,9 @@
     window.__AG_PINNED_UTTERANCE = null;
     clearTimers();
     try {
-      if (useAndroidNative()) {
-        if (typeof nativeBridge.stopSpeaking === 'function') nativeBridge.stopSpeaking();
+      var nb = getNativeBridge();
+      if (nb) {
+        if (typeof nb.stopSpeaking === 'function') nb.stopSpeaking();
       } else if (rawBrowserSynth) {
         rawBrowserSynth.cancel();
       }
@@ -182,10 +183,13 @@
       pendingOnDone = doneOnce;
       safetyTimer = setTimeout(doneOnce, maxWaitMs);
       try {
-        if (typeof nativeBridge.speakEx === 'function') {
-          nativeBridge.speakEx(chunkText, rate, uid);
+        var nbSpeak = getNativeBridge();
+        if (nbSpeak && typeof nbSpeak.speakEx === 'function') {
+          nbSpeak.speakEx(chunkText, rate, uid);
+        } else if (nbSpeak) {
+          nbSpeak.speak(chunkText);
         } else {
-          nativeBridge.speak(chunkText);
+          doneOnce();
         }
       } catch (_) {
         doneOnce();
@@ -365,10 +369,13 @@
 
     try {
       Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: PolyUtterance, configurable: true, writable: true });
+    } catch (_) {
+      try { window.SpeechSynthesisUtterance = PolyUtterance; } catch (__) {}
+    }
+    try {
       Object.defineProperty(window, 'speechSynthesis', { value: polySynth, configurable: true, writable: true });
     } catch (_) {
-      window.SpeechSynthesisUtterance = PolyUtterance;
-      window.speechSynthesis = polySynth;
+      try { window.speechSynthesis = polySynth; } catch (__) {}
     }
   }
 })();

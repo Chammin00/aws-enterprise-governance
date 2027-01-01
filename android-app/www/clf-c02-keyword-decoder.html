@@ -151,10 +151,11 @@
         <div class="brand-badge">KEY</div>
         <div>
           <h1>AWS CLF-C02 Instant Keyword Decoder</h1>
-          <p>70 high-frequency Cloud Practitioner trigger phrases &rarr; automatic AWS answer + trap to ignore</p>
+          <p>82 high-frequency Cloud Practitioner trigger phrases &rarr; automatic AWS answer + trap to ignore</p>
         </div>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <a href="aws-architecture-birdseye.html" class="btn">Bird&rsquo;s-Eye Map</a>
         <a href="clf-c02-study-reader.html#rubric" class="btn">Study Guide &amp; Rubric</a>
         <a href="clf-c02-exam-simulator.html" class="btn btn-primary">90-Min Exam Simulator</a>
         <a href="clf-c02-matching-game.html" class="btn">Matching &amp; Trees</a>
@@ -299,7 +300,21 @@
       { cat: 'Billing & Support', trigger: 'Combine accounts onto <span class="kw">1 invoice + shared volume tiered discounts</span>', answer: 'AWS Organizations Consolidated Billing', trap: 'AWS Cost Allocation Tags' },
       { cat: 'Billing & Support', trigger: '5-pillar automated checks (<span class="kw">Cost, Security, Perf, Fault Tolerance, Limits</span>)', answer: 'AWS Trusted Advisor (7 core free; FULL requires Business+)', trap: 'Amazon Inspector (CVE scanner)' },
       { cat: 'Billing & Support', trigger: '<span class="kw">MINIMUM plan</span> for <span class="kw">24/7 phone/chat + Full Trusted Advisor + &lt;1 hr</span> prod SLA', answer: 'AWS Business Support', trap: 'Developer Support (email business hours only, 12h/24h)' },
-      { cat: 'Billing & Support', trigger: '<span class="kw">Pooled TAMs + &lt;30 min</span> vs <span class="kw">Dedicated TAM + &lt;15 min</span> business-critical SLA', answer: 'Enterprise On-Ramp (&lt;30m, pooled) vs Enterprise (&lt;15m, dedicated TAM)', trap: 'Business Support (no TAM, no Concierge)' }
+      { cat: 'Billing & Support', trigger: '<span class="kw">Pooled TAMs + &lt;30 min</span> vs <span class="kw">Dedicated TAM + &lt;15 min</span> business-critical SLA', answer: 'Enterprise On-Ramp (&lt;30m, pooled) vs Enterprise (&lt;15m, dedicated TAM)', trap: 'Business Support (no TAM, no Concierge)' },
+
+      // API, CI/CD, GOVERNANCE & SPECIALTY APPENDIX CLOSURE
+      { cat: 'Compute & Deploy', trigger: 'Fully managed front door for <span class="kw">REST / HTTP / WebSocket APIs</span> with throttling &amp; auth', answer: 'Amazon API Gateway', trap: 'Application Load Balancer (no API keys/usage plans/throttling)' },
+      { cat: 'Compute & Deploy', trigger: 'Deploy a <span class="kw">containerized web app directly from GitHub/ECR</span> with zero cluster ops', answer: 'AWS App Runner', trap: 'Amazon EKS (requires managing Kubernetes clusters)' },
+      { cat: 'Compute & Deploy', trigger: 'Automate <span class="kw">CI/CD release pipeline</span> (Source &rarr; Build &rarr; Deploy)', answer: 'AWS CodePipeline + CodeBuild (build/test) + CodeDeploy (rollout)', trap: 'AWS CloudFormation (provisions infrastructure, not CI/CD builds)' },
+      { cat: 'Compute & Deploy', trigger: '<span class="kw">Distributed tracing</span> across microservices to pinpoint end-to-end latency bottlenecks', answer: 'AWS X-Ray', trap: 'Amazon CloudWatch (metrics/logs) or AWS CloudTrail (API audit)' },
+      { cat: 'Compute & Deploy', trigger: 'Roll out <span class="kw">feature flags &amp; runtime config</span> safely without redeploying code', answer: 'AWS AppConfig (Systems Manager)', trap: 'AWS CodeDeploy (redeploys app binaries)' },
+      { cat: 'Compute & Deploy', trigger: 'Test mobile &amp; web apps on <span class="kw">real physical iOS and Android devices</span> in AWS', answer: 'AWS Device Farm', trap: 'AWS Amplify (hosting/backend) or EC2' },
+      { cat: 'Security & IAM', trigger: 'Fastest way to set up a <span class="kw">governed multi-account Landing Zone</span> with guardrails', answer: 'AWS Control Tower (built on top of AWS Organizations)', trap: 'Manually configuring accounts without Control Tower' },
+      { cat: 'Security & IAM', trigger: '<span class="kw">Share VPC subnets, Transit Gateways, or licenses</span> across accounts without duplicating', answer: 'AWS Resource Access Manager (AWS RAM)', trap: 'VPC Peering or copying resources into each account' },
+      { cat: 'Security & IAM', trigger: 'Curated <span class="kw">self-service IT-approved CloudFormation portfolios</span> vs <span class="kw">BYOL license tracking</span>', answer: 'AWS Service Catalog (approved stacks) | AWS License Manager (licenses)', trap: 'AWS Marketplace (3rd-party public software store)' },
+      { cat: 'Security & IAM', trigger: 'Managed <span class="kw">Microsoft Active Directory</span> in AWS for Windows domain join', answer: 'AWS Directory Service (Managed Microsoft AD)', trap: 'Amazon Cognito (external consumer logins)' },
+      { cat: 'Storage & S3', trigger: '<span class="kw">Inventory on-prem servers</span> | <span class="kw">Track all migrations</span> | <span class="kw">Continuous DR replication</span>', answer: 'Application Discovery Service | Migration Hub | Elastic Disaster Recovery (DRS)', trap: 'AWS DMS (databases only, not full server DR)' },
+      { cat: 'Databases & AI', trigger: '<span class="kw">Durable Redis DB</span> | <span class="kw">IoT time-series DB</span> | <span class="kw">Real-time payment fraud ML</span> | <span class="kw">Custom reseller bills</span>', answer: 'MemoryDB | Timestream | Fraud Detector | AWS Billing Conductor', trap: 'ElastiCache (volatile cache) or Cost Explorer (standard billing)' }
     ];
 
     const CATS = ['All', ...Array.from(new Set(RULES.map(r => r.cat)))];

@@ -199,7 +199,7 @@
         <div class="brand-badge">SAA</div>
         <div>
           <h1>AWS SAA-C03 130-Minute Exam Simulator</h1>
-          <p>260 Scenario Questions (4 Full Exams) &middot; Aligned to Official Tasks 1.1&ndash;4.4 &middot; Pass: 720 / 1,000</p>
+          <p>325 Scenario Questions (5 Full Exams) &middot; Timed + Instant Review After Each Q &middot; Pass: 720 / 1,000</p>
         </div>
       </div>
       <div class="nav-actions">
@@ -216,9 +216,13 @@
       <div class="exam-hud">
         <div>
           <strong style="font-size:14px;">Target: 80%+ (52 / 65) — Official Pass Line: 720 / 1,000</strong>
-          <div style="font-size:12.5px; color:var(--text-secondary);">Covers 100% of the official SAA-C03 rubric (Tasks 1.1&ndash;4.4, all 130 services) + clues mined from both the <strong>5.5-Hr</strong> &amp; <strong>15.5-Hr 306-Q</strong> marathons.</div>
+          <div style="font-size:12.5px; color:var(--text-secondary);">5 Full 65-Q Exams (<strong>325 Questions</strong>) covering 100% of Tasks 1.1&ndash;4.4. Use <strong>Instant Review Mode</strong> to grade &amp; explain immediately after each question!</div>
         </div>
-        <span class="pill accent">260 Clean Associate Questions</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary" id="btnQuickMix20">Quick 20-Q Instant Review</button>
+          <button class="btn" id="btnQuickWeak">Drill Weak Tasks (&lt;72%)</button>
+          <span class="pill accent">325 Clean Associate Questions</span>
+        </div>
       </div>
       <div class="lobby-grid" id="examCards"></div>
     </section>
@@ -233,6 +237,10 @@
           <div class="timer-box" id="timerDisplay">130:00</div>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="pill pass" id="liveStudyScore" style="display:none;">Reviewed: 0/0</span>
+          <button class="btn" id="btnToggleAutoReview" style="display:none;">Auto-Review: ON</button>
+          <button class="btn" id="btnToggleAutoRead" style="display:none;">Auto-Read Review: OFF</button>
+          <button class="btn" id="btnToggleFlowChart">Flow Chart Reference</button>
           <button class="btn" id="btnPauseTimer">Pause</button>
           <button class="btn" id="btnReadQuestion">Read Full Question</button>
           <button class="btn" id="btnStopAudio" style="display:none;">Stop Audio</button>
@@ -257,7 +265,10 @@
           <div class="rationale-box" id="studyRationale">
             <div class="rationale-top">
               <strong id="studyVerdict">Explanation</strong>
-              <button class="btn" id="btnReadRationale">Read Explanation</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn" id="btnShowFlowRationale">Show Answer on Flow Chart</button>
+                <button class="btn" id="btnReadRationale">Read Explanation</button>
+              </div>
             </div>
             <p id="studyRationaleText" style="color:#d0d7de;"></p>
           </div>
@@ -319,6 +330,7 @@
   <script src="saa-tts-polyfill.js"></script>
   <script src="sonic-sfx.js"></script>
   <script src="saa-exam-data.js"></script>
+  <script src="aws-birdseye-ref.js"></script>
   <script>
     const PASS_SCORE = 720;
     const DOMAIN_META = {
@@ -364,6 +376,7 @@
       document.getElementById('activeModeLabel').textContent = `Rubric Drill Mode (${questions.length} Qs — Instant Rationale + Audio)`;
       document.getElementById('btnPauseTimer').textContent = 'Pause';
       document.getElementById('fltAll').textContent = `All ${questions.length} Questions`;
+      syncStudyHudControls();
       startTimer(); renderQuestion(); renderNav();
     }
 
@@ -405,7 +418,8 @@
 
     const state = {
       exam: null, mode: 'timed', index: 0, selections: {}, flagged: new Set(),
-      checkedStudy: new Set(), secondsLeft: 130 * 60, timerHandle: null, paused: false, reviewFilter: 'missed'
+      checkedStudy: new Set(), secondsLeft: 130 * 60, timerHandle: null, paused: false, reviewFilter: 'missed',
+      autoReview: true, autoReadReview: false
     };
 
     function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || {}; } catch { return {}; } }
@@ -453,6 +467,7 @@
 
     function renderLobby() {
       stopSpeech(); clearInterval(state.timerHandle);
+      if (window.BirdseyeRef) window.BirdseyeRef.close();
       document.getElementById('lobbyView').style.display = 'block';
       document.getElementById('examView').style.display = 'none';
       document.getElementById('reportView').classList.remove('visible');
@@ -478,8 +493,8 @@
             </div>
           </div>
           <div class="card-actions">
-            <button class="btn btn-primary" data-start="${exam.id}" data-mode="timed">Start Timed Exam (130m)</button>
-            <button class="btn" data-start="${exam.id}" data-mode="study">Start Study Mode (Instant Feedback)</button>
+            <button class="btn btn-primary" data-start="${exam.id}" data-mode="study">Instant Review (After Each Q)</button>
+            <button class="btn" data-start="${exam.id}" data-mode="timed">Timed Exam (130m)</button>
           </div>
         `;
         grid.appendChild(card);
@@ -497,10 +512,54 @@
       document.getElementById('examView').style.display = 'block';
       document.getElementById('btnBackLobby').style.display = 'inline-flex';
       document.getElementById('activeExamName').textContent = state.exam.title;
-      document.getElementById('activeModeLabel').textContent = mode === 'timed' ? 'Timed Exam Mode (Scoring on Submit)' : 'Study Mode (Instant Rationale + Audio)';
+      document.getElementById('activeModeLabel').textContent = mode === 'timed' ? 'Timed Exam Mode (Scoring on Submit)' : 'Instant Review Mode (Reviews After Every Question)';
       document.getElementById('btnPauseTimer').textContent = 'Pause';
       document.getElementById('fltAll').textContent = `All ${state.exam.questions.length} Questions`;
+      syncStudyHudControls();
       startTimer(); renderQuestion(); renderNav();
+    }
+
+    function syncStudyHudControls() {
+      const isStudy = state.mode === 'study';
+      const arBtn = document.getElementById('btnToggleAutoReview');
+      const rdBtn = document.getElementById('btnToggleAutoRead');
+      const scPill = document.getElementById('liveStudyScore');
+      if (arBtn) {
+        arBtn.style.display = isStudy ? 'inline-flex' : 'none';
+        arBtn.textContent = `Auto-Review: ${state.autoReview ? 'ON' : 'OFF'}`;
+        arBtn.style.borderColor = state.autoReview ? 'var(--success)' : '';
+        arBtn.style.color = state.autoReview ? 'var(--success-bright)' : '';
+      }
+      if (rdBtn) {
+        rdBtn.style.display = isStudy ? 'inline-flex' : 'none';
+        rdBtn.textContent = `Auto-Read Review: ${state.autoReadReview ? 'ON' : 'OFF'}`;
+        rdBtn.style.borderColor = state.autoReadReview ? 'var(--accent-blue)' : '';
+        rdBtn.style.color = state.autoReadReview ? 'var(--accent-blue)' : '';
+      }
+      if (scPill) {
+        scPill.style.display = isStudy ? 'inline-flex' : 'none';
+        if (isStudy && state.exam) {
+          let checked = 0, right = 0;
+          state.exam.questions.forEach(q => {
+            if (state.checkedStudy.has(q.id)) { checked++; if (isQuestionCorrect(q)) right++; }
+          });
+          const pct = checked ? Math.round((right / checked) * 100) : 0;
+          scPill.textContent = checked ? `Instant Score: ${right}/${checked} (${pct}%)` : 'Reviewed: 0';
+        }
+      }
+    }
+
+    function revealStudyAnswer(q) {
+      if (state.checkedStudy.has(q.id)) return;
+      state.checkedStudy.add(q.id);
+      const ok = isQuestionCorrect(q);
+      if (window.SonicSFX) window.SonicSFX.play(ok ? 'ring' : 'loseRings');
+      syncStudyHudControls();
+      renderQuestion();
+      renderNav();
+      if (state.autoReadReview) {
+        speakText((ok ? 'Correct! ' : 'Incorrect. ') + formatFullAnswerSpeech(q));
+      }
     }
 
     function startTimer() {
@@ -557,6 +616,10 @@
             if (state.selections[q.id].has(opt.key)) state.selections[q.id].delete(opt.key);
             else if (state.selections[q.id].size < q.answers.length) state.selections[q.id].add(opt.key);
           } else state.selections[q.id] = new Set([opt.key]);
+          if (state.mode === 'study' && state.autoReview && state.selections[q.id].size >= q.answers.length) {
+            revealStudyAnswer(q);
+            return;
+          }
           renderQuestion(); renderNav();
         };
         list.appendChild(btn);
@@ -577,6 +640,7 @@
 
       document.getElementById('btnPrev').disabled = state.index === 0;
       document.getElementById('btnNext').textContent = state.index === state.exam.questions.length - 1 ? 'Review / Finish' : 'Next Question';
+      if (window.BirdseyeRef) window.BirdseyeRef.syncQuestion(q, showStudy);
     }
 
     function renderNav() {
@@ -687,6 +751,7 @@
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
               <span class="pill ${ok ? 'pass' : ''}" style="${ok ? '' : 'border-color:var(--danger); color:var(--danger);'}">Your Answer: ${userAns} | Correct: ${q.answers.join(', ')}</span>
+              <button class="btn" data-flow-q="${q.id}">Show on Flow Chart</button>
               <button class="btn" data-speak-q="${q.id}">Read Explanation</button>
             </div>
           </div>
@@ -697,6 +762,9 @@
       });
       list.querySelectorAll('[data-speak-q]').forEach(btn => {
         btn.onclick = () => { const q = state.exam.questions.find(x => x.id === Number(btn.dataset.speakQ)); speakText(`Question ${q.id}. ${q.prompt}. ${formatFullAnswerSpeech(q)}`); };
+      });
+      list.querySelectorAll('[data-flow-q]').forEach(btn => {
+        btn.onclick = () => { const q = state.exam.questions.find(x => x.id === Number(btn.dataset.flowQ)); if (q && window.BirdseyeRef) window.BirdseyeRef.openForQuestion(q, true); };
       });
     }
 
@@ -714,9 +782,31 @@
     };
     document.getElementById('btnCheckStudy').onclick = () => {
       const q = state.exam.questions[state.index];
-      state.checkedStudy.add(q.id);
-      if (window.SonicSFX) window.SonicSFX.play(isQuestionCorrect(q) ? 'ring' : 'loseRings');
-      renderQuestion();
+      revealStudyAnswer(q);
+    };
+    const arBtn = document.getElementById('btnToggleAutoReview');
+    if (arBtn) arBtn.onclick = () => { state.autoReview = !state.autoReview; syncStudyHudControls(); };
+    const rdBtn = document.getElementById('btnToggleAutoRead');
+    if (rdBtn) rdBtn.onclick = () => { state.autoReadReview = !state.autoReadReview; syncStudyHudControls(); };
+    const mixBtn = document.getElementById('btnQuickMix20');
+    if (mixBtn) mixBtn.onclick = () => {
+      const all = [];
+      Object.values(window.SAA_EXAMS || {}).forEach((ex, i) => ex.questions.forEach(q => all.push({ ...q, origLabel: `Exam 0${i + 1} · Q${q.id}` })));
+      for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+      launchCustomDrill('Quick 20-Q Instant Review Blitz (All 5 Exams)', 'Shuffled 20 questions — grades and explains immediately after every answer', all.slice(0, 20), 'study');
+    };
+    const weakBtn = document.getElementById('btnQuickWeak');
+    if (weakBtn) weakBtn.onclick = () => {
+      let scores = {};
+      try { scores = JSON.parse(localStorage.getItem(TASK_SCORES_KEY)) || {}; } catch {}
+      const weakTasks = new Set(Object.entries(scores).filter(([, st]) => st.pct < 72).map(([tk]) => tk));
+      const all = [];
+      Object.values(window.SAA_EXAMS || {}).forEach((ex, i) => ex.questions.forEach(q => {
+        if (!weakTasks.size || weakTasks.has(q.task)) all.push({ ...q, origLabel: `Exam 0${i + 1} · Q${q.id}` });
+      }));
+      for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+      const title = weakTasks.size ? `Weak Tasks Instant Review (${Array.from(weakTasks).join(', ')})` : 'High-Yield Instant Review (All Tasks — Take an Exam to Track Weak Spots)';
+      launchCustomDrill(title, 'Instant feedback after every question', all.slice(0, 25), 'study');
     };
     document.getElementById('btnReadQuestion').onclick = () => {
       const q = state.exam.questions[state.index];
@@ -742,6 +832,7 @@
       else startExam(state.exam.id, state.mode);
     };
 
+    if (window.BirdseyeRef) window.BirdseyeRef.init({ depth: 'saa' });
     if (!checkUrlDrill()) renderLobby();
   </script>
 </body>

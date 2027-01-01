@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS End-to-End Bird's-Eye Architecture Training (CLF-C02 &amp; SAA-C03)</title>
+  <style>
+    :root {
+      --bg-canvas: #0d1117;
+      --bg-surface: #161b22;
+      --bg-elevated: #1c222b;
+      --bg-hover: #212834;
+      --border-default: #30363d;
+      --border-strong: #484f58;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --text-body: #d0d7de;
+      --aws-orange: #ff9900;
+      --aws-orange-dim: rgba(255, 153, 0, 0.16);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.15);
+      --accent-blue: #58a6ff;
+      --accent-blue-dim: rgba(88, 166, 255, 0.15);
+      --success: #2ea043;
+      --success-bright: #3fb950;
+      --success-dim: rgba(46, 160, 67, 0.18);
+      --danger: #f85149;
+      --purple: #bc8cff;
+      --radius: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell { max-width: 1460px; margin: 0 auto; padding: 18px 18px 48px; }
+
+    .top-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border-default); margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: var(--radius);
+      background: var(--cyan-dim); border: 1px solid var(--cyan); color: var(--cyan);
+      display: grid; place-items: center; font-family: var(--font-mono); font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 18.5px; font-weight: 700; }
+    .brand p { font-size: 12.5px; color: var(--text-secondary); }
+
+    .nav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-elevated); border: 1px solid var(--border-default);
+      color: var(--text-primary); padding: 7px 11px; border-radius: 6px;
+      font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--aws-orange); border-color: var(--aws-orange); color: #0d1117; }
+    .btn-primary:hover:not(:disabled) { background: #ffad33; }
+    .btn-cyan { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+    .btn-active { background: var(--aws-orange); border-color: var(--aws-orange); color: #0d1117; }
+    .btn-active-cyan { background: var(--cyan); border-color: var(--cyan); color: #0d1117; }
+
+    /* Mode & Flow Control Strip */
+    .control-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px;
+    }
+    .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .ctrl-label {
+      font-size: 11px; font-family: var(--font-mono); text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-secondary); margin-right: 4px;
+    }
+
+    /* Active Flow / Challenge Banner */
+    .flow-banner {
+      display: none; background: var(--bg-surface); border: 1px solid var(--aws-orange);
+      border-radius: var(--radius); padding: 13px 16px; margin-bottom: 14px;
+    }
+    .flow-banner.visible { display: block; }
+    .flow-banner.challenge { border-color: var(--cyan); background: rgba(56,189,248,0.06); }
+    .flow-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .flow-title { font-size: 14.5px; font-weight: 700; color: var(--aws-orange); }
+    .flow-banner.challenge .flow-title { color: var(--cyan); }
+    .flow-step-text { font-size: 13.5px; color: var(--text-primary); margin-bottom: 8px; }
+    .flow-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .step-chip {
+      font-size: 11.5px; font-family: var(--font-mono); padding: 3px 8px; border-radius: 4px;
+      background: var(--bg-canvas); border: 1px solid var(--border-default); color: var(--text-secondary); cursor: pointer;
+    }
+    .step-chip.cur { background: var(--aws-orange-dim); border-color: var(--aws-orange); color: var(--aws-orange); font-weight: 700; }
+    .step-chip.done { background: var(--success-dim); border-color: var(--success); color: var(--success-bright); }
+
+    /* Main Split Workspace */
+    .workspace { display: grid; grid-template-columns: 1fr 370px; gap: 16px; align-items: start; }
+    @media (max-width: 1100px) { .workspace { grid-template-columns: 1fr; } }
+
+    .map-card {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 12px; overflow-x: auto;
+    }
+    .map-hint {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 8px; padding: 0 4px;
+    }
+    svg.arch-svg { width: 100%; min-width: 680px; height: auto; display: block; user-select: none; }
+
+    /* SVG Styles */
+    .zone-box { fill: #10151c; stroke: #2b3440; stroke-width: 1.25; rx: 10; }
+    .zone-box.vpc-box { fill: rgba(56,189,248,0.03); stroke: rgba(56,189,248,0.45); stroke-dasharray: 6 4; }
+    .zone-box.gov-box { fill: rgba(255,153,0,0.04); stroke: rgba(255,153,0,0.4); }
+    .zone-title { fill: #8b949e; font-size: 11px; font-weight: 700; font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+    .zone-title.accent { fill: #38bdf8; }
+    .zone-title.orange { fill: #ff9900; }
+
+    .edge-line { fill: none; stroke: #394452; stroke-width: 1.75; transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease; }
+    .edge-line.dimmed { opacity: 0.2; }
+    .edge-line.active-flow {
+      stroke: #ff9900; stroke-width: 3.2; stroke-dasharray: 8 6;
+      animation: flowDash 0.8s linear infinite; opacity: 1;
+    }
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+
+    .node-g { cursor: pointer; transition: opacity 0.2s ease; }
+    .node-g.dimmed { opacity: 0.3; }
+    .node-rect {
+      fill: #171e27; stroke: #384352; stroke-width: 1.5; rx: 8;
+      transition: fill 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease;
+    }
+    .node-g:hover .node-rect { fill: #202a37; stroke: #58a6ff; }
+    .node-g.selected .node-rect { fill: rgba(56,189,248,0.16); stroke: #38bdf8; stroke-width: 2.4; }
+    .node-g.flow-visited .node-rect { fill: rgba(46,160,67,0.16); stroke: #3fb950; stroke-width: 2; }
+    .node-g.flow-current .node-rect { fill: rgba(255,153,0,0.22); stroke: #ff9900; stroke-width: 3; }
+    .node-g.challenge-hit .node-rect { fill: rgba(46,160,67,0.26); stroke: #3fb950; stroke-width: 2.6; }
+    .node-g.challenge-miss .node-rect { fill: rgba(248,81,73,0.25); stroke: #f85149; stroke-width: 2.6; }
+    .node-g.q-ctx .node-rect { fill: rgba(56,189,248,0.18); stroke: #38bdf8; stroke-width: 2.6; }
+    .node-g.q-ans .node-rect { fill: rgba(46,160,67,0.28); stroke: #3fb950; stroke-width: 3.1; }
+
+    /* Embedded Reference Mode (?embed=1 inside Exam Simulators) */
+    body.embed-mode .shell { padding: 8px 10px 14px; max-width: 100%; }
+    body.embed-mode .top-bar { display: none; }
+    body.embed-mode .control-bar { padding: 8px 10px; margin-bottom: 8px; }
+    body.embed-mode .workspace { grid-template-columns: 1fr 310px; gap: 10px; }
+    @media (max-width: 960px) { body.embed-mode .workspace { grid-template-columns: 1fr; } }
+    body.embed-mode .inspector { padding: 12px; position: static; }
+    body.embed-mode .inspector h2 { font-size: 16px; }
+    body.embed-mode .insp-block { padding: 9px; margin-bottom: 8px; }
+    .qref-strip {
+      display: none; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 8px 12px; border-radius: 7px; margin-bottom: 8px;
+      background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.45); font-size: 12px;
+    }
+    .qref-strip.visible { display: flex; }
+    .qref-strip.revealed { background: rgba(46,160,67,0.12); border-color: rgba(63,185,80,0.55); }
+    .qref-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px; }
+    .dot-ctx { display:inline-block; width:9px; height:9px; border-radius:50%; background:#38bdf8; margin-right:4px; }
+    .dot-ans { display:inline-block; width:9px; height:9px; border-radius:50%; background:#3fb950; margin-right:4px; }
+
+    .node-tag { font-family: var(--font-mono); font-size: 9px; font-weight: 700; fill: #8b949e; text-transform: uppercase; }
+    .node-title { font-family: var(--font-sans); font-size: 12px; font-weight: 700; fill: #f0f6fc; }
+    .node-sub { font-family: var(--font-sans); font-size: 10px; fill: #9ba7b4; }
+
+    /* Inspector Sidebar */
+    .inspector {
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-radius: var(--radius); padding: 18px; position: sticky; top: 14px;
+    }
+    .insp-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .pill {
+      font-size: 10.5px; font-family: var(--font-mono); font-weight: 700;
+      padding: 2px 7px; border-radius: 4px; background: var(--bg-canvas);
+      border: 1px solid var(--border-default); color: var(--text-secondary);
+    }
+    .pill.cyan { border-color: rgba(56,189,248,0.45); color: var(--cyan); }
+    .pill.orange { border-color: rgba(255,153,0,0.45); color: var(--aws-orange); }
+    .inspector h2 { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+    .insp-role { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 14px; }
+
+    .insp-block {
+      background: var(--bg-canvas); border: 1px solid var(--border-default);
+      border-radius: 7px; padding: 12px; margin-bottom: 11px;
+    }
+    .insp-block h3 {
+      font-size: 11px; font-family: var(--font-mono); text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--cyan); margin-bottom: 6px;
+    }
+    .insp-block.saa h3 { color: var(--aws-orange); }
+    .insp-block.trap { background: rgba(248,81,73,0.08); border-color: rgba(248,81,73,0.4); }
+    .insp-block.trap h3 { color: #ff7b72; }
+    .insp-block p { font-size: 13px; color: var(--text-body); }
+
+    .conn-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .conn-chip {
+      font-size: 11px; padding: 3px 7px; border-radius: 4px;
+      background: var(--bg-elevated); border: 1px solid var(--border-default);
+      color: var(--text-primary); cursor: pointer;
+    }
+    .conn-chip:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .insp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  </style>
+  <script src="saa-tts-polyfill.js"></script>
+  <script src="sonic-sfx.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">MAP</div>
+        <div>
+          <h1>AWS End-to-End Bird&rsquo;s-Eye Architecture Training</h1>
+          <p>Visual traffic flow from User Browser &rarr; Edge &rarr; VPC &rarr; Compute &rarr; Data &rarr; AI &rarr; CI/CD &amp; Security (CLF-C02 &amp; SAA-C03)</p>
+        </div>
+      </div>
+      <div class="nav-row">
+        <a href="clf-c02-study-reader.html#rubric" class="btn">CLF Study Guide</a>
+        <a href="saa-c03-whitepaper-reader.html#rubric" class="btn">SAA Reader</a>
+        <a href="https://www.youtube.com/watch?v=OGYEXGy8ca4" target="_blank" rel="noopener" class="btn btn-cyan">Watch 1h Video Companion &nearr;</a>
+        <a href="index.html?car=0" class="btn">Suite Home</a>
+      </div>
+    </header>
+
+    <div class="control-bar">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Study Level:</span>
+        <button type="button" class="btn btn-active-cyan" id="btnDepthClf">CLF-C02 Beginner</button>
+        <button type="button" class="btn" id="btnDepthSaa">SAA-C03 Architect</button>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Trace Live Flow:</span>
+        <button type="button" class="btn" data-flow="web">1. Web App Request</button>
+        <button type="button" class="btn" data-flow="serverless">2. Serverless Async Order</button>
+        <button type="button" class="btn" data-flow="data_ai">3. Data Lake &amp; GenAI</button>
+        <button type="button" class="btn" data-flow="cicd_sec">4. CI/CD &amp; Security Audit</button>
+        <button type="button" class="btn" id="btnResetMap">Show Full Map</button>
+      </div>
+
+      <div class="ctrl-group">
+        <button type="button" class="btn btn-primary" id="btnGuidedTour">Audio Bird&rsquo;s-Eye Tour</button>
+        <button type="button" class="btn btn-cyan" id="btnChallenge">Architecture Challenge (6)</button>
+        <button type="button" class="btn" id="btnStopAudio" style="display:none;">Stop Audio</button>
+      </div>
+    </div>
+
+    <section class="qref-strip" id="qrefStrip">
+      <div id="qrefStatus"><strong>Question Reference Mode</strong></div>
+      <div class="qref-legend">
+        <span><span class="dot-ctx"></span>Question Context</span>
+        <span id="qrefAnsLegend" style="display:none;"><span class="dot-ans"></span>Answer Architecture</span>
+        <a href="aws-architecture-birdseye.html" target="_blank" rel="noopener" id="qrefFullscreen" class="btn" style="padding:4px 8px; font-size:11px;">Open Fullscreen &nearr;</a>
+      </div>
+    </section>
+
+    <section class="flow-banner" id="flowBanner">
+      <div class="flow-top">
+        <div class="flow-title" id="flowTitle">Flow</div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="btnFlowPrev">&larr; Prev Hop</button>
+          <button type="button" class="btn btn-primary" id="btnFlowNext">Next Hop &rarr;</button>
+          <button type="button" class="btn" id="btnFlowNarrate">Narrate Whole Flow</button>
+          <button type="button" class="btn" id="btnFlowClose">Exit</button>
+        </div>
+      </div>
+      <div class="flow-step-text" id="flowStepText"></div>
+      <div class="flow-pills" id="flowPills"></div>
+    </section>
+
+    <div class="workspace">
+      <section class="map-card">
+        <div class="map-hint">
+          <span><strong>Click any AWS service box</strong> to inspect how it fits end-to-end, its exam traps, and connected services.</span>
+          <span style="font-family:var(--font-mono);">33 Core Services &middot; 7 Architectural Zones &middot; 4 Live Flows</span>
+        </div>
+
+        <svg class="arch-svg" id="archSvg" viewBox="0 0 1160 720" role="img" aria-label="End to End AWS Cloud Architecture Map">
+          <defs>
+            <marker id="arrowGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#485566" />
+            </marker>
+            <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff9900" />
+            </marker>
+          </defs>
+
+          <!-- ZONE 1: GLOBAL EDGE & DNS -->
+          <rect class="zone-box" x="14" y="14" width="196" height="538" />
+          <text class="zone-title" x="26" y="34">1. Global Edge &amp; DNS</text>
+
+          <!-- ZONE 2: VPC + ENTRY -->
+          <rect class="zone-box vpc-box" x="224" y="14" width="698" height="538" />
+          <text class="zone-title accent" x="238" y="34">2-5. Amazon VPC &amp; AWS Region Core (Multi-AZ)</text>
+
+          <!-- Sub-zone labels inside Region -->
+          <text class="zone-title" x="240" y="60">Entry &amp; Auth</text>
+          <text class="zone-title" x="424" y="60">Compute &amp; Serverless</text>
+          <text class="zone-title" x="610" y="60">Decoupling &amp; Bus</text>
+          <text class="zone-title" x="768" y="60">Storage &amp; DBs</text>
+
+          <!-- ZONE 6: ANALYTICS & AI -->
+          <rect class="zone-box" x="936" y="14" width="210" height="538" />
+          <text class="zone-title" x="948" y="34">6. Analytics &amp; AI / ML</text>
+
+          <!-- ZONE 7: SECURITY, OPS, CI/CD & GOVERNANCE -->
+          <rect class="zone-box gov-box" x="14" y="566" width="1132" height="140" />
+          <text class="zone-title orange" x="28" y="587">7. Security, Identity, Monitoring, CI/CD &amp; Multi-Account Governance (Cross-Cutting Foundation)</text>
+
+          <!-- CONNECTOR EDGES -->
+          <g id="edgesLayer"></g>
+          <!-- CLICKABLE SERVICE NODES -->
+          <g id="nodesLayer"></g>
+        </svg>
+      </section>
+
+      <aside class="inspector" id="inspectorPanel"></aside>
+    </div>
+  </div>
+
+  <script>
+    const NODES = [
+      // Zone 1: Edge & Users
+      {
+        id: 'users', x: 28, y: 54, w: 168, h: 66, tag: 'START', title: 'End Users / Clients', sub: 'Web, Mobile, On-Prem',
+        zone: '1. Global Edge & DNS',
+        clf: 'Every AWS architecture starts here: customers on web browsers/mobile apps or employees connecting from an office data center.',
+        saa: 'Identify client traffic protocol first: HTTP/HTTPS goes via CloudFront + ALB/API GW; TCP/UDP low-latency goes via Global Accelerator + NLB; on-prem goes via Direct Connect or VPN.',
+        trap: 'Never expose private database or backend EC2 instances directly to public users.',
+        qTerm: 'CloudFront|Route 53', next: ['route53', 'global_accel', 'hybrid']
+      },
+      {
+        id: 'route53', x: 28, y: 142, w: 168, h: 68, tag: 'DNS', title: 'Amazon Route 53', sub: 'Global DNS & Health Checks',
+        zone: '1. Global Edge & DNS',
+        clf: 'Translates human-friendly domain names (example.com) into IP addresses, registers domains, and routes traffic away from unhealthy servers.',
+        saa: 'Choose Geolocation for legal/country restrictions, Latency for fastest ping, Failover + Health Check for Active-Passive DR, and Alias records (free) for zone apex to ALB/CloudFront/S3.',
+        trap: 'Route 53 resolves DNS names — it does NOT cache web files (that is CloudFront).',
+        qTerm: 'Route 53', prev: ['users'], next: ['cloudfront', 'elb', 'apigw']
+      },
+      {
+        id: 'cloudfront', x: 28, y: 232, w: 168, h: 68, tag: 'CDN', title: 'Amazon CloudFront', sub: 'Edge Caching + Static Web',
+        zone: '1. Global Edge & DNS',
+        clf: 'AWS Content Delivery Network (CDN) that caches images, videos, and websites at global Edge Locations close to users for fast load times.',
+        saa: 'Lock down private S3 origins with Origin Access Control (OAC). Use Signed Cookies for multi-file subscriber streams, CloudFront Functions (<1ms header rewrites), and Lambda@Edge (heavy origin logic).',
+        trap: 'CloudFront accelerates HTTP/HTTPS caching; for non-HTTP global TCP/UDP static IPs, choose AWS Global Accelerator.',
+        qTerm: 'CloudFront', prev: ['route53'], next: ['waf_shield', 's3', 'elb']
+      },
+      {
+        id: 'waf_shield', x: 28, y: 322, w: 168, h: 68, tag: 'PERIMETER', title: 'AWS WAF & Shield', sub: 'L7 SQLi/XSS & L3/4 DDoS',
+        zone: '1. Global Edge & DNS',
+        clf: 'AWS WAF blocks Layer 7 web attacks (SQL injection, XSS, bad bots). AWS Shield Standard gives FREE automatic Layer 3/4 DDoS protection to every AWS account.',
+        saa: 'Attach WAF to CloudFront, ALB, or API Gateway. Use AWS Firewall Manager to enforce WAF rules centrally across AWS Organizations. Shield Advanced adds 24/7 SRT & DDoS bill protection.',
+        trap: 'Security Groups & NACLs only inspect IP/ports — they CANNOT block SQL injection or XSS (use AWS WAF).',
+        qTerm: 'WAF|Shield', prev: ['cloudfront'], next: ['elb', 'apigw']
+      },
+      {
+        id: 'global_accel', x: 28, y: 404, w: 168, h: 62, tag: 'EDGE NET', title: 'Global Accelerator', sub: 'Static Anycast IPs (TCP/UDP)',
+        zone: '1. Global Edge & DNS',
+        clf: 'Routes global user traffic over the private AWS backbone using 2 static IP addresses for instant failover and lower latency.',
+        saa: 'Pick Global Accelerator over CloudFront whenever the scenario says non-HTTP (gaming/VoIP TCP/UDP), firewall IP allowlisting, or instant failover without DNS TTL caching.',
+        trap: 'Does NOT cache static content (unlike CloudFront).',
+        qTerm: 'Global Accelerator', prev: ['users'], next: ['elb']
+      },
+      {
+        id: 'hybrid', x: 28, y: 478, w: 168, h: 62, tag: 'HYBRID', title: 'Direct Connect / VPN', sub: 'On-Prem Fiber & TGW',
+        zone: '1. Global Edge & DNS',
+        clf: 'Site-to-Site VPN creates an encrypted tunnel over the public internet in minutes. Direct Connect is a dedicated private physical fiber line from your data center to AWS.',
+        saa: 'Pair Direct Connect + Site-to-Site VPN (BGP failover) for resilient private hybrid bandwidth. Use AWS Transit Gateway for hub-and-spoke transitive routing across 10-100+ VPCs.',
+        trap: 'Direct Connect is NOT encrypted by default and takes weeks/months to provision (use VPN when needed today).',
+        qTerm: 'Direct Connect|VPN|Transit Gateway', prev: ['users'], next: ['vpc_net']
+      },
+
+      // Zone 2: Entry & Auth
+      {
+        id: 'cognito', x: 238, y: 76, w: 162, h: 68, tag: 'AUTH', title: 'Amazon Cognito', sub: 'App Sign-Up & Social Login',
+        zone: '2. Entry, Auth & VPC',
+        clf: 'Handles sign-up, sign-in, and Google/Apple/Facebook social login for millions of external web & mobile app customers.',
+        saa: 'User Pools authenticate users (JWT tokens + API Gateway Cognito Authorizer); Identity Pools exchange tokens for temporary IAM AWS credentials to access S3/DynamoDB directly.',
+        trap: 'External app customers = Amazon Cognito. Internal employees signing into AWS accounts = AWS IAM Identity Center (SSO).',
+        qTerm: 'Cognito', prev: ['users'], next: ['apigw']
+      },
+      {
+        id: 'apigw', x: 238, y: 174, w: 162, h: 72, tag: 'API FRONT', title: 'Amazon API Gateway', sub: 'REST / HTTP / WebSockets',
+        zone: '2. Entry, Auth & VPC',
+        clf: 'Fully managed serverless front door that receives API calls, checks authentication, throttles abusive traffic, and invokes AWS Lambda or backend services.',
+        saa: 'Supports REST, HTTP (lower cost/latency), and WebSocket APIs, usage plans/API keys, caching, Cognito/Lambda Authorizers, and direct AWS service integrations (e.g., API GW -> SQS).',
+        trap: 'Need API keys, per-client rate throttling, or serverless WebSocket APIs? Choose API Gateway, not ALB.',
+        qTerm: 'API Gateway', prev: ['route53', 'waf_shield', 'cognito'], next: ['lambda', 'step_fn', 'sqs']
+      },
+      {
+        id: 'elb', x: 238, y: 278, w: 162, h: 74, tag: 'ROUTING', title: 'ELB (ALB / NLB / GWLB)', sub: 'Distribute Multi-AZ Traffic',
+        zone: '2. Entry, Auth & VPC',
+        clf: 'Automatically distributes incoming traffic across healthy EC2 instances or containers across multiple Availability Zones.',
+        saa: 'ALB = Layer 7 HTTP/HTTPS path (/api) & host routing + Lambda targets. NLB = Layer 4 TCP/UDP millions req/sec + Static Elastic IPs. GWLB = Layer 3 inline 3rd-party firewalls (GENEVE).',
+        trap: 'Never use ALB for TCP/UDP or static firewall IP allowlists (use NLB). Never store sessions on EC2 with sticky sessions when ASG scales in.',
+        qTerm: 'Load Balancer|ALB|NLB', prev: ['route53', 'cloudfront', 'waf_shield', 'global_accel'], next: ['ec2', 'containers']
+      },
+      {
+        id: 'vpc_net', x: 238, y: 386, w: 162, h: 148, tag: 'NETWORK', title: 'VPC, Subnets & NAT', sub: 'IGW, NAT GW, SG vs NACL, VPC Endpoints',
+        zone: '2. Entry, Auth & VPC',
+        clf: 'Your private virtual network in AWS. Public subnets use an Internet Gateway (IGW). Private subnets use a NAT Gateway for outbound-only patches. Security Groups are stateful (allow-only); NACLs are stateless (allow + DENY).',
+        saa: 'Use FREE Gateway VPC Endpoints for private EC2 -> S3/DynamoDB (zero NAT egress cost). Use Interface Endpoints (PrivateLink) for SQS/Secrets/KMS. Use Egress-Only IGW for private IPv6 outbound.',
+        trap: 'Trying to block a single malicious IP with a Security Group fails (allow-only) — use a Network ACL or AWS WAF.',
+        qTerm: 'VPC|NAT Gateway|Security Group|NACL|Endpoint', prev: ['hybrid'], next: ['ec2', 'containers', 'rds']
+      },
+
+      // Zone 3: Compute & Serverless
+      {
+        id: 'ec2', x: 422, y: 76, w: 164, h: 92, tag: 'IAAS COMPUTE', title: 'EC2 + Auto Scaling', sub: 'Virtual Servers (Spot/SP/RI)',
+        zone: '3. Compute & Containers',
+        clf: 'Resizable virtual servers with full OS control. EC2 Auto Scaling adds or removes servers automatically. Pricing: On-Demand, Savings Plans, Reserved, Spot (up to 90% off), Dedicated Hosts (BYOL).',
+        saa: 'Use Mixed Instances Policy (On-Demand/RI baseline + Spot burst) for stateless cost optimization, Scheduled Scaling for calendar spikes, SQS Queue Depth scaling, and Cluster Placement Group + EFA for HPC.',
+        trap: 'Under Shared Responsibility, YOU patch the EC2 guest OS. Always attach an IAM Role to EC2 — never store access keys on disk.',
+        qTerm: 'EC2|Auto Scaling|Spot|Savings Plans', prev: ['elb', 'vpc_net'], next: ['ebs_efs', 'elasticache', 'rds', 'sqs']
+      },
+      {
+        id: 'containers', x: 422, y: 192, w: 164, h: 92, tag: 'CONTAINERS', title: 'ECS / EKS + Fargate', sub: 'Docker & Serverless K8s',
+        zone: '3. Compute & Containers',
+        clf: 'Run Docker containers using ECS (AWS-native) or EKS (Kubernetes). Pair either with AWS Fargate to run containers serverlessly without managing EC2 servers.',
+        saa: 'Choose Fargate for serverless container tasks > 15 min (where Lambda times out). Choose EKS when Kubernetes portability / cloud-agnostic APIs are required; ECS for lowest AWS ops overhead.',
+        trap: 'Jobs taking > 15 minutes (like 45-min video rendering) belong on Fargate/ECS or AWS Batch — NOT AWS Lambda.',
+        qTerm: 'Fargate|ECS|EKS', prev: ['elb', 'vpc_net'], next: ['ebs_efs', 'rds', 'dynamodb', 'sqs']
+      },
+      {
+        id: 'lambda', x: 422, y: 308, w: 164, h: 94, tag: 'SERVERLESS', title: 'AWS Lambda', sub: 'Event-Driven (Max 15 Min)',
+        zone: '3. Compute & Containers',
+        clf: 'Upload code and run it automatically in response to events (S3 upload, API call, SQS message) with zero servers and per-millisecond billing.',
+        saa: 'Hard limits: 15-min timeout, 10 GB RAM, 10 GB /tmp. Fix cold starts with Provisioned Concurrency (NOT Reserved Concurrency). Protect RDS from Lambda connection spikes using Amazon RDS Proxy.',
+        trap: 'Lambda cannot run a 30-minute job (15-minute hard cap). Reserved Concurrency caps max scale — it does NOT eliminate cold starts.',
+        qTerm: 'Lambda', prev: ['apigw', 'sqs', 'eventbridge', 's3'], next: ['dynamodb', 'rds', 's3', 'sns', 'step_fn']
+      },
+      {
+        id: 'paas', x: 422, y: 426, w: 164, h: 108, tag: 'MANAGED PAAS', title: 'App Runner / Beanstalk', sub: '& Lightsail / Batch',
+        zone: '3. Compute & Containers',
+        clf: 'Elastic Beanstalk (PaaS: upload web code, AWS manages EC2/ELB/ASG), App Runner (deploy container URL with zero cluster ops), Lightsail (fixed-price beginner VPS), AWS Batch (large batch queues).',
+        saa: 'Pick App Runner for zero-infra container APIs straight from GitHub/ECR with automatic HTTPS; Elastic Beanstalk when developers want PaaS simplicity while keeping OS/EC2 access.',
+        trap: 'Beanstalk is PaaS for web apps; CloudFormation is declarative JSON/YAML IaC for ALL AWS resources.',
+        qTerm: 'Beanstalk|Lightsail|App Runner|Batch', prev: ['elb'], next: ['rds', 's3']
+      },
+
+      // Zone 4: Decoupling & Orchestration
+      {
+        id: 'sqs', x: 608, y: 76, w: 138, h: 94, tag: 'PULL QUEUE', title: 'Amazon SQS', sub: 'Decouple & Buffer Spikes',
+        zone: '4. Decoupling & Workflows',
+        clf: 'Message queue (pull model) decoupling producers from backend workers so traffic spikes wait safely in line instead of crashing servers.',
+        saa: 'SQS FIFO = strict ordering + exactly-once. Enable Long Polling (up to 20s) to cut empty API costs. Increase Visibility Timeout if workers process messages twice. Attach a DLQ for poison pills.',
+        trap: 'In SQS, only ONE consumer processes each message — to broadcast 1 event to 3 independent services, use SNS + SQS Fan-Out!',
+        qTerm: 'SQS', prev: ['apigw', 'ec2', 'containers', 'sns'], next: ['lambda', 'ec2']
+      },
+      {
+        id: 'sns', x: 608, y: 194, w: 138, h: 94, tag: 'PUB / SUB', title: 'Amazon SNS', sub: 'Push Fan-Out & Alerts',
+        zone: '4. Decoupling & Workflows',
+        clf: 'Push-based Publish/Subscribe messaging service that fans out one notification simultaneously to email, SMS, Lambda, HTTP, and multiple SQS queues.',
+        saa: 'SNS + SQS Fan-Out decouples 1 event into parallel durable queues (with Filter Policies so each queue only receives matching attributes).',
+        trap: 'SNS pushes messages immediately and does not store them for later polling like SQS.',
+        qTerm: 'SNS', prev: ['lambda', 'step_fn', 's3'], next: ['sqs', 'lambda']
+      },
+      {
+        id: 'eventbridge', x: 608, y: 312, w: 138, h: 94, tag: 'EVENT BUS', title: 'EventBridge', sub: 'AWS + SaaS Event Rules',
+        zone: '4. Decoupling & Workflows',
+        clf: 'Serverless event bus routing real-time events from AWS services, custom apps, and third-party SaaS partners (Zendesk, Datadog) via content rules or cron schedules.',
+        saa: 'Supports Schema Registry, Archive & Replay, cross-account event buses, and scheduled cron triggers to Lambda/Step Functions. Use Amazon AppFlow for bidirectional SaaS data sync (Salesforce -> S3).',
+        trap: 'Need scheduled cron jobs or SaaS webhook event routing across AWS services? Choose EventBridge over raw SNS.',
+        qTerm: 'EventBridge|AppFlow', prev: ['s3', 'lambda'], next: ['lambda', 'step_fn', 'ai_ml']
+      },
+      {
+        id: 'step_fn', x: 608, y: 430, w: 138, h: 104, tag: 'WORKFLOW', title: 'Step Functions', sub: 'Visual State Machines',
+        zone: '4. Decoupling & Workflows',
+        clf: 'Visual serverless workflow orchestrator coordinating multiple Lambda functions and microservices in sequential, branching, retry, or parallel steps.',
+        saa: 'Standard Workflows run up to 1 year (audit history, human approval callbacks); Express Workflows handle >100k/sec short high-volume event processing.',
+        trap: 'Do NOT chain Lambdas synchronously inside code with sleep loops — orchestrate multi-step workflows with Step Functions.',
+        qTerm: 'Step Functions', prev: ['apigw', 'lambda', 'eventbridge'], next: ['lambda', 'sns', 'dynamodb']
+      },
+
+      // Zone 5: Storage & Databases
+      {
+        id: 's3', x: 766, y: 76, w: 142, h: 72, tag: 'OBJECT', title: 'Amazon S3', sub: '11 9s · 7 Storage Classes',
+        zone: '5. Storage & Databases',
+        clf: 'Unlimited HTTP object storage with 99.999999999% (11 9s) durability. Intelligent-Tiering = unknown access; Glacier Deep Archive = lowest cost (12-48h retrieval).',
+        saa: 'S3 Object Lock Compliance Mode = immutable WORM (even root cannot delete). Presigned URLs = temp private access. CRR requires Versioning on BOTH buckets. S3 Tables = managed Apache Iceberg.',
+        trap: 'You CANNOT boot an EC2 operating system directly from S3 (use Amazon EBS).',
+        qTerm: 'S3|Glacier', prev: ['cloudfront', 'lambda', 'paas'], next: ['eventbridge', 'athena_glue', 'ai_ml']
+      },
+      {
+        id: 'ebs_efs', x: 766, y: 162, w: 142, h: 72, tag: 'BLOCK / FILE', title: 'EBS / EFS / FSx', sub: 'Block, Linux NFS, Win SMB',
+        zone: '5. Storage & Databases',
+        clf: 'EBS = single-AZ persistent block drive for EC2. Instance Store = ephemeral (lost on stop!). EFS = multi-AZ shared Linux NFS. FSx = native Windows SMB + Active Directory (or Lustre HPC).',
+        saa: 'Migrate gp2 -> gp3 to save 20% and decouple IOPS. Use io2 Block Express for >64k IOPS or Multi-Attach. Use EFS-IA Lifecycle to cut cost on untouched files. Storage Gateway = on-prem S3 cache.',
+        trap: 'EC2 Instance Store is WIPED on instance stop/terminate. Windows SMB needs FSx for Windows — NEVER EFS.',
+        qTerm: 'EBS|EFS|FSx|Instance Store|Storage Gateway', prev: ['ec2', 'containers'], next: ['s3']
+      },
+      {
+        id: 'rds', x: 766, y: 248, w: 142, h: 72, tag: 'SQL DB', title: 'RDS & Aurora', sub: 'Multi-AZ HA + Read Replicas',
+        zone: '5. Storage & Databases',
+        clf: 'Managed relational SQL databases (MySQL, Postgres, Oracle, SQL Server). Aurora delivers 5x MySQL / 3x Postgres speed. Multi-AZ = automatic failover; Read Replicas = scale reads.',
+        saa: 'Use RDS Proxy to pool Lambda connections. Encrypt existing unencrypted RDS via Snapshot -> Copy Encrypted -> Restore. Aurora Global DB = <1s cross-Region DR; Aurora Backtrack = instant rewind.',
+        trap: 'RDS Multi-AZ standby is for failover ONLY — it CANNOT serve read queries (use Read Replicas for read scaling).',
+        qTerm: 'RDS|Aurora', prev: ['ec2', 'containers', 'lambda', 'elasticache'], next: ['athena_glue']
+      },
+      {
+        id: 'dynamodb', x: 766, y: 332, w: 142, h: 64, tag: 'NOSQL', title: 'DynamoDB + DAX', sub: 'Serverless ms NoSQL',
+        zone: '5. Storage & Databases',
+        clf: 'Serverless NoSQL key-value & document database with single-digit millisecond latency at any scale (shopping carts, sessions).',
+        saa: 'Use DynamoDB Accelerator (DAX) for microsecond read caching without app rewrites, Global Tables for active-active multi-Region writes, On-Demand for spiky traffic, and TTL for free item expiry.',
+        trap: 'Do NOT run complex ad-hoc multi-table BI SQL joins on DynamoDB (use Redshift or Athena).',
+        qTerm: 'DynamoDB|DAX', prev: ['lambda', 'containers', 'step_fn'], next: ['kinesis']
+      },
+      {
+        id: 'elasticache', x: 766, y: 406, w: 142, h: 62, tag: 'CACHE', title: 'ElastiCache', sub: 'Redis / Memcached',
+        zone: '5. Storage & Databases',
+        clf: 'Managed in-memory cache (Redis/Valkey or Memcached) delivering microsecond responses to offload heavy relational database reads and store user sessions.',
+        saa: 'Choose Redis for Multi-AZ HA, persistence, sorted-set leaderboards, and session stores; Memcached for simple multi-threaded volatile caching. Need durable Redis DB? Amazon MemoryDB.',
+        trap: 'ElastiCache is volatile cache — externalize stateless EC2 sessions here instead of using ALB Sticky Sessions.',
+        qTerm: 'ElastiCache|MemoryDB', prev: ['ec2'], next: ['rds']
+      },
+      {
+        id: 'redshift', x: 766, y: 478, w: 142, h: 62, tag: 'WAREHOUSE', title: 'Redshift / Spec. DBs', sub: 'OLAP, Graph, IoT DBs',
+        zone: '5. Storage & Databases',
+        clf: 'Amazon Redshift = petabyte OLAP data warehouse for SQL analytics. Neptune = Graph DB (social/fraud). DocumentDB = MongoDB. Timestream = IoT time-series.',
+        saa: 'Redshift Spectrum queries S3 directly; Concurrency Scaling handles BI query bursts. Use AWS DMS + Schema Conversion Tool (SCT) to migrate heterogeneous databases to AWS.',
+        trap: 'OLTP transactions = RDS/Aurora. Petabyte OLAP analytics warehouse = Amazon Redshift.',
+        qTerm: 'Redshift|Neptune|DMS|Timestream', prev: ['athena_glue', 'kinesis'], next: ['quicksight']
+      },
+
+      // Zone 6: Analytics & AI
+      {
+        id: 'kinesis', x: 950, y: 76, w: 182, h: 86, tag: 'STREAMING', title: 'Kinesis & Firehose', sub: 'Real-Time Ingestion Streams',
+        zone: '6. Analytics & AI / ML',
+        clf: 'Collects and processes real-time streaming data (clickstreams, IoT telemetry, logs) continuously.',
+        saa: 'Amazon Data Firehose delivers near-real-time streams directly into S3/Redshift/OpenSearch with ZERO server management. Kinesis Data Streams gives sub-second real-time custom consumers & replay.',
+        trap: 'Least operational overhead streaming into S3 = Data Firehose (NOT custom EC2 consumers on Data Streams).',
+        qTerm: 'Kinesis|Firehose', prev: ['dynamodb', 's3'], next: ['s3', 'redshift', 'athena_glue']
+      },
+      {
+        id: 'athena_glue', x: 950, y: 186, w: 182, h: 94, tag: 'DATA LAKE', title: 'Athena, Glue & EMR', sub: 'SQL on S3, ETL & Spark',
+        zone: '6. Analytics & AI / ML',
+        clf: 'Athena = serverless standard SQL directly on S3 files. AWS Glue = serverless ETL + Data Catalog. Amazon EMR = managed Apache Spark / Hadoop clusters.',
+        saa: 'Convert CSV/JSON to columnar Parquet in Glue + partition by date to slash Athena scan costs up to 90%. Use AWS Lake Formation for row/column S3 data lake permissions. Use Spot ONLY on EMR Task nodes.',
+        trap: 'Ad-hoc SQL directly on S3 without loading a database = Amazon Athena (never Redshift).',
+        qTerm: 'Athena|Glue|EMR', prev: ['s3', 'rds', 'kinesis'], next: ['redshift', 'quicksight']
+      },
+      {
+        id: 'quicksight', x: 950, y: 304, w: 182, h: 80, tag: 'BI CHARTS', title: 'Amazon QuickSight', sub: 'Serverless BI Dashboards',
+        zone: '6. Analytics & AI / ML',
+        clf: 'Serverless Business Intelligence (BI) service to build interactive visual dashboards from S3, Athena, and Redshift — billed per user session.',
+        saa: 'SPICE in-memory engine accelerates dashboard queries; supports embedded analytics and ML anomaly insights without provisioning BI servers.',
+        trap: 'Running SQL on S3 = Athena; visual executive charts/dashboards = QuickSight.',
+        qTerm: 'QuickSight', prev: ['athena_glue', 'redshift'], next: []
+      },
+      {
+        id: 'ai_ml', x: 950, y: 408, w: 182, h: 126, tag: 'AI / GENAI', title: 'Bedrock, SageMaker & AI', sub: 'Textract, Rekognition, Polly, Comprehend, Transcribe',
+        zone: '6. Analytics & AI / ML',
+        clf: 'Bedrock = managed Generative AI models API. SageMaker = build/train custom ML. Textract = PDF OCR. Rekognition = vision. Comprehend = NLP sentiment. Polly = Text-to-Speech. Transcribe = Speech-to-Text. Lex = chatbots. Kendra = enterprise search. Fraud Detector = fraud ML.',
+        saa: 'Always prefer managed AI APIs (Textract + Comprehend Medical, Rekognition + A2I human review) over building custom ML pipelines on SageMaker/EC2 from scratch.',
+        trap: 'Polly = Text-to-Speech (talking parrot); Transcribe = Speech-to-Text; Textract = scanned PDFs/tables.',
+        qTerm: 'Textract|Comprehend|Polly|Transcribe|Rekognition|SageMaker|Bedrock|Fraud', prev: ['s3', 'eventbridge'], next: ['quicksight']
+      },
+
+      // Zone 7: Cross-Cutting Security, Ops, CI/CD & Governance Rail
+      {
+        id: 'iam_org', x: 28, y: 604, w: 210, h: 88, tag: 'IDENTITY & ORG', title: 'IAM, SSO, Orgs & Control Tower', sub: 'Roles, SCPs, RAM, Billing',
+        zone: '7. Security, Ops, CI/CD & Governance',
+        clf: 'IAM controls least-privilege access (enable Root MFA; use Roles for EC2/Lambda). IAM Identity Center = employee SSO. Organizations = SCP guardrails + Consolidated Billing. Control Tower = turnkey multi-account Landing Zone. RAM = share subnets/TGW across accounts.',
+        saa: 'SCPs cap maximum permissions across OUs (even member account root!), but never grant access by themselves. Explicit DENY always overrides any Allow across IAM, SCP, and Resource policies.',
+        trap: 'IAM Credential Report = user/MFA CSV; IAM Access Analyzer = externally shared resources; AWS Artifact = SOC/PCI/HIPAA BAA reports.',
+        qTerm: 'IAM|Organizations|SCP|Control Tower|Artifact|RAM', prev: [], next: []
+      },
+      {
+        id: 'kms_secrets', x: 252, y: 604, w: 210, h: 88, tag: 'KEYS & CONFIG', title: 'KMS, CloudHSM, Secrets & ACM', sub: 'Parameter Store & AppConfig',
+        zone: '7. Security, Ops, CI/CD & Governance',
+        clf: 'KMS = managed encryption keys; CloudHSM = single-tenant FIPS 140-2 L3 hardware; Secrets Manager = auto-rotating DB passwords; Parameter Store = free config strings; AppConfig = safe feature flags; ACM = free auto-renewing HTTPS certs.',
+        saa: 'S3 SSE-KMS with Customer Managed Key (CMK) provides key policies + CloudTrail key audit + auto rotation. Remember: EC2 reading SSM SecureString needs BOTH ssm:GetParameter AND kms:Decrypt!',
+        trap: 'KMS encrypts keys/data — it does NOT store or auto-rotate RDS passwords (use Secrets Manager).',
+        qTerm: 'KMS|CloudHSM|Secrets Manager|ACM|Parameter Store|AppConfig', prev: [], next: []
+      },
+      {
+        id: 'obs_audit', x: 476, y: 604, w: 210, h: 88, tag: 'OBSERVABILITY', title: 'CloudWatch, CloudTrail, Config', sub: '& AWS X-Ray / Trusted Advisor',
+        zone: '7. Security, Ops, CI/CD & Governance',
+        clf: 'CloudWatch = CPU/logs/alarms. CloudTrail = WHO called WHAT AWS API. AWS Config = resource configuration history & compliance rules. AWS X-Ray = distributed microservices tracing. Trusted Advisor = 5-pillar best-practice checks.',
+        saa: 'Push CloudTrail to S3 with Log File Validation + CloudWatch Logs for alarms. Use AWS Config Auto-Remediation (via SSM Automation) to close public S3 buckets or open port 22 automatically.',
+        trap: 'WHO deleted a bucket? CloudTrail. CPU spike at 2 PM? CloudWatch. When did SG change? AWS Config. Slow microservice hop? AWS X-Ray.',
+        qTerm: 'CloudWatch|CloudTrail|Config|X-Ray|Trusted Advisor', prev: [], next: []
+      },
+      {
+        id: 'sec_trio', x: 700, y: 604, w: 210, h: 88, tag: 'THREAT & CVE', title: 'GuardDuty, Inspector & Macie', sub: '+ Security Hub & Detective',
+        zone: '7. Security, Ops, CI/CD & Governance',
+        clf: 'GuardDuty = ML threat detection (CloudTrail, VPC Flow, DNS logs). Inspector = CVE scans (EC2, ECR, Lambda). Macie = ML PII discovery in S3. Security Hub = single-pane aggregator. Detective = root-cause investigation.',
+        saa: 'Enable GuardDuty + Security Hub delegated administrator across AWS Organizations so findings from every member account stream into a central Security account automatically.',
+        trap: 'S3 PII/SSNs = Macie. EC2/ECR/Lambda CVEs = Inspector. Crypto mining / anomalous APIs = GuardDuty.',
+        qTerm: 'GuardDuty|Inspector|Macie|Security Hub', prev: [], next: []
+      },
+      {
+        id: 'cicd_iac', x: 924, y: 604, w: 208, h: 88, tag: 'IAC & CI/CD', title: 'CloudFormation, CDK & CI/CD', sub: 'CodePipeline/Build/Deploy + SSM',
+        zone: '7. Security, Ops, CI/CD & Governance',
+        clf: 'CloudFormation = JSON/YAML Infrastructure as Code (IaC). CDK = IaC in Python/TypeScript. CodePipeline orchestrates CodeBuild (build/test) & CodeDeploy (rollout). Service Catalog = approved IT stacks. SSM Session Manager = browser shell with zero SSH keys.',
+        saa: 'Use CloudFormation StackSets for multi-account/multi-Region deployments and SSM Session Manager (with IAM Role + VPC Interface Endpoints) to eliminate SSH port 22 bastions completely.',
+        trap: 'CloudFormation builds infrastructure; CodePipeline/CodeBuild/CodeDeploy builds and releases application code.',
+        qTerm: 'CloudFormation|CDK|CodePipeline|Systems Manager|Service Catalog', prev: [], next: []
+      }
+    ];
+
+    const EDGES = [
+      ['users', 'route53'], ['users', 'global_accel'], ['users', 'hybrid'], ['users', 'cognito'],
+      ['route53', 'cloudfront'], ['route53', 'elb'], ['route53', 'apigw'],
+      ['cloudfront', 'waf_shield'], ['cloudfront', 's3'], ['cloudfront', 'elb'],
+      ['waf_shield', 'elb'], ['waf_shield', 'apigw'],
+      ['global_accel', 'elb'], ['hybrid', 'vpc_net'],
+      ['cognito', 'apigw'], ['apigw', 'lambda'], ['apigw', 'step_fn'], ['apigw', 'sqs'],
+      ['elb', 'ec2'], ['elb', 'containers'], ['elb', 'paas'],
+      ['vpc_net', 'ec2'], ['vpc_net', 'containers'], ['vpc_net', 'rds'],
+      ['ec2', 'ebs_efs'], ['ec2', 'elasticache'], ['ec2', 'rds'], ['ec2', 'sqs'],
+      ['containers', 'ebs_efs'], ['containers', 'rds'], ['containers', 'dynamodb'],
+      ['lambda', 'dynamodb'], ['lambda', 'rds'], ['lambda', 's3'], ['lambda', 'sns'], ['lambda', 'step_fn'],
+      ['sqs', 'lambda'], ['sns', 'sqs'], ['eventbridge', 'lambda'], ['eventbridge', 'step_fn'], ['eventbridge', 'ai_ml'],
+      ['step_fn', 'sns'], ['step_fn', 'dynamodb'],
+      ['s3', 'eventbridge'], ['s3', 'athena_glue'], ['s3', 'ai_ml'],
+      ['elasticache', 'rds'], ['dynamodb', 'kinesis'], ['kinesis', 'athena_glue'], ['kinesis', 'redshift'],
+      ['athena_glue', 'redshift'], ['athena_glue', 'quicksight'], ['redshift', 'quicksight'], ['ai_ml', 'quicksight']
+    ];
+
+    const FLOWS = {
+      web: {
+        title: 'Flow 1: Classic High-Availability Web Application Request',
+        steps: [
+          { node: 'users', text: 'Step 1 — A customer opens your website in a browser or mobile app.' },
+          { node: 'route53', text: 'Step 2 — Amazon Route 53 resolves your domain name via DNS and routes to the healthiest endpoint.' },
+          { node: 'cloudfront', text: 'Step 3 — Amazon CloudFront serves cached images/JS/CSS from the nearest global Edge Location (or fetches static files from Amazon S3 via OAC).' },
+          { node: 'waf_shield', text: 'Step 4 — AWS Shield absorbs Layer 3/4 DDoS floods while AWS WAF inspects Layer 7 HTTP payloads to block SQL injection & XSS.' },
+          { node: 'elb', text: 'Step 5 — An Application Load Balancer (ALB) distributes clean HTTPS requests across multiple Availability Zones.' },
+          { node: 'ec2', text: 'Step 6 — Stateless EC2 or ECS/Fargate app servers inside Private Subnets run your business logic and auto-scale on demand.' },
+          { node: 'elasticache', text: 'Step 7 — The app checks Amazon ElastiCache (Redis) first for microsecond hot reads and shared shopping-cart sessions.' },
+          { node: 'rds', text: 'Step 8 — Cache misses and transactional writes hit Amazon RDS / Aurora Multi-AZ (synchronous standby for HA + Read Replicas for heavy reads).' }
+        ]
+      },
+      serverless: {
+        title: 'Flow 2: Event-Driven Serverless Order Pipeline (Zero Servers)',
+        steps: [
+          { node: 'users', text: 'Step 1 — A mobile shopper taps "Place Order" in your app.' },
+          { node: 'cognito', text: 'Step 2 — Amazon Cognito authenticates the external customer (email or Google/Apple login) and issues a JWT token.' },
+          { node: 'apigw', text: 'Step 3 — Amazon API Gateway validates the Cognito token, enforces throttling limits, and routes the REST/HTTP request.' },
+          { node: 'lambda', text: 'Step 4 — AWS Lambda executes order-intake code in milliseconds without managing any EC2 servers.' },
+          { node: 'dynamodb', text: 'Step 5 — Lambda writes the order record to Amazon DynamoDB with consistent single-digit millisecond latency.' },
+          { node: 'sqs', text: 'Step 6 — Lambda drops the invoice/shipping job into an Amazon SQS queue so checkout returns immediately while spikes buffer safely.' },
+          { node: 'step_fn', text: 'Step 7 — AWS Step Functions orchestrates payment verification, inventory reservation, and retry logic visually.' },
+          { node: 'sns', text: 'Step 8 — Amazon SNS fans out the confirmation email/SMS and alerts downstream fulfillment microservices.' }
+        ]
+      },
+      data_ai: {
+        title: 'Flow 3: S3 Data Lake, Analytics & Generative AI Pipeline',
+        steps: [
+          { node: 's3', text: 'Step 1 — Raw invoices, CSV/Parquet files, and logs land durably in Amazon S3 (11 9s durability, Intelligent-Tiering).' },
+          { node: 'eventbridge', text: 'Step 2 — Amazon EventBridge detects new S3 object uploads and triggers automated processing rules.' },
+          { node: 'ai_ml', text: 'Step 3 — Amazon Textract extracts scanned PDF tables, Comprehend detects sentiment, and Amazon Bedrock summarizes insights with GenAI foundation models.' },
+          { node: 'athena_glue', text: 'Step 4 — AWS Glue runs serverless ETL to catalog and convert files to Parquet; Amazon Athena runs ad-hoc SQL directly on S3.' },
+          { node: 'redshift', text: 'Step 5 — Aggregated historical enterprise data loads into Amazon Redshift for petabyte-scale OLAP warehousing.' },
+          { node: 'quicksight', text: 'Step 6 — Executives explore interactive, per-session serverless BI dashboards in Amazon QuickSight.' }
+        ]
+      },
+      cicd_sec: {
+        title: 'Flow 4: Automated CI/CD Deployment, Observability & Security Audit',
+        steps: [
+          { node: 'cicd_iac', text: 'Step 1 — Developers push code & CloudFormation/CDK templates; AWS CodePipeline runs CodeBuild (compile/test) and CodeDeploy (zero-downtime rollout).' },
+          { node: 'iam_org', text: 'Step 2 — AWS Organizations + Control Tower + SCPs enforce account guardrails while IAM Roles issue least-privilege temporary credentials.' },
+          { node: 'kms_secrets', text: 'Step 3 — AWS KMS encrypts S3/EBS/RDS at rest, ACM auto-renews HTTPS certificates, and Secrets Manager auto-rotates DB passwords.' },
+          { node: 'obs_audit', text: 'Step 4 — CloudWatch monitors CPU/logs/alarms, X-Ray traces microservice latency, CloudTrail audits WHO called what API, and AWS Config tracks compliance history.' },
+          { node: 'sec_trio', text: 'Step 5 — GuardDuty catches ML threats, Inspector scans CVEs, Macie scans S3 for PII, and AWS Security Hub aggregates every finding into one pane.' }
+        ]
+      }
+    };
+
+    const CHALLENGES = [
+      {
+        prompt: 'Mission 1/6: A global web app is getting hit by SQL injection attacks and slow image loads for overseas users. Click the 2 Edge services that cache images globally AND block Layer 7 SQLi.',
+        targets: ['cloudfront', 'waf_shield'],
+        explain: 'Amazon CloudFront caches static content globally at Edge Locations, and AWS WAF inspects Layer 7 HTTP requests to block SQL injection & XSS.'
+      },
+      {
+        prompt: 'Mission 2/6: A mobile app with 2 million external users needs social login (Google/Apple), a managed REST API front door, and serverless event code under 15 minutes. Click those 3 services!',
+        targets: ['cognito', 'apigw', 'lambda'],
+        explain: 'Amazon Cognito handles external user auth, API Gateway fronts and throttles the REST API, and AWS Lambda runs serverless code (<15 min).'
+      },
+      {
+        prompt: 'Mission 3/6: Flash sales crash your backend workers during spikes, and one checkout event must notify both email AND multiple downstream services. Click the Queue + Pub/Sub services.',
+        targets: ['sqs', 'sns'],
+        explain: 'Amazon SQS buffers/decouples spikes in a pull queue, and Amazon SNS fans out push notifications to multiple subscribers at once.'
+      },
+      {
+        prompt: 'Mission 4/6: Store raw scanned PDFs durably with 11 9s durability, extract printed tables using AI OCR, and run serverless SQL directly on the output files. Click all 3 services!',
+        targets: ['s3', 'ai_ml', 'athena_glue'],
+        explain: 'Amazon S3 stores files with 11 9s durability, Amazon Textract (AI/ML) extracts scanned PDF text/tables, and Amazon Athena runs serverless SQL directly on S3.'
+      },
+      {
+        prompt: 'Mission 5/6: Your RDS relational database is slow from repetitive hot reads and must survive an Availability Zone outage. Click the In-Memory Cache + Managed SQL services.',
+        targets: ['elasticache', 'rds'],
+        explain: 'Amazon ElastiCache (Redis) offloads repetitive reads at sub-ms latency, and Amazon RDS / Aurora Multi-AZ provides automatic synchronous AZ failover.'
+      },
+      {
+        prompt: 'Mission 6/6: A security auditor asks: "WHO deleted that resource, are any S3 buckets holding PII, and how are our DB passwords auto-rotated?" Click the 3 Foundation boxes in Zone 7!',
+        targets: ['obs_audit', 'sec_trio', 'kms_secrets'],
+        explain: 'CloudTrail (Observability) records WHO called what API, Macie (Threat & CVE) discovers S3 PII, and Secrets Manager (Keys & Config) auto-rotates DB passwords.'
+      }
+    ];
+
+    const state = {
+      depth: 'clf', // 'clf' | 'saa'
+      embed: false,
+      selectedId: 'route53',
+      activeFlow: null,
+      flowStep: 0,
+      tourRunning: false,
+      challengeMode: false,
+      challengeIdx: 0,
+      challengeHits: new Set(),
+      challengeScore: 0,
+      qCtxIds: [],
+      qAnsIds: [],
+      qRevealed: false,
+      qLabel: ''
+    };
+
+    const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+    function centerOf(n) { return { cx: n.x + n.w / 2, cy: n.y + n.h / 2 }; }
+
+    function buildSvg() {
+      const edgesG = document.getElementById('edgesLayer');
+      const nodesG = document.getElementById('nodesLayer');
+      edgesG.innerHTML = '';
+      nodesG.innerHTML = '';
+
+      EDGES.forEach(([fromId, toId]) => {
+        const a = nodeMap[fromId], b = nodeMap[toId];
+        if (!a || !b) return;
+        const ca = centerOf(a), cb = centerOf(b);
+        let x1 = ca.cx, y1 = ca.cy, x2 = cb.cx, y2 = cb.cy;
+        if (Math.abs(cb.cx - ca.cx) > Math.abs(cb.cy - ca.cy)) {
+          x1 = cb.cx > ca.cx ? a.x + a.w : a.x;
+          x2 = cb.cx > ca.cx ? b.x : b.x + b.w;
+        } else {
+          y1 = cb.cy > ca.cy ? a.y + a.h : a.y;
+          y2 = cb.cy > ca.cy ? b.y : b.y + b.h;
+        }
+        const mx = (x1 + x2) / 2;
+        const d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', d);
+        p.setAttribute('class', 'edge-line');
+        p.setAttribute('marker-end', 'url(#arrowGray)');
+        p.dataset.from = fromId;
+        p.dataset.to = toId;
+        edgesG.appendChild(p);
+      });
+
+      NODES.forEach(n => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'node-g');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('role', 'button');
+        g.setAttribute('aria-label', n.title + ' - ' + n.sub);
+        g.dataset.id = n.id;
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('class', 'node-rect');
+        rect.setAttribute('x', n.x); rect.setAttribute('y', n.y);
+        rect.setAttribute('width', n.w); rect.setAttribute('height', n.h);
+        g.appendChild(rect);
+
+        const tTag = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        tTag.setAttribute('class', 'node-tag');
+        tTag.setAttribute('x', n.x + 10); tTag.setAttribute('y', n.y + 16);
+        tTag.textContent = n.tag;
+        g.appendChild(tTag);
+
+        const tTitle = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        tTitle.setAttribute('class', 'node-title');
+        tTitle.setAttribute('x', n.x + 10); tTitle.setAttribute('y', n.y + 34);
+        tTitle.textContent = n.title;
+        g.appendChild(tTitle);
+
+        // Wrap subtitle cleanly into 1 or 2 lines
+        const words = n.sub.split(' ');
+        const maxChars = Math.floor((n.w - 18) / 5.7);
+        const lines = [];
+        let cur = '';
+        words.forEach(w => {
+          if ((cur + ' ' + w).trim().length > maxChars && cur) { lines.push(cur); cur = w; }
+          else cur = (cur + ' ' + w).trim();
+        });
+        if (cur) lines.push(cur);
+
+        lines.slice(0, 3).forEach((ln, idx) => {
+          const tSub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          tSub.setAttribute('class', 'node-sub');
+          tSub.setAttribute('x', n.x + 10);
+          tSub.setAttribute('y', n.y + 50 + idx * 13);
+          tSub.textContent = ln;
+          g.appendChild(tSub);
+        });
+
+        g.onclick = () => onNodeClick(n.id);
+        g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNodeClick(n.id); } };
+        nodesG.appendChild(g);
+      });
+    }
+
+    function stopAudio() {
+      state.tourRunning = false;
+      if (window.Narrator) window.Narrator.stop();
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('btnStopAudio').style.display = 'none';
+      document.getElementById('btnGuidedTour').textContent = "Audio Bird's-Eye Tour";
+    }
+
+    function speakText(text, onEnd) {
+      const stopBtn = document.getElementById('btnStopAudio');
+      if (window.Narrator && window.Narrator.isSupported()) {
+        stopBtn.style.display = 'inline-flex';
+        window.Narrator.speak(text, {
+          rate: 1.05,
+          onEnd: () => {
+            if (!state.tourRunning) stopBtn.style.display = 'none';
+            if (onEnd) onEnd();
+          }
+        });
+      } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 1.05;
+        if (onEnd) u.onend = onEnd;
+        window.speechSynthesis.speak(u);
+      } else if (onEnd) onEnd();
+    }
+
+    function onNodeClick(id) {
+      state.selectedId = id;
+      if (state.challengeMode) {
+        handleChallengePick(id);
+      } else if (window.SonicSFX) {
+        window.SonicSFX.play('jump');
+      }
+      renderHighlights();
+      renderInspector();
+    }
+
+    function handleChallengePick(id) {
+      const ch = CHALLENGES[state.challengeIdx];
+      if (!ch) return;
+      const g = document.querySelector(`.node-g[data-id="${id}"]`);
+      if (ch.targets.includes(id)) {
+        if (!state.challengeHits.has(id)) {
+          state.challengeHits.add(id);
+          if (window.SonicSFX) window.SonicSFX.play('ring');
+        }
+        if (state.challengeHits.size === ch.targets.length) {
+          state.challengeScore++;
+          if (window.SonicSFX) window.SonicSFX.play('actClear');
+          renderChallengeBanner(true);
+        } else {
+          renderChallengeBanner(false);
+        }
+      } else {
+        if (window.SonicSFX) window.SonicSFX.play('loseRings');
+        if (g) {
+          g.classList.add('challenge-miss');
+          setTimeout(() => g.classList.remove('challenge-miss'), 450);
+        }
+      }
+    }
+
+    function renderHighlights() {
+      const flow = state.activeFlow ? FLOWS[state.activeFlow] : null;
+      const flowNodes = flow ? flow.steps.map(s => s.node) : [];
+      const curNode = flow ? flow.steps[state.flowStep].node : null;
+      const visitedSet = new Set(flow ? flowNodes.slice(0, state.flowStep + 1) : []);
+      const hasQRef = !flow && !state.challengeMode && (state.qCtxIds.length > 0 || (state.qRevealed && state.qAnsIds.length > 0));
+      const ctxSet = new Set(state.qCtxIds);
+      const ansSet = new Set(state.qRevealed ? state.qAnsIds : []);
+      const allQSet = new Set([...ctxSet, ...ansSet]);
+
+      document.querySelectorAll('.node-g').forEach(g => {
+        const id = g.dataset.id;
+        g.classList.remove('selected', 'dimmed', 'flow-visited', 'flow-current', 'challenge-hit', 'q-ctx', 'q-ans');
+        if (state.challengeMode) {
+          if (state.challengeHits.has(id)) g.classList.add('challenge-hit');
+          else if (id === state.selectedId) g.classList.add('selected');
+        } else if (flow) {
+          if (id === curNode) g.classList.add('flow-current');
+          else if (visitedSet.has(id)) g.classList.add('flow-visited');
+          else if (flowNodes.includes(id)) { /* upcoming */ }
+          else g.classList.add('dimmed');
+        } else if (hasQRef) {
+          if (ansSet.has(id)) g.classList.add('q-ans');
+          else if (ctxSet.has(id)) g.classList.add('q-ctx');
+          else g.classList.add('dimmed');
+          if (id === state.selectedId) g.classList.add('selected');
+        } else {
+          if (id === state.selectedId) g.classList.add('selected');
+        }
+      });
+
+      document.querySelectorAll('.edge-line').forEach(p => {
+        p.classList.remove('dimmed', 'active-flow');
+        p.setAttribute('marker-end', 'url(#arrowGray)');
+        if (flow) {
+          let isFlowEdge = false;
+          for (let i = 0; i < state.flowStep; i++) {
+            if (p.dataset.from === flowNodes[i] && p.dataset.to === flowNodes[i + 1]) isFlowEdge = true;
+          }
+          if (isFlowEdge) {
+            p.classList.add('active-flow');
+            p.setAttribute('marker-end', 'url(#arrowOrange)');
+          } else {
+            p.classList.add('dimmed');
+          }
+        } else if (hasQRef) {
+          if (allQSet.has(p.dataset.from) && allQSet.has(p.dataset.to)) {
+            p.classList.add('active-flow');
+            p.setAttribute('marker-end', 'url(#arrowOrange)');
+          } else {
+            p.classList.add('dimmed');
+          }
+        }
+      });
+    }
+
+    function applyQuestionSync(payload) {
+      if (!payload) return;
+      if (payload.depth === 'saa' || payload.depth === 'clf') {
+        state.depth = payload.depth;
+        document.getElementById('btnDepthSaa').classList.toggle('btn-active', state.depth === 'saa');
+        document.getElementById('btnDepthClf').classList.toggle('btn-active-cyan', state.depth === 'clf');
+      }
+      state.activeFlow = null;
+      state.challengeMode = false;
+      document.querySelectorAll('[data-flow]').forEach(b => b.classList.remove('btn-active'));
+      document.getElementById('flowBanner').classList.remove('visible', 'challenge');
+
+      state.qCtxIds = (payload.ctxIds || []).filter(id => nodeMap[id]);
+      state.qAnsIds = (payload.ansIds || []).filter(id => nodeMap[id]);
+      state.qRevealed = Boolean(payload.revealed);
+      state.qLabel = payload.label || '';
+
+      if (state.qRevealed && state.qAnsIds.length) state.selectedId = state.qAnsIds[0];
+      else if (state.qCtxIds.length) state.selectedId = state.qCtxIds[0];
+
+      const strip = document.getElementById('qrefStrip');
+      const status = document.getElementById('qrefStatus');
+      const ansLeg = document.getElementById('qrefAnsLegend');
+      const fullLink = document.getElementById('qrefFullscreen');
+      if (strip && status) {
+        strip.classList.add('visible');
+        strip.classList.toggle('revealed', state.qRevealed);
+        if (ansLeg) ansLeg.style.display = state.qRevealed ? 'inline-flex' : 'none';
+        if (fullLink) fullLink.href = `aws-architecture-birdseye.html?depth=${state.depth}`;
+        const ctxNames = state.qCtxIds.map(id => nodeMap[id].title).join(', ');
+        const ansNames = state.qAnsIds.map(id => nodeMap[id].title).join(', ');
+        if (state.qRevealed) {
+          status.innerHTML = `<strong>${state.qLabel ? state.qLabel + ' — ' : ''}Answer Architecture Highlighted:</strong> ${ansNames || ctxNames || 'Explore all 33 AWS services below'}`;
+        } else {
+          status.innerHTML = `<strong>${state.qLabel ? state.qLabel + ' — ' : ''}Reference Mode (No Spoilers):</strong> ${ctxNames ? 'Question mentions ' + ctxNames : 'Scan the 7 zones below to locate the right AWS service'}`;
+        }
+      }
+      renderHighlights();
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const n = nodeMap[state.selectedId] || NODES[0];
+      const panel = document.getElementById('inspectorPanel');
+      const simUrl = state.depth === 'clf'
+        ? `clf-c02-exam-simulator.html?q=${encodeURIComponent(n.qTerm)}&label=${encodeURIComponent(n.title)}`
+        : `saa-c03-exam-simulator.html?q=${encodeURIComponent(n.qTerm)}&label=${encodeURIComponent(n.title)}`;
+      const kwUrl = state.depth === 'clf'
+        ? `clf-c02-keyword-decoder.html?q=${encodeURIComponent(n.qTerm.split('|')[0])}`
+        : `saa-c03-keyword-decoder.html?q=${encodeURIComponent(n.qTerm.split('|')[0])}`;
+
+      const prevChips = (n.prev || []).map(pid => nodeMap[pid] ? `<button type="button" class="conn-chip" data-jump="${pid}">&larr; ${nodeMap[pid].title}</button>` : '').join('');
+      const nextChips = (n.next || []).map(nid => nodeMap[nid] ? `<button type="button" class="conn-chip" data-jump="${nid}">${nodeMap[nid].title} &rarr;</button>` : '').join('');
+
+      panel.innerHTML = `
+        <div class="insp-badges">
+          <span class="pill cyan">${n.zone}</span>
+          <span class="pill orange">${n.tag}</span>
+        </div>
+        <h2>${n.title}</h2>
+        <div class="insp-role">${n.sub}</div>
+
+        <div class="insp-block">
+          <h3>CLF-C02 Plain-English Role ${state.depth === 'clf' ? '(Active Mode)' : ''}</h3>
+          <p>${n.clf}</p>
+        </div>
+
+        <div class="insp-block saa">
+          <h3>SAA-C03 Architect Tie-Breaker ${state.depth === 'saa' ? '(Active Mode)' : ''}</h3>
+          <p>${n.saa}</p>
+        </div>
+
+        <div class="insp-block trap">
+          <h3>Exam Trap to Avoid</h3>
+          <p>${n.trap}</p>
+        </div>
+
+        ${(prevChips || nextChips) ? `
+          <div class="insp-block">
+            <h3>End-to-End Connections (Click to Jump)</h3>
+            <div class="conn-row">${prevChips}${nextChips}</div>
+          </div>` : ''}
+
+        <div class="insp-actions">
+          <button type="button" class="btn btn-primary" id="btnSpeakNode">Read Node Aloud</button>
+          <a href="${simUrl}" class="btn btn-cyan">Drill ${state.depth.toUpperCase()} Mock Qs &rarr;</a>
+          <a href="${kwUrl}" class="btn">Keyword Rules</a>
+        </div>
+      `;
+
+      panel.querySelectorAll('[data-jump]').forEach(b => { b.onclick = () => onNodeClick(b.dataset.jump); });
+      document.getElementById('btnSpeakNode').onclick = () => {
+        const modeTxt = state.depth === 'clf' ? `Cloud Practitioner summary: ${n.clf}` : `Solutions Architect tie-breaker: ${n.saa}`;
+        speakText(`${n.title}, in ${n.zone}. ${modeTxt}. Exam trap to avoid: ${n.trap}`);
+      };
+    }
+
+    function renderFlowBanner() {
+      const banner = document.getElementById('flowBanner');
+      if (!state.activeFlow) { banner.classList.remove('visible', 'challenge'); return; }
+      const flow = FLOWS[state.activeFlow];
+      const st = flow.steps[state.flowStep];
+      banner.classList.add('visible');
+      banner.classList.remove('challenge');
+      document.getElementById('flowTitle').textContent = `${flow.title} (Hop ${state.flowStep + 1} of ${flow.steps.length})`;
+      document.getElementById('flowStepText').textContent = st.text;
+      document.getElementById('btnFlowPrev').style.display = 'inline-flex';
+      document.getElementById('btnFlowPrev').disabled = state.flowStep === 0;
+      document.getElementById('btnFlowNext').textContent = state.flowStep === flow.steps.length - 1 ? 'Replay Flow' : 'Next Hop →';
+      document.getElementById('btnFlowNarrate').style.display = 'inline-flex';
+
+      const pills = document.getElementById('flowPills');
+      pills.innerHTML = flow.steps.map((s, idx) => {
+        const cls = idx === state.flowStep ? 'cur' : (idx < state.flowStep ? 'done' : '');
+        return `<button type="button" class="step-chip ${cls}" data-step="${idx}">${idx + 1}. ${nodeMap[s.node].title}</button>`;
+      }).join('');
+      pills.querySelectorAll('[data-step]').forEach(b => {
+        b.onclick = () => {
+          state.flowStep = Number(b.dataset.step);
+          state.selectedId = flow.steps[state.flowStep].node;
+          renderFlowBanner(); renderHighlights(); renderInspector();
+        };
+      });
+    }
+
+    function renderChallengeBanner(solved) {
+      const banner = document.getElementById('flowBanner');
+      const ch = CHALLENGES[state.challengeIdx];
+      banner.classList.add('visible', 'challenge');
+      document.getElementById('flowTitle').textContent = `Interactive Architecture Challenge · Score: ${state.challengeScore} / ${CHALLENGES.length}`;
+      document.getElementById('flowStepText').innerHTML = solved
+        ? `<strong style="color:var(--success-bright);">Solved!</strong> ${ch.explain}`
+        : `${ch.prompt} <span style="color:var(--cyan); font-family:var(--font-mono);">(${state.challengeHits.size}/${ch.targets.length} found)</span>`;
+      document.getElementById('btnFlowPrev').style.display = 'none';
+      document.getElementById('btnFlowNarrate').style.display = 'none';
+      document.getElementById('btnFlowNext').textContent = state.challengeIdx === CHALLENGES.length - 1 ? 'Restart Challenges' : 'Next Mission →';
+      document.getElementById('flowPills').innerHTML = ch.targets.map(tid => {
+        const hit = state.challengeHits.has(tid);
+        return `<span class="step-chip ${hit ? 'done' : ''}">${hit ? '✓ ' + nodeMap[tid].title : '? Click target service on map'}</span>`;
+      }).join('');
+    }
+
+    function startFlow(flowKey) {
+      stopAudio();
+      state.challengeMode = false;
+      state.activeFlow = flowKey;
+      state.flowStep = 0;
+      state.selectedId = FLOWS[flowKey].steps[0].node;
+      if (window.SonicSFX) window.SonicSFX.play('spindash');
+      document.querySelectorAll('[data-flow]').forEach(b => b.classList.toggle('btn-active', b.dataset.flow === flowKey));
+      renderFlowBanner(); renderHighlights(); renderInspector();
+    }
+
+    function resetMap() {
+      stopAudio();
+      state.activeFlow = null;
+      state.challengeMode = false;
+      state.qCtxIds = [];
+      state.qAnsIds = [];
+      state.qRevealed = false;
+      document.querySelectorAll('[data-flow]').forEach(b => b.classList.remove('btn-active'));
+      document.getElementById('flowBanner').classList.remove('visible', 'challenge');
+      const strip = document.getElementById('qrefStrip');
+      if (strip && !state.embed) strip.classList.remove('visible');
+      renderHighlights(); renderInspector();
+    }
+
+    function runGuidedAudioTour() {
+      if (state.tourRunning) { stopAudio(); return; }
+      resetMap();
+      state.tourRunning = true;
+      document.getElementById('btnGuidedTour').textContent = 'Playing Full Tour...';
+      const tourOrder = ['route53', 'cloudfront', 'waf_shield', 'cognito', 'apigw', 'elb', 'vpc_net', 'ec2', 'containers', 'lambda', 'sqs', 'sns', 'eventbridge', 'step_fn', 's3', 'ebs_efs', 'rds', 'dynamodb', 'elasticache', 'redshift', 'kinesis', 'athena_glue', 'quicksight', 'ai_ml', 'iam_org', 'kms_secrets', 'obs_audit', 'sec_trio', 'cicd_iac'];
+      let i = 0;
+      function step() {
+        if (!state.tourRunning || i >= tourOrder.length) {
+          stopAudio();
+          if (window.SonicSFX) window.SonicSFX.play('actClear');
+          return;
+        }
+        const n = nodeMap[tourOrder[i++]];
+        state.selectedId = n.id;
+        renderHighlights(); renderInspector();
+        const detail = state.depth === 'clf' ? n.clf : n.saa;
+        speakText(`${n.title}, in ${n.zone}. ${detail}`, () => {
+          if (state.tourRunning) setTimeout(step, 350);
+        });
+      }
+      if (window.SonicSFX) window.SonicSFX.play('spindash');
+      step();
+    }
+
+    // Bindings
+    document.getElementById('btnDepthClf').onclick = () => {
+      state.depth = 'clf';
+      document.getElementById('btnDepthClf').classList.add('btn-active-cyan');
+      document.getElementById('btnDepthSaa').classList.remove('btn-active');
+      renderInspector();
+    };
+    document.getElementById('btnDepthSaa').onclick = () => {
+      state.depth = 'saa';
+      document.getElementById('btnDepthSaa').classList.add('btn-active');
+      document.getElementById('btnDepthClf').classList.remove('btn-active-cyan');
+      renderInspector();
+    };
+    document.querySelectorAll('[data-flow]').forEach(b => { b.onclick = () => startFlow(b.dataset.flow); });
+    document.getElementById('btnResetMap').onclick = resetMap;
+    document.getElementById('btnGuidedTour').onclick = runGuidedAudioTour;
+    document.getElementById('btnStopAudio').onclick = stopAudio;
+    document.getElementById('btnChallenge').onclick = () => {
+      stopAudio();
+      state.activeFlow = null;
+      document.querySelectorAll('[data-flow]').forEach(b => b.classList.remove('btn-active'));
+      state.challengeMode = true;
+      state.challengeIdx = 0;
+      state.challengeHits = new Set();
+      state.challengeScore = 0;
+      if (window.SonicSFX) window.SonicSFX.play('spindash');
+      renderChallengeBanner(false); renderHighlights(); renderInspector();
+    };
+    document.getElementById('btnFlowPrev').onclick = () => {
+      if (!state.activeFlow || state.flowStep === 0) return;
+      state.flowStep--;
+      state.selectedId = FLOWS[state.activeFlow].steps[state.flowStep].node;
+      renderFlowBanner(); renderHighlights(); renderInspector();
+    };
+    document.getElementById('btnFlowNext').onclick = () => {
+      if (state.challengeMode) {
+        state.challengeIdx = (state.challengeIdx + 1) % CHALLENGES.length;
+        if (state.challengeIdx === 0) state.challengeScore = 0;
+        state.challengeHits = new Set();
+        renderChallengeBanner(false); renderHighlights();
+        return;
+      }
+      if (!state.activeFlow) return;
+      const flow = FLOWS[state.activeFlow];
+      state.flowStep = (state.flowStep + 1) % flow.steps.length;
+      state.selectedId = flow.steps[state.flowStep].node;
+      if (window.SonicSFX) window.SonicSFX.play(state.flowStep === flow.steps.length - 1 ? 'actClear' : 'ring');
+      renderFlowBanner(); renderHighlights(); renderInspector();
+    };
+    document.getElementById('btnFlowNarrate').onclick = () => {
+      if (!state.activeFlow) return;
+      const flow = FLOWS[state.activeFlow];
+      state.tourRunning = true;
+      let i = 0;
+      function playHop() {
+        if (!state.tourRunning || i >= flow.steps.length) { stopAudio(); return; }
+        state.flowStep = i;
+        state.selectedId = flow.steps[i].node;
+        renderFlowBanner(); renderHighlights(); renderInspector();
+        const txt = flow.steps[i].text;
+        i++;
+        speakText(txt, () => { if (state.tourRunning) setTimeout(playHop, 350); });
+      }
+      playHop();
+    };
+    document.getElementById('btnFlowClose').onclick = resetMap;
+
+    // Optional URL params ?embed=1&depth=saa&flow=web&ctx=...&ans=...&revealed=1 + postMessage listener
+    window.addEventListener('message', (e) => {
+      if (e && e.data && e.data.type === 'birdseye_sync') applyQuestionSync(e.data);
+    });
+
+    (function initFromUrl() {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get('embed') === '1') {
+        state.embed = true;
+        document.body.classList.add('embed-mode');
+      }
+      if (p.get('depth') === 'saa') document.getElementById('btnDepthSaa').click();
+      const fl = p.get('flow');
+      buildSvg();
+      const ctxParam = (p.get('ctx') || '').split(',').map(s => s.trim()).filter(Boolean);
+      const ansParam = (p.get('ans') || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (ctxParam.length || ansParam.length || state.embed) {
+        applyQuestionSync({
+          depth: p.get('depth') === 'saa' ? 'saa' : 'clf',
+          ctxIds: ctxParam,
+          ansIds: ansParam,
+          revealed: p.get('revealed') === '1',
+          label: p.get('label') || ''
+        });
+      } else if (fl && FLOWS[fl]) {
+        startFlow(fl);
+      } else {
+        renderHighlights(); renderInspector();
+      }
+    })();
+  </script>
+</body>
+</html>

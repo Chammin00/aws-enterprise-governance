@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="high-gloss-lacquer.css">
+  <script src="saa-tts-polyfill.js"></script>
   <script src="high-gloss-lacquer.js" defer></script>
   <script src="cosmic-background.js" defer></script>
   <script src="mcp-baseline.js" defer></script>
@@ -2484,19 +2485,24 @@
     }
 
     function readInspectorText() {
-      if (!('speechSynthesis' in window)) {
-        showToast("Speech synthesis not supported in this browser.");
+      const supported = (window.Narrator && window.Narrator.isSupported()) || ('speechSynthesis' in window);
+      if (!supported) {
+        showToast("Audio narration is not available in this browser.");
         return;
       }
-      window.speechSynthesis.cancel();
       const title = document.getElementById('insp-title').textContent;
       const role = document.getElementById('insp-role').textContent;
       const failover = document.getElementById('insp-failover').textContent;
       const textToSpeak = `${title}. Role in production architecture: ${role}. High availability and failover mechanism: ${failover}`;
 
-      const utterance = new SpeechSynthesisUtterance(textToSpeak);
-      utterance.rate = 1.0;
-      window.speechSynthesis.speak(utterance);
+      if (window.Narrator && window.Narrator.isSupported()) {
+        window.Narrator.speak(textToSpeak, { rate: 1.0 });
+      } else {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.rate = 1.0;
+        window.speechSynthesis.speak(utterance);
+      }
       showToast(`Reading audio for ${title}...`);
     }
 

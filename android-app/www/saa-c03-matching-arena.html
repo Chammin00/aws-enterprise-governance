@@ -401,100 +401,100 @@
       bridge: {
         id: 'bridge', name: 'CLF -> SAA "New Depth" Bridge', weight: 'START HERE',
         pairs: [
-          { term: 'Gateway VPC Endpoint', def: 'FREE private route from private subnets to Amazon S3 or DynamoDB without NAT Gateway charges', tip: 'Only supports S3 and DynamoDB; configured in VPC Route Tables.' },
-          { term: 'Interface VPC Endpoint (PrivateLink)', def: 'Private ENI inside your VPC to reach SQS, Secrets Manager, or partner SaaS without internet', tip: 'Hourly + GB charge, works across almost all AWS services.' },
-          { term: 'CloudFront OAC (Origin Access Control)', def: 'Locks down an S3 bucket so users can ONLY access objects through CloudFront, never direct S3 URLs', tip: 'Replaces legacy OAI and supports SSE-KMS.' },
+          { term: 'Gateway VPC Endpoint', def: 'FREE private Route Table path from isolated subnets to Amazon S3 or DynamoDB without NAT per-GB fees', tip: 'Only supports S3 and DynamoDB; configured in VPC Route Tables.' },
+          { term: 'Interface VPC Endpoint (PrivateLink)', def: 'Private ENI inside your subnet to reach SQS, Secrets Manager, or partner SaaS without public internet', tip: 'Hourly + GB charge, works across almost all AWS services.' },
+          { term: 'CloudFront OAC (Origin Access Control)', def: 'Locks down an S3 bucket so users can ONLY fetch files through the CDN distribution, never direct S3 URLs', tip: 'Replaces legacy OAI and supports SSE-KMS.' },
           { term: 'SSM Session Manager', def: 'Secure browser/CLI shell into private EC2 instances with ZERO bastion hosts and NO SSH port 22 open', tip: 'Logs commands to CloudWatch/S3 and eliminates SSH key sprawl.' },
           { term: 'Service Control Policies (SCPs)', def: 'AWS Organizations guardrails restricting maximum permissions across OUs (even member account root)', tip: 'SCPs never grant permissions — they only restrict boundaries.' },
-          { term: 'ALB vs. NLB vs. GWLB', def: 'ALB = L7 HTTP/path routing | NLB = L4 ultra-low-latency TCP/UDP & static IP | GWLB = 3rd-party firewalls', tip: 'Millions of requests/sec or static IP always means NLB.' },
-          { term: 'RDS Multi-AZ vs. Read Replicas', def: 'Multi-AZ = synchronous HA failover (not for reads) | Read Replicas = async read scaling & cross-Region DR', tip: 'SAA-C03 tests this split constantly!' },
-          { term: 'Pilot Light vs. Warm Standby DR', def: 'Pilot Light = core DB live, app servers off | Warm Standby = scaled-down full stack always running', tip: 'Warm Standby has lower RTO/RPO than Pilot Light at higher cost.' },
-          { term: 'EBS gp3 vs. io2 Block Express', def: 'gp3 = default general SSD (decoupled IOPS) | io2 Block Express = sub-ms mission-critical DBs & Multi-Attach', tip: 'Always pick gp3 for cost-effective general workloads.' },
+          { term: 'ALB vs. NLB vs. GWLB', def: 'First: L7 HTTP/path routing | Second: L4 ultra-low-latency TCP/UDP & static IP | Third: inline 3rd-party firewalls', tip: 'Millions of requests/sec or static IP always means NLB.' },
+          { term: 'RDS Multi-AZ vs. Read Replicas', def: 'First: synchronous HA failover (no queries) | Second: async query offloading & cross-Region DR promotion', tip: 'SAA-C03 tests this split constantly!' },
+          { term: 'Pilot Light vs. Warm Standby DR', def: 'First: core DB live, app servers off | Second: scaled-down full production stack always running', tip: 'Warm Standby has lower RTO/RPO than Pilot Light at higher cost.' },
+          { term: 'EBS gp3 vs. io2 Block Express', def: 'First: default general SSD (decoupled IOPS) | Second: sub-ms mission-critical DB storage & Multi-Attach', tip: 'Always pick gp3 for cost-effective general workloads.' },
           { term: 'EC2 Cluster Placement Group', def: 'Packs instances close together in a single AZ for 10 Gbps ultra-low-latency HPC networking', tip: 'High rack-failure blast radius; Spread isolates critical nodes.' },
-          { term: 'Amazon RDS Proxy', def: 'Pools and shares database connections so sudden AWS Lambda bursts never exhaust RDS max connections', tip: 'Also reduces RDS failover times by up to 66%.' },
-          { term: 'DynamoDB Accelerator (DAX)', def: 'Fully managed in-memory cache delivering microsecond read latency specifically for DynamoDB', tip: 'API-compatible with DynamoDB; not for write-heavy workloads.' },
-          { term: 'S3 Object Lock (Compliance Mode)', def: 'Write-Once-Read-Many (WORM) protection where NOT EVEN the root user can delete objects before retention ends', tip: 'Governance mode lets privileged IAM users override.' },
+          { term: 'Amazon RDS Proxy', def: 'Pools and shares database connections so sudden AWS Lambda bursts never exhaust relational max connections', tip: 'Also reduces RDS failover times by up to 66%.' },
+          { term: 'DynamoDB Accelerator (DAX)', def: 'Fully managed in-memory cache delivering microsecond read latency specifically for NoSQL key-value tables', tip: 'API-compatible with DynamoDB; not for write-heavy workloads.' },
+          { term: 'S3 Object Lock (Compliance Mode)', def: 'Write-Once-Read-Many (WORM) guardrail where NOT EVEN the root user can delete files before retention ends', tip: 'Governance mode lets privileged IAM users override.' },
           { term: 'AWS Transit Gateway', def: 'Regional hub-and-spoke network router connecting hundreds of VPCs and on-prem Direct Connect/VPN', tip: 'Eliminates complex mesh VPC Peering (VPC Peering is non-transitive).' },
-          { term: 'SQS FIFO vs. Standard Queue', def: 'FIFO = strict ordering & exactly-once processing | Standard = unlimited throughput & at-least-once delivery', tip: 'Always pick FIFO when order or zero duplicate processing matters.' },
-          { term: 'S3 Presigned URL', def: 'Grants temporary, time-limited upload/download access to a private S3 object without changing bucket policies', tip: 'Ideal for paid downloads or direct browser uploads.' }
+          { term: 'SQS FIFO vs. Standard Queue', def: 'First: strict ordering & exactly-once processing | Second: unlimited throughput & at-least-once delivery', tip: 'Always pick FIFO when order or zero duplicate processing matters.' },
+          { term: 'S3 Presigned URL', def: 'Grants temporary, time-limited upload/download access to a private bucket file without changing bucket policies', tip: 'Ideal for paid downloads or direct browser uploads.' }
         ]
       },
       d1: {
         id: 'd1', name: 'D1: Secure Architectures', weight: '30%',
         pairs: [
-          { term: 'Gateway VPC Endpoint (S3/DynamoDB)', def: 'Routes private subnet traffic to S3 and DynamoDB over the AWS private network at zero cost', tip: 'Configured as a route table entry.' },
-          { term: 'Interface VPC Endpoint (PrivateLink)', def: 'Creates an Elastic Network Interface (ENI) for private access to AWS services or partner VPCs', tip: 'Secured using VPC Security Groups.' },
+          { term: 'Gateway VPC Endpoint (S3/DynamoDB)', def: 'Routes private subnet traffic to object storage and NoSQL tables over the AWS private network at zero cost', tip: 'Configured as a route table entry.' },
+          { term: 'Interface VPC Endpoint (PrivateLink)', def: 'Creates a private ENI inside your subnet for direct access to AWS APIs or partner SaaS services', tip: 'Secured using VPC Security Groups.' },
           { term: 'AWS STS AssumeRole', def: 'Issues short-lived temporary credentials for cross-account IAM access without sharing static keys', tip: 'Preferred pattern for third-party or multi-account access.' },
           { term: 'Service Control Policies (SCPs)', def: 'Enforces hard security guardrails across AWS Organizations OUs (applies even to member root users)', tip: 'Does not apply to the management account.' },
-          { term: 'S3 SSE-KMS vs. SSE-S3', def: 'SSE-KMS provides CloudTrail audit logs of key usage and separate IAM key permissions; SSE-S3 is AWS-managed', tip: 'Pick SSE-KMS whenever an auditor needs key-usage tracking.' },
-          { term: 'S3 Object Lock (WORM)', def: 'Prevents objects from being deleted or overwritten for a fixed regulatory retention period', tip: 'Compliance Mode blocks even the AWS account root user.' },
-          { term: 'CloudFront OAC', def: 'Restricts S3 bucket access exclusively to CloudFront distributions so direct public S3 URLs return 403', tip: 'Works seamlessly with S3 SSE-KMS encryption.' },
-          { term: 'S3 Presigned URLs', def: 'Generates temporary signed links allowing external users to download/upload specific private S3 objects', tip: 'Expires automatically after the configured duration.' },
-          { term: 'SSM Session Manager', def: 'Replaces SSH bastion hosts by opening audited shell sessions to private EC2s via IAM without port 22', tip: 'Requires the SSM Agent and an IAM Instance Profile.' },
-          { term: 'Security Group Referencing', def: 'Allows an RDS database Security Group to accept traffic ONLY from the Web Tier Security Group ID', tip: 'Dynamic & cleaner than hardcoding private IP ranges.' },
+          { term: 'S3 SSE-KMS vs. SSE-S3', def: 'First provides CloudTrail audit logs of key usage and separate IAM key permissions; second is default AWS-managed', tip: 'Pick SSE-KMS whenever an auditor needs key-usage tracking.' },
+          { term: 'S3 Object Lock (WORM)', def: 'Prevents stored files from being deleted or overwritten for a fixed regulatory retention period', tip: 'Compliance Mode blocks even the AWS account root user.' },
+          { term: 'CloudFront OAC', def: 'Restricts S3 bucket access exclusively to CDN distributions so direct public S3 URLs return 403', tip: 'Works seamlessly with S3 SSE-KMS encryption.' },
+          { term: 'S3 Presigned URLs', def: 'Generates temporary signed links allowing external users to download/upload specific private bucket files', tip: 'Expires automatically after the configured duration.' },
+          { term: 'SSM Session Manager', def: 'Replaces SSH bastion hosts by opening audited shell terminals to private EC2s via IAM without port 22', tip: 'Requires the SSM Agent and an IAM Instance Profile.' },
+          { term: 'Security Group Referencing', def: 'Allows an RDS database firewall rule to accept traffic ONLY from the Web Tier firewall ID', tip: 'Dynamic & cleaner than hardcoding private IP ranges.' },
           { term: 'AWS Network Firewall', def: 'Stateful, managed VPC-level intrusion prevention (IPS) inspecting deep Layer 3-7 east-west/north-south traffic', tip: 'Goes beyond stateless NACLs and Layer 7 WAF.' },
           { term: 'AWS Secrets Manager', def: 'Stores RDS/Redshift/DocumentDB passwords with native Lambda-driven automatic credential rotation', tip: 'Preferred over SSM Parameter Store when auto-rotation is required.' },
-          { term: 'IAM Permission Boundaries', def: 'Sets the maximum permissions an IAM user or role can ever receive, even if given broad IAM policies', tip: 'Commonly used when delegating IAM role creation to developers.' },
+          { term: 'IAM Permission Boundaries', def: 'Sets the maximum ceiling of actions a user or role can ever receive, even if granted broad AdministratorAccess', tip: 'Commonly used when delegating IAM role creation to developers.' },
           { term: 'AWS Firewall Manager', def: 'Centrally deploys and enforces WAF, Shield Advanced, and Security Group rules across AWS Organizations', tip: 'Automatically applies rules to newly created accounts.' }
         ]
       },
       d2: {
         id: 'd2', name: 'D2: Resilient Architectures', weight: '26%',
         pairs: [
-          { term: 'Application Load Balancer (ALB)', def: 'Layer 7 HTTP/HTTPS load balancer supporting path-based (/api vs /img) and host-based routing', tip: 'Ideal for microservices and containerized web apps.' },
-          { term: 'Network Load Balancer (NLB)', def: 'Layer 4 TCP/UDP load balancer handling millions of requests/sec with ultra-low latency and static IPs', tip: 'Use NLB when clients must whitelist static IP addresses.' },
+          { term: 'Application Load Balancer (ALB)', def: 'Layer 7 HTTP/HTTPS traffic distributor supporting path-based (/api vs /img) and host-based routing', tip: 'Ideal for microservices and containerized web apps.' },
+          { term: 'Network Load Balancer (NLB)', def: 'Layer 4 TCP/UDP traffic distributor handling millions of requests/sec with ultra-low latency and static IPs', tip: 'Use NLB when clients must whitelist static IP addresses.' },
           { term: 'Gateway Load Balancer (GWLB)', def: 'Deploys and scales inline third-party virtual network appliances (firewalls, IDS/IPS) using GENEVE', tip: 'Transparent bump-in-the-wire traffic inspection.' },
-          { term: 'SNS + SQS Fan-Out Pattern', def: 'Publishes an event once to SNS, which pushes copies to multiple independent SQS queues for parallel processing', tip: 'Zero data loss and completely decoupled downstream services.' },
+          { term: 'SNS + SQS Fan-Out Pattern', def: 'Publishes an event once to a pub/sub topic, which pushes copies to multiple independent queues for parallel workers', tip: 'Zero data loss and completely decoupled downstream services.' },
           { term: 'SQS Dead-Letter Queue (DLQ)', def: 'Isolates poison-pill messages that fail processing after maxReceiveCount retries for later debugging', tip: 'Prevents bad messages from infinitely blocking a queue.' },
-          { term: 'Route 53 Failover Routing', def: 'Active-Passive DNS routing that automatically shifts traffic to a secondary Region when health checks fail', tip: 'Requires Route 53 health checks on the primary endpoint.' },
-          { term: 'Route 53 Latency Routing', def: 'Routes users to whichever AWS Region provides the lowest measured network round-trip latency', tip: 'Best for global performance; Geolocation is for legal/country rules.' },
-          { term: 'Route 53 Geolocation Routing', def: 'Routes traffic strictly based on the user country/continent for content licensing or legal compliance', tip: 'Always define a default record for unmapped locations.' },
-          { term: 'RDS Multi-AZ Deployment', def: 'Synchronous replication to a standby DB in another AZ with automatic DNS failover for High Availability', tip: 'Standby cannot serve read traffic — use Read Replicas for reads.' },
-          { term: 'RDS Read Replicas', def: 'Asynchronous replicas that offload heavy read/reporting queries and can be promoted in another Region for DR', tip: 'Supports up to 15 replicas on Aurora (5 on standard RDS).' },
+          { term: 'Route 53 Failover Routing', def: 'Active-Passive DNS policy that automatically shifts traffic to a secondary Region when health checks fail', tip: 'Requires Route 53 health checks on the primary endpoint.' },
+          { term: 'Route 53 Latency Routing', def: 'Directs users to whichever AWS Region provides the lowest measured network round-trip delay', tip: 'Best for global performance; Geolocation is for legal/country rules.' },
+          { term: 'Route 53 Geolocation Routing', def: 'Directs DNS traffic strictly based on the user country/continent for content licensing or legal compliance', tip: 'Always define a default record for unmapped locations.' },
+          { term: 'RDS Multi-AZ Deployment', def: 'Synchronous replication to a standby DB in another Availability Zone with automatic DNS failover for HA', tip: 'Standby cannot serve read traffic — use Read Replicas for reads.' },
+          { term: 'RDS Read Replicas', def: 'Asynchronous copies that offload heavy reporting queries and can be promoted in another Region for DR', tip: 'Supports up to 15 replicas on Aurora (5 on standard RDS).' },
           { term: 'Aurora Global Database', def: 'Spans multiple AWS Regions with <1 second storage replication and <1 minute cross-Region disaster recovery', tip: 'Up to 5 secondary read Regions.' },
-          { term: 'DynamoDB Global Tables', def: 'Fully managed multi-Region, active-active NoSQL tables with sub-second bidirectional replication', tip: 'Enables local writes and reads across continents.' },
-          { term: 'DR: Pilot Light', def: 'Database continuously replicates in DR Region while compute/app servers stay stopped until a disaster strikes', tip: 'Lower cost than Warm Standby; RTO is tens of minutes.' },
-          { term: 'DR: Warm Standby', def: 'Scaled-down but fully functional copy of production runs 24/7 in DR Region and scales out rapidly on failover', tip: 'Minutes RTO/RPO; faster than Pilot Light.' },
+          { term: 'DynamoDB Global Tables', def: 'Fully managed multi-Region, active-active NoSQL datastores with sub-second bidirectional replication', tip: 'Enables local writes and reads across continents.' },
+          { term: 'DR: Pilot Light', def: 'Database continuously replicates in secondary Region while compute/app servers stay stopped until disaster strikes', tip: 'Lower cost than Warm Standby; RTO is tens of minutes.' },
+          { term: 'DR: Warm Standby', def: 'Scaled-down but fully functional copy of production runs 24/7 in secondary Region and scales out rapidly on failover', tip: 'Minutes RTO/RPO; faster than Pilot Light.' },
           { term: 'DR: Multi-Site Active-Active', def: 'Full production capacity serves live traffic simultaneously in two Regions for near-zero RTO and RPO', tip: 'Highest cost, highest resilience.' },
-          { term: 'S3 Cross-Region Replication (CRR)', def: 'Automatically replicates newly uploaded S3 objects asynchronously to a bucket in another AWS Region', tip: 'Requires S3 Versioning enabled on both source and destination.' }
+          { term: 'S3 Cross-Region Replication (CRR)', def: 'Automatically copies newly uploaded bucket objects asynchronously to a separate geography for compliance or low latency', tip: 'Requires S3 Versioning enabled on both source and destination.' }
         ]
       },
       d3: {
         id: 'd3', name: 'D3: High-Performing', weight: '24%',
         pairs: [
           { term: 'EBS io2 Block Express', def: 'Sub-millisecond provisioned IOPS SSD (up to 256,000 IOPS) with Multi-Attach for clustered databases', tip: 'Top EBS tier for extreme database IOPS.' },
-          { term: 'EBS st1 (Throughput Optimized HDD)', def: 'Low-cost magnetic volume optimized for frequent sequential throughput (Kafka, Big Data, log processing)', tip: 'Cannot be a boot volume.' },
+          { term: 'EBS st1 (Throughput Optimized HDD)', def: 'Low-cost magnetic volume tuned for frequent sequential streaming workloads (Kafka, Big Data, log processing)', tip: 'Cannot be a boot volume.' },
           { term: 'Amazon FSx for Lustre', def: 'Sub-millisecond, hundreds-of-GB/s parallel POSIX file system for HPC/ML synced directly with Amazon S3', tip: 'HPC/Machine Learning scratch storage always means FSx for Lustre.' },
-          { term: 'S3 Transfer Acceleration', def: 'Speeds up long-distance global uploads to S3 by routing traffic through the nearest CloudFront Edge Location', tip: 'Uses AWS global backbone instead of the public internet.' },
-          { term: 'S3 Multipart Upload', def: 'Splits large files (>100 MB; required >5 GB) into parallel chunks for faster, resumable uploads to S3', tip: 'Improves throughput and resilience on large uploads.' },
-          { term: 'EC2 Cluster Placement Group', def: 'Places EC2 instances on the same rack/AZ for non-blocking 10 Gbps low-latency HPC interconnects', tip: 'Max network speed, highest correlated failure risk.' },
-          { term: 'EC2 Spread Placement Group', def: 'Places critical EC2 instances on strictly distinct underlying hardware racks (max 7 instances per AZ)', tip: 'Minimizes simultaneous hardware failures.' },
-          { term: 'EC2 Partition Placement Group', def: 'Spreads large distributed clusters (HDFS, HBase, Cassandra, Kafka) across isolated hardware partitions', tip: 'Topology-aware big data resilience.' },
-          { term: 'Lambda Provisioned Concurrency', def: 'Keeps Lambda execution environments pre-initialized to eliminate cold-start latency spikes', tip: 'Also remember: increasing Lambda RAM increases vCPU linearly.' },
+          { term: 'S3 Transfer Acceleration', def: 'Speeds up long-distance global uploads to buckets by routing traffic through the nearest CloudFront Edge Location', tip: 'Uses AWS global backbone instead of the public internet.' },
+          { term: 'S3 Multipart Upload', def: 'Splits large files (>100 MB; required >5 GB) into parallel chunks for faster, resumable bucket transfers', tip: 'Improves throughput and resilience on large uploads.' },
+          { term: 'EC2 Cluster Placement Group', def: 'Places virtual machines on the same rack/AZ for non-blocking 10 Gbps low-latency HPC interconnects', tip: 'Max network speed, highest correlated failure risk.' },
+          { term: 'EC2 Spread Placement Group', def: 'Places critical virtual machines on strictly distinct underlying hardware racks (max 7 per AZ)', tip: 'Minimizes simultaneous hardware failures.' },
+          { term: 'EC2 Partition Placement Group', def: 'Spreads large distributed clusters (HDFS, HBase, Cassandra, Kafka) across isolated hardware racks/segments', tip: 'Topology-aware big data resilience.' },
+          { term: 'Lambda Provisioned Concurrency', def: 'Keeps serverless execution environments pre-initialized to eliminate cold-start latency spikes', tip: 'Also remember: increasing Lambda RAM increases vCPU linearly.' },
           { term: 'ElastiCache for Redis', def: 'In-memory cache supporting Multi-AZ failover, persistence, Pub/Sub, and sorted sets (leaderboards)', tip: 'Choose Redis over Memcached whenever HA or persistence is needed.' },
           { term: 'ElastiCache for Memcached', def: 'Simple, multi-threaded, horizontally sharded in-memory cache with zero persistence or replication overhead', tip: 'Pure volatile object caching with multi-core scaling.' },
-          { term: 'DynamoDB Accelerator (DAX)', def: 'Dedicated in-memory write-through/read cache reducing DynamoDB read latency from milliseconds to microseconds', tip: 'No app logic rewrite — drop-in DynamoDB SDK client.' },
-          { term: 'Amazon RDS Proxy', def: 'Serverless connection pool sitting between AWS Lambda and RDS/Aurora to prevent connection exhaustion', tip: 'Essential for high-concurrency Lambda-to-SQL architectures.' },
-          { term: 'Kinesis Data Streams vs. Firehose', def: 'Data Streams = real-time custom consumers & replay | Data Firehose = zero-management near-real-time load to S3/Redshift', tip: 'Least operational overhead loading streams to S3 = Firehose.' },
-          { term: 'AWS Transit Gateway', def: 'Central hub-and-spoke router simplifying transitive connectivity across dozens/hundreds of VPCs and Direct Connect', tip: 'Replaces unmanageable full-mesh VPC peering.' },
-          { term: 'Enhanced Networking (ENA / EFA)', def: 'ENA gives up to 100 Gbps low-jitter networking; EFA adds OS-bypass for tightly coupled HPC/ML clusters', tip: 'EFA = Elastic Fabric Adapter for HPC.' }
+          { term: 'DynamoDB Accelerator (DAX)', def: 'Dedicated in-memory write-through/read cache reducing NoSQL read latency from milliseconds to microseconds', tip: 'No app logic rewrite — drop-in DynamoDB SDK client.' },
+          { term: 'Amazon RDS Proxy', def: 'Serverless connection pool sitting between AWS Lambda and Aurora/MySQL to prevent connection exhaustion', tip: 'Essential for high-concurrency Lambda-to-SQL architectures.' },
+          { term: 'Kinesis Data Streams vs. Firehose', def: 'First: real-time custom consumers & replay | Second: zero-management near-real-time delivery to S3/Redshift', tip: 'Least operational overhead loading streams to S3 = Firehose.' },
+          { term: 'AWS Transit Gateway', def: 'Central hub-and-spoke router simplifying mesh connectivity across dozens/hundreds of VPCs and Direct Connect', tip: 'Replaces unmanageable full-mesh VPC peering.' },
+          { term: 'Enhanced Networking (ENA / EFA)', def: 'First delivers up to 100 Gbps low-jitter NIC performance; second adds OS-bypass for tightly coupled HPC/ML clusters', tip: 'EFA = Elastic Fabric Adapter for HPC.' }
         ]
       },
       d4: {
         id: 'd4', name: 'D4: Cost-Optimized', weight: '20%',
         pairs: [
-          { term: 'Free S3/DynamoDB Gateway Endpoints', def: 'Eliminates NAT Gateway per-GB data processing charges for private EC2s reading/writing S3 or DynamoDB', tip: 'Top SAA-C03 network cost-optimization answer!' },
+          { term: 'Free S3/DynamoDB Gateway Endpoints', def: 'Eliminates NAT per-GB processing charges for private EC2s accessing object storage or NoSQL tables', tip: 'Top SAA-C03 network cost-optimization answer!' },
           { term: 'DynamoDB On-Demand Mode', def: 'Pay-per-request NoSQL billing ideal for unpredictable, spiky, or newly launched workloads with idle periods', tip: 'Switch to Provisioned + Auto Scaling once traffic is predictable.' },
           { term: 'Aurora Serverless v2', def: 'Automatically scales SQL database capacity up and down in fine-grained increments for intermittent workloads', tip: 'Avoids paying for idle peak-sized RDS instances.' },
-          { term: 'Spot + Mixed-Instance Auto Scaling', def: 'Runs a baseline on On-Demand/RIs and bursts stateless web/batch capacity onto up-to-90%-off Spot Instances', tip: 'Diversify across multiple instance types to reduce Spot interruptions.' },
-          { term: 'S3 Intelligent-Tiering', def: 'Automatically moves objects across access tiers for unknown/changing access patterns with zero retrieval fees', tip: 'Eliminates manual lifecycle guessing.' },
+          { term: 'Spot + Mixed-Instance Auto Scaling', def: 'Runs a baseline on On-Demand/RIs and bursts stateless web/batch capacity onto up-to-90%-off interruptible servers', tip: 'Diversify across multiple instance types to reduce Spot interruptions.' },
+          { term: 'S3 Intelligent-Tiering', def: 'Automatically shifts objects across storage classes for unknown/changing access patterns with zero retrieval fees', tip: 'Eliminates manual lifecycle guessing.' },
           { term: 'EFS Infrequent Access (EFS-IA)', def: 'Lifecycle policy moving untouched Linux NFS files to a lower-cost tier (up to 92% cheaper) automatically', tip: 'Same POSIX mount path, transparent to apps.' },
-          { term: 'EBS gp3 Migration', def: 'Upgrading legacy gp2 volumes to gp3 gives 20% lower per-GB cost plus decoupled baseline 3,000 IOPS', tip: 'Instant zero-downtime cost optimization.' },
+          { term: 'EBS gp3 Migration', def: 'Upgrading legacy gp2 SSD volumes to newer general-purpose SSD gives 20% lower per-GB cost plus decoupled 3,000 IOPS', tip: 'Instant zero-downtime cost optimization.' },
           { term: 'AWS Graviton (ARM) Instances', def: 'Delivers up to 40% better price-performance for Linux containers, Lambda, RDS, and ElastiCache workloads', tip: 'Lower cost AND lower carbon footprint.' },
-          { term: 'CloudFront Data Transfer Savings', def: 'Serving repeated static/media assets from CloudFront Edge caches lowers S3 origin & internet egress bills', tip: 'Data transfer from S3 to CloudFront is FREE ($0).' },
-          { term: 'S3 Requester Pays', def: 'Shifts data transfer and request charges from the S3 bucket owner to the external AWS account downloading data', tip: 'Great for sharing huge public research datasets.' },
-          { term: 'Same-AZ Chatty Placement', def: 'Keeping high-volume chatty analytics nodes in the same AZ eliminates cross-AZ data transfer charges', tip: 'Trade-off: lower cost vs. Multi-AZ high availability.' },
-          { term: 'Compute vs. EC2 Instance Savings Plans', def: 'Compute SP = max flexibility (families, Regions, Fargate, Lambda) | EC2 Instance SP = deeper discount, 1 family/Region', tip: 'Up to 66% off (Compute) vs. up to 72% off (EC2 Instance).' }
+          { term: 'CloudFront Data Transfer Savings', def: 'Serving repeated static/media assets from Edge CDN caches lowers S3 origin & internet egress bills', tip: 'Data transfer from S3 to CloudFront is FREE ($0).' },
+          { term: 'S3 Requester Pays', def: 'Shifts data transfer and request charges from the bucket owner to the external AWS account downloading files', tip: 'Great for sharing huge public research datasets.' },
+          { term: 'Same-AZ Chatty Placement', def: 'Keeping high-volume tightly coupled analytics nodes inside one Availability Zone eliminates inter-zone transfer fees', tip: 'Trade-off: lower cost vs. Multi-AZ high availability.' },
+          { term: 'Compute vs. EC2 Instance Savings Plans', def: 'First: max flexibility across families, Regions, Fargate, Lambda | Second: deeper discount locked to 1 family/Region', tip: 'Up to 66% off (Compute) vs. up to 72% off (EC2 Instance).' }
         ]
       }
     };
@@ -883,7 +883,8 @@
     }
 
     function startBlitz() {
-      if (!('speechSynthesis' in window)) { alert('Web Speech API not supported in this browser.'); return; }
+      const ok = (window.Narrator && window.Narrator.isSupported()) || ('speechSynthesis' in window);
+      if (!ok) { alert('Audio narration is not available in this browser.'); return; }
       const pairs = DECKS[state.deckId].pairs;
       const due = pairs.filter(p => getBox(state.deckId, p.term) < 3);
       state.blitzQueue = shuffle(due.length ? due : pairs);

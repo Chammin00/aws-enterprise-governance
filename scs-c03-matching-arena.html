@@ -223,40 +223,40 @@
         id: 'd4_iam', name: 'D4: IAM (Heaviest)', weight: '20%',
         pairs: [
           { term: 'Explicit Deny', def: 'Always overrides any Allow in SCPs, Resource Policies, Permission Boundaries, or Identity Policies', tip: 'Rule #1 of IAM Policy Evaluation.' },
-          { term: 'Cross-Account IAM + Resource Policy', def: 'Requires Allow in BOTH Account A Identity Policy AND Account B Resource Policy (S3/KMS)', tip: 'Same-account resource policy can allow alone.' },
-          { term: 'IAM Access Analyzer', def: 'Uses automated reasoning to find external/public access and generate least-privilege policies from CloudTrail', tip: 'Mathematically proves external exposure.' },
+          { term: 'Cross-Account IAM + Resource Policy', def: 'Requires Allow in BOTH the caller Identity permissions AND the target bucket/key trust rules', tip: 'Same-account resource policy can allow alone.' },
+          { term: 'IAM Access Analyzer', def: 'Uses automated reasoning to detect unintended external/public exposure and generate least-privilege policies from CloudTrail', tip: 'Mathematically proves external exposure.' },
           { term: 'aws:PrincipalOrgID Condition', def: 'Restricts an S3/KMS resource policy so ONLY principals inside your AWS Organization can access it', tip: 'Stops data exfiltration to external accounts.' },
           { term: 'aws:SecureTransport: false (Deny)', def: 'Bucket policy condition that blocks all non-HTTPS plaintext HTTP requests to Amazon S3', tip: 'Enforces TLS encryption in transit.' },
-          { term: 'IAM Permission Boundaries', def: 'Caps max permissions a developer-created IAM role can ever receive, even if given AdministratorAccess', tip: 'Essential for safe IAM delegation.' },
+          { term: 'IAM Permission Boundaries', def: 'Caps max actions a developer-created role can ever execute, even if granted AdministratorAccess', tip: 'Essential for safe IAM delegation.' },
           { term: 'ABAC (aws:PrincipalTag)', def: 'Attribute-Based Access Control matching user tags (Project=Alpha) to resource tags at scale', tip: 'Eliminates creating hundreds of static IAM policies.' },
           { term: 'GitHub Actions OIDC Federation', def: 'Exchanges short-lived JWT tokens for AWS STS credentials with zero static IAM access keys', tip: 'CI/CD security gold standard.' },
           { term: 'STS ExternalId', def: 'Prevents the Confused Deputy problem when granting a 3rd-party SaaS vendor cross-account role access', tip: 'Configured in the IAM Role Trust Policy.' },
           { term: 'aws:TokenIssueTime (Revoke)', def: 'Inline Deny condition that immediately invalidates active temporary STS role sessions', tip: 'Used during EC2/IAM credential compromise.' },
-          { term: 'Cognito Identity Pools vs. User Pools', def: 'User Pools = Sign-up/AuthN (JWT) | Identity Pools = Exchange tokens for temporary AWS STS credentials', tip: 'Classic SCS-C03 distinction.' },
-          { term: 'Session Policies', def: 'Inline policy passed during sts:AssumeRole that further restricts the permissions of that single session', tip: 'Intersection of Role Policy and Session Policy.' }
+          { term: 'Cognito Identity Pools vs. User Pools', def: 'First: exchanges auth tokens for temporary AWS STS creds | Second: handles app sign-up/AuthN (JWT)', tip: 'Classic SCS-C03 distinction.' },
+          { term: 'Session Policies', def: 'Inline JSON constraint passed during sts:AssumeRole that further narrows permissions for that single temporary token', tip: 'Intersection of Role Policy and Session Policy.' }
         ]
       },
       d5_data: {
         id: 'd5_data', name: 'D5: Data Protection', weight: '18%',
         pairs: [
-          { term: 'KMS Key Policy (Mandatory)', def: 'IAM policies alone cannot grant KMS access unless the KMS Key Policy delegates trust to the account', tip: 'Most common KMS AccessDenied bug!' },
+          { term: 'KMS Key Policy (Mandatory)', def: 'Identity rules alone cannot grant cryptographic access unless the primary trust document delegates permission to the account', tip: 'Most common KMS AccessDenied bug!' },
           { term: 'KMS Grants', def: 'Temporary programmatic permissions (used by Auto Scaling/EBS/RDS) without editing Key Policy JSON', tip: 'Revocable immediately via RetireGrant/RevokeGrant.' },
-          { term: 'KMS Multi-Region Keys (mrk-)', def: 'Replicates identical cryptographic key material across Regions for DynamoDB Global Tables / client encryption', tip: 'Encrypt in Region A, decrypt in Region B.' },
-          { term: 'KMS Imported Key Material', def: 'BYOK into KMS — allows immediate deletion & expiration, but does NOT support automatic annual rotation', tip: 'Must rotate manually by creating a new CMK.' },
-          { term: 'KMS Key Deletion Wait', def: 'Enforces a mandatory 7-to-30-day pending deletion window before key material is permanently destroyed', tip: 'Protects against accidental catastrophic data loss.' },
-          { term: 'S3 Bucket Keys', def: 'Generates short-lived bucket-level data keys to cut SSE-KMS API request costs by up to 99%', tip: 'Top KMS cost & throttle optimization.' },
-          { term: 'ACM Private CA', def: 'Managed internal Certificate Authority issuing private TLS/mTLS certificates for internal corporate domains', tip: 'ACM public certs only work for public domains.' },
+          { term: 'KMS Multi-Region Keys (mrk-)', def: 'Replicates identical cryptographic material across geographies for DynamoDB Global Tables and client-side encryption', tip: 'Encrypt in Region A, decrypt in Region B.' },
+          { term: 'KMS Imported Key Material', def: 'Customer BYOK uploaded directly — allows immediate deletion & expiration, but does NOT support automatic annual rotation', tip: 'Must rotate manually by creating a new CMK.' },
+          { term: 'KMS Key Deletion Wait', def: 'Enforces a mandatory 7-to-30-day pending safety window before cryptographic material is permanently destroyed', tip: 'Protects against accidental catastrophic data loss.' },
+          { term: 'S3 Bucket Keys', def: 'Generates short-lived container-level data ciphers to cut SSE-KMS API request costs by up to 99%', tip: 'Top KMS cost & throttle optimization.' },
+          { term: 'ACM Private CA', def: 'Managed internal Certificate Authority issuing TLS/mTLS identities for internal corporate domains', tip: 'ACM public certs only work for public domains.' },
           { term: 'AWS CloudHSM', def: 'Dedicated single-tenant FIPS 140-2 Level 3 HSM where AWS has zero access to customer keys', tip: 'Required when compliance forbids multi-tenant KMS.' },
-          { term: 'S3 Object Lock (Compliance)', def: 'WORM immutability where not even the AWS account root user can delete objects before retention ends', tip: 'Governance mode permits privileged IAM override.' },
-          { term: 'AWS Secrets Manager Rotation', def: 'Stores RDS/Redshift/DocumentDB secrets with native Lambda-powered automatic credential rotation', tip: 'Use dual-user strategy for zero-downtime rotation.' },
+          { term: 'S3 Object Lock (Compliance)', def: 'WORM immutability where not even the AWS account root user can delete files before retention ends', tip: 'Governance mode permits privileged IAM override.' },
+          { term: 'AWS Secrets Manager Rotation', def: 'Stores RDS/Redshift/DocumentDB passwords with native Lambda-powered automatic credential cycling', tip: 'Use dual-user strategy for zero-downtime rotation.' },
           { term: 'Amazon Macie', def: 'ML-powered discovery of PII (SSNs, credit cards) and unencrypted/public exposure across S3 buckets', tip: 'Sends findings directly to Security Hub.' },
-          { term: 'EBS Encryption by Default', def: 'Regional account setting guaranteeing every newly created EBS volume and snapshot is encrypted', tip: 'Cannot be bypassed by developers.' }
+          { term: 'EBS Encryption by Default', def: 'Regional account setting guaranteeing every newly created block volume and snapshot is automatically encrypted', tip: 'Cannot be bypassed by developers.' }
         ]
       },
       d3_infra: {
         id: 'd3_infra', name: 'D3: Infra & GenAI Sec', weight: '18%',
         pairs: [
-          { term: 'VPC Endpoint Policy (Anti-Exfil)', def: 'Restricts an S3 Gateway Endpoint to ONLY aws:ResourceOrgID so private EC2s cannot upload to attacker S3 buckets', tip: 'Huge SCS-C03 data exfiltration defense!' },
+          { term: 'VPC Endpoint Policy (Anti-Exfil)', def: 'Restricts an S3 Gateway route to ONLY aws:ResourceOrgID so private EC2s cannot upload to attacker S3 buckets', tip: 'Huge SCS-C03 data exfiltration defense!' },
           { term: 'AWS Network Firewall', def: 'Stateful VPC L3-7 IPS supporting Suricata rules and FQDN domain-name outbound egress filtering', tip: 'Deployed in a centralized Inspection VPC via TGW.' },
           { term: 'Bedrock Guardrails (OWASP LLM)', def: 'Enforces prompt-attack filters, PII redaction, denied topics, and grounding checks on GenAI apps', tip: 'NEW in SCS-C03!' },
           { term: 'Bedrock via AWS PrivateLink', def: 'Keeps all enterprise prompts and RAG context strictly on the AWS private network with zero internet egress', tip: 'Prevents sensitive data exposure in transit.' },
@@ -264,29 +264,29 @@
           { term: 'EKS IRSA / Pod Identity', def: 'Grants least-privilege IAM Roles to individual Kubernetes pods instead of the shared EC2 worker node role', tip: 'Critical EKS security best practice.' },
           { term: 'Amazon Inspector', def: 'Automated continuous CVE and network-reachability scanning across EC2, Lambda, and ECR images', tip: 'Integrates with Security Hub & EventBridge.' },
           { term: 'SSM Session Manager', def: 'Audited, IAM-authorized shell access to private EC2s with zero SSH port 22 and zero bastion hosts', tip: 'Logs sessions to S3/CloudWatch.' },
-          { term: 'AWS Firewall Manager', def: 'Centrally deploys and enforces WAF, Shield Advanced, Network Firewall, and SG rules across Organizations', tip: 'Auto-protects newly created accounts.' },
-          { term: 'CloudFront OAC + WAF', def: 'Blocks direct S3 URL access (OAC) while filtering Layer 7 SQLi/XSS/bots at the global edge (WAF)', tip: 'Defense-in-depth for static & dynamic web apps.' }
+          { term: 'AWS Firewall Manager', def: 'Centrally deploys and enforces WAF, Shield Advanced, Network Inspection, and SG rules across Organizations', tip: 'Auto-protects newly created accounts.' },
+          { term: 'CloudFront OAC + WAF', def: 'Blocks direct S3 origin URL bypass while filtering Layer 7 SQLi/XSS/bots at the global CDN edge', tip: 'Defense-in-depth for static & dynamic web apps.' }
         ]
       },
       d1_det: {
         id: 'd1_det', name: 'D1: Detection & OCSF', weight: '16%',
         pairs: [
-          { term: 'Amazon Security Lake (OCSF)', def: 'Normalizes AWS & 3rd-party security logs into Open Cybersecurity Schema Framework Parquet in S3', tip: 'NEW in SCS-C03!' },
+          { term: 'Amazon Security Lake (OCSF)', def: 'Normalizes AWS & 3rd-party telemetry logs into Open Cybersecurity Schema Framework Parquet in S3', tip: 'NEW in SCS-C03!' },
           { term: 'CloudTrail Log Integrity Validation', def: 'Uses SHA-256 digests and RSA digital signatures to prove audit logs were never tampered with', tip: 'Proves log immutability to auditors.' },
           { term: 'CloudTrail Insights', def: 'Automatically detects unusual spikes in write API calls or error rates across AWS accounts', tip: 'Spots runaway scripts or attacker recon.' },
-          { term: 'CloudTrail Lake', def: 'Managed immutable audit data lake allowing direct SQL queries over CloudTrail & Config events', tip: 'No separate Athena/Glue setup required.' },
-          { term: 'GuardDuty Runtime & EKS Protection', def: 'ML threat detection across CloudTrail, VPC Flow, DNS, EKS audit logs, S3 data events, and RDS logins', tip: 'Enable via Delegated Admin in Security account.' },
+          { term: 'CloudTrail Lake', def: 'Managed immutable audit repository allowing direct SQL queries over API activity & Config events', tip: 'No separate Athena/Glue setup required.' },
+          { term: 'GuardDuty Runtime & EKS Protection', def: 'ML threat detection across CloudTrail, VPC Flow, DNS, Kubernetes audit logs, S3 data events, and RDS logins', tip: 'Enable via Delegated Admin in Security account.' },
           { term: 'VPC Traffic Mirroring', def: 'Copies full L2-L7 packet payloads from ENIs to deep-packet inspection appliances (unlike metadata-only Flow Logs)', tip: 'Use when full payload inspection is required.' },
-          { term: 'AWS Security Hub (ASFF)', def: 'Central compliance & findings hub scoring accounts against CIS & AWS FSBP benchmarks', tip: 'Supports cross-Region aggregation.' },
+          { term: 'AWS Security Hub (ASFF)', def: 'Central compliance & findings aggregator scoring accounts against CIS & AWS FSBP benchmarks', tip: 'Supports cross-Region aggregation.' },
           { term: 'Amazon Detective', def: 'Graph-based visual root-cause investigation tracing IAM users, IPs, and EC2 instances from GuardDuty alerts', tip: 'Saves hours of manual log correlation.' }
         ]
       },
       d2_ir: {
         id: 'd2_ir', name: 'D2: Incident Response', weight: '14%',
         pairs: [
-          { term: 'Step 1: Forensic SG Quarantine', def: 'Replace compromised EC2 Security Group with an isolated SG (block outbound) — DO NOT terminate!', tip: 'Preserves volatile RAM & disk evidence.' },
-          { term: 'ASG Standby State', def: 'Put a compromised EC2 instance in Auto Scaling Standby so ASG does not terminate and destroy evidence', tip: 'Always do this before isolating SG.' },
-          { term: 'Capture RAM -> EBS Snapshot', def: 'Dump volatile memory while running, then snapshot EBS volumes and copy to a locked Forensics Account', tip: 'Stopping an EC2 wipes RAM and Instance Store!' },
+          { term: 'Step 1: Forensic SG Quarantine', def: 'Replace compromised EC2 Security Group with an isolated firewall (block outbound) — DO NOT terminate!', tip: 'Preserves volatile RAM & disk evidence.' },
+          { term: 'ASG Standby State', def: 'Remove a compromised EC2 instance from active Auto Scaling rotation so the group does not terminate and destroy evidence', tip: 'Always do this before isolating SG.' },
+          { term: 'Capture RAM -> EBS Snapshot', def: 'Dump volatile memory while running, then clone block volumes and copy to a locked Forensics Account', tip: 'Stopping an EC2 wipes RAM and Instance Store!' },
           { term: 'EventBridge -> SSM Automation', def: 'Event-driven auto-remediation triggered by GuardDuty/Config findings to quarantine resources in seconds', tip: 'Zero human delay during active attacks.' },
           { term: 'AWS Config Auto-Remediation', def: 'Continuously detects drift (e.g., open port 22 SG) and runs SSM Automation to revoke the rule automatically', tip: 'Enforces continuous compliance.' },
           { term: 'Revoke Compromised IAM Role', def: 'Attach explicit Deny with aws:TokenIssueTime condition to immediately kill active STS sessions', tip: 'Deleting a role policy alone may leave cached creds briefly.' }
@@ -296,7 +296,7 @@
         id: 'd6_gov', name: 'D6: Governance', weight: '14%',
         pairs: [
           { term: 'Delegated Administrator', def: 'Assigns the Security Tooling account to manage GuardDuty, Security Hub, Macie, and Firewall Manager', tip: 'Keep the Organizations Management account minimal!' },
-          { term: 'Log Archive Account', def: 'Dedicated immutable AWS account in the Security OU storing centralized CloudTrail, Config, and Security Lake logs', tip: 'Restrict write/delete access even from workload admins.' },
+          { term: 'Log Archive Account', def: 'Dedicated immutable AWS OU environment storing centralized CloudTrail, Config, and Security Lake telemetry', tip: 'Restrict write/delete access even from workload admins.' },
           { term: 'AWS Control Tower', def: 'Automates a secure multi-account landing zone with preventive SCPs, detective Config rules, and Account Factory', tip: 'Fastest compliant multi-account baseline.' },
           { term: 'CloudFormation StackSets', def: 'Automatically deploys standard IAM roles, Config rules, and logging baselines across all accounts & Regions', tip: 'Auto-deploys to new OU accounts.' },
           { term: 'AWS Audit Manager', def: 'Continuously collects automated compliance evidence mapped to HIPAA, PCI DSS, NIST, and SOC 2', tip: 'Simplifies external audits.' },
