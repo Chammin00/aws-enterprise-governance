@@ -287,6 +287,7 @@
   </style>
   <script src="saa-tts-polyfill.js"></script>
   <script src="sonic-sfx.js"></script>
+  <script src="deep-dive-sync.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -299,6 +300,7 @@
         </div>
       </div>
       <div class="header-right">
+        <button type="button" class="btn dd-btn-badge" id="btnOpenDeepDive" data-dd-btn="all">Deep Dive Queue (<span data-dd-count="all">0</span>)</button>
         <a href="clf-c02-study-reader.html#rubric" class="btn">Study Guide &amp; Rubric</a>
         <a href="clf-c02-keyword-decoder.html" class="btn">Keyword Decoder</a>
         <a href="clf-c02-exam-simulator.html" class="btn btn-primary">90-Min Exam Simulator</a>
@@ -386,6 +388,7 @@
             <option value="8" selected>8 pairs / round</option>
             <option value="10">10 pairs / round</option>
           </select>
+          <button class="btn dd-btn-badge" id="btnDrillDeepDive" data-dd-btn="matching">Drill Deep Dive (0)</button>
           <button class="btn" id="btnRetryMissed" disabled>Drill Missed (0)</button>
           <button class="btn" id="btnShuffle">Reshuffle (R)</button>
           <button class="btn btn-primary" id="btnNextRound" disabled>Next Round</button>
@@ -1082,6 +1085,42 @@
       const btnMissed = document.getElementById('btnRetryMissed');
       btnMissed.textContent = `Drill Missed (${missedCount})`;
       btnMissed.disabled = missedCount === 0;
+      updateDeepDiveBtn();
+    }
+
+    function makeDeepDiveItem(item) {
+      const dkId = item.srcDeck || state.deckId;
+      const dk = DECKS[dkId] || DECKS[state.deckId];
+      return {
+        id: `match:clf:${dkId}:${item.term}`,
+        kind: 'matching',
+        exam: 'CLF-C02',
+        source: 'clf-c02-matching-game.html',
+        deckId: dkId,
+        deckName: dk ? dk.name : dkId,
+        domain: dk ? dk.weight : 'CLF-C02',
+        term: item.term,
+        def: item.def,
+        tip: item.tip || ''
+      };
+    }
+
+    function getLocalDeepDivePairs() {
+      if (!window.DeepDive) return [];
+      const out = [];
+      Object.values(DECKS).forEach(d => d.pairs.forEach(p => {
+        if (window.DeepDive.isChecked(`match:clf:${d.id}:${p.term}`)) out.push({ ...p, srcDeck: d.id });
+      }));
+      return out;
+    }
+
+    function updateDeepDiveBtn() {
+      const b = document.getElementById('btnDrillDeepDive');
+      if (!b) return;
+      const list = getLocalDeepDivePairs();
+      b.textContent = `Drill Deep Dive (${list.length})`;
+      b.disabled = list.length === 0;
+      b.classList.toggle('has-items', list.length > 0);
     }
 
     function renderBoard() {
@@ -1096,12 +1135,13 @@
       document.getElementById('rightCount').textContent = state.reverseMode ? `${state.rightItems.length} services` : `${state.rightItems.length} triggers`;
 
       state.leftItems.forEach((item, idx) => {
-        const card = document.createElement('button');
+        const card = document.createElement('div');
+        card.setAttribute('role', 'button'); card.tabIndex = 0;
         const isMatched = state.matchedIds.has(item.uid);
         const isSelected = state.selectedLeft === item.uid;
-        const box = getBox(state.deckId, item.term);
+        const box = getBox(item.srcDeck || state.deckId, item.term);
         card.className = `match-card ${isMatched ? 'matched' : ''} ${isSelected ? 'selected' : ''}`;
-        card.dataset.side = 'left'; card.dataset.uid = item.uid; card.disabled = isMatched;
+        card.dataset.side = 'left'; card.dataset.uid = item.uid;
         const bodyHtml = state.reverseMode
           ? `<span class="def-text">${item.def}</span>`
           : `<span class="term-text">${item.term}</span>`;
@@ -1110,17 +1150,21 @@
           ${bodyHtml}
           <span class="box-dot">B${box}</span>
         `;
-        card.onclick = () => handleSelect('left', item.uid);
+        if (!state.reverseMode && window.DeepDive) {
+          card.appendChild(window.DeepDive.createCheckbox(makeDeepDiveItem(item), { compact: true, onChange: updateDeepDiveBtn }));
+        }
+        card.onclick = () => { if (!isMatched) handleSelect('left', item.uid); };
         leftCol.appendChild(card);
       });
 
       const letters = 'ABCDEFGHIJ';
       state.rightItems.forEach((item, idx) => {
-        const card = document.createElement('button');
+        const card = document.createElement('div');
+        card.setAttribute('role', 'button'); card.tabIndex = 0;
         const isMatched = state.matchedIds.has(item.uid);
         const isSelected = state.selectedRight === item.uid;
         card.className = `match-card ${isMatched ? 'matched' : ''} ${isSelected ? 'selected' : ''}`;
-        card.dataset.side = 'right'; card.dataset.uid = item.uid; card.disabled = isMatched;
+        card.dataset.side = 'right'; card.dataset.uid = item.uid;
         const bodyHtml = state.reverseMode
           ? `<span class="term-text">${item.term}</span>`
           : `<span class="def-text">${item.def}</span>`;
@@ -1128,7 +1172,10 @@
           <span class="key-tag">${isMatched ? '✓' : letters[idx]}</span>
           ${bodyHtml}
         `;
-        card.onclick = () => handleSelect('right', item.uid);
+        if (state.reverseMode && window.DeepDive) {
+          card.appendChild(window.DeepDive.createCheckbox(makeDeepDiveItem(item), { compact: true, onChange: updateDeepDiveBtn }));
+        }
+        card.onclick = () => { if (!isMatched) handleSelect('right', item.uid); };
         rightCol.appendChild(card);
       });
     }
@@ -1237,9 +1284,16 @@
       if (missedArr.length > 0) {
         missedBox.style.display = 'block';
         missedBtn.style.display = 'inline-block';
-        document.getElementById('missedList').innerHTML = missedArr.map(m =>
-          `<div class="missed-item"><strong>${m.term}:</strong> <span style="color:var(--text-secondary);">${m.def}</span></div>`
-        ).join('');
+        const ml = document.getElementById('missedList');
+        ml.innerHTML = '';
+        missedArr.forEach(m => {
+          const row = document.createElement('div');
+          row.className = 'missed-item';
+          row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;';
+          row.innerHTML = `<div><strong>${m.term}:</strong> <span style="color:var(--text-secondary);">${m.def}</span></div>`;
+          if (window.DeepDive) row.appendChild(window.DeepDive.createCheckbox(makeDeepDiveItem(m), { compact: true, onChange: updateDeepDiveBtn }));
+          ml.appendChild(row);
+        });
       } else {
         missedBox.style.display = 'none';
         missedBtn.style.display = 'none';
@@ -1426,6 +1480,15 @@
         if (state.rightItems[idx]) handleSelect('right', state.rightItems[idx].uid);
       }
     });
+
+    document.getElementById('btnOpenDeepDive').onclick = () => { if (window.DeepDive) window.DeepDive.openDrawer('matching'); };
+    document.getElementById('btnDrillDeepDive').onclick = () => {
+      const dd = getLocalDeepDivePairs();
+      if (!dd.length) return;
+      if (window.SonicSFX) window.SonicSFX.play('spindash');
+      selectDeck(state.deckId, dd);
+    };
+    if (window.DeepDive) window.DeepDive.subscribe(() => { updateDeepDiveBtn(); renderBoard(); });
 
     updateCountdown();
     selectDeck('d3');

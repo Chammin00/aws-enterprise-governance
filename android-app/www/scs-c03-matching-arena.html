@@ -128,6 +128,7 @@
   </style>
   <script src="saa-tts-polyfill.js"></script>
   <script src="sonic-sfx.js" defer></script>
+  <script src="deep-dive-sync.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -140,6 +141,7 @@
         </div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn dd-btn-badge" id="btnOpenDeepDive" data-dd-btn="all">Deep Dive Queue (<span data-dd-count="all">0</span>)</button>
         <a href="saa-c03-whitepaper-reader.html" class="btn">Whitepaper Reader</a>
         <a href="saa-c03-exam-simulator.html" class="btn">SAA-C03 Simulator</a>
       </div>
@@ -175,6 +177,7 @@
           </div>
         </div>
         <div class="hud-controls">
+          <button class="btn dd-btn-badge" id="btnDrillDeepDive" data-dd-btn="matching">Drill Deep Dive (0)</button>
           <button class="btn" id="btnRetryMissed" disabled>Drill Missed (0)</button>
           <button class="btn" id="btnShuffle">Reshuffle (R)</button>
           <button class="btn btn-primary" id="btnNextRound" disabled>Next Round</button>
@@ -394,6 +397,39 @@
       document.getElementById('hudStreak').textContent = state.streak;
       const mc = state.missedThisDeck.size, bm = document.getElementById('btnRetryMissed');
       bm.textContent = `Drill Missed (${mc})`; bm.disabled = mc === 0;
+      updateDeepDiveBtn();
+    }
+    function makeDeepDiveItem(it) {
+      const dkId = it.srcDeck || state.deckId;
+      const dk = DECKS[dkId] || DECKS[state.deckId];
+      return {
+        id: `match:scs:${dkId}:${it.term}`,
+        kind: 'matching',
+        exam: 'SCS-C03',
+        source: 'scs-c03-matching-arena.html',
+        deckId: dkId,
+        deckName: dk ? dk.name : dkId,
+        domain: dk ? dk.weight : 'SCS-C03',
+        term: it.term,
+        def: it.def,
+        tip: it.tip || ''
+      };
+    }
+    function getLocalDeepDivePairs() {
+      if (!window.DeepDive) return [];
+      const out = [];
+      Object.values(DECKS).forEach(d => d.pairs.forEach(p => {
+        if (window.DeepDive.isChecked(`match:scs:${d.id}:${p.term}`)) out.push({ ...p, srcDeck: d.id });
+      }));
+      return out;
+    }
+    function updateDeepDiveBtn() {
+      const b = document.getElementById('btnDrillDeepDive');
+      if (!b) return;
+      const list = getLocalDeepDivePairs();
+      b.textContent = `Drill Deep Dive (${list.length})`;
+      b.disabled = list.length === 0;
+      b.classList.toggle('has-items', list.length > 0);
     }
     function renderBoard() {
       const lc = document.getElementById('leftColumn'), rc = document.getElementById('rightColumn');
@@ -401,22 +437,25 @@
       document.getElementById('leftCount').textContent = `${state.leftItems.length} controls`;
       document.getElementById('rightCount').textContent = `${state.rightItems.length} scenarios`;
       state.leftItems.forEach((it, idx) => {
-        const b = document.createElement('button');
+        const b = document.createElement('div');
+        b.setAttribute('role', 'button'); b.tabIndex = 0;
         const matched = state.matchedIds.has(it.uid), sel = state.selectedLeft === it.uid;
         b.className = `match-card ${matched ? 'matched' : ''} ${sel ? 'selected' : ''}`;
-        b.dataset.side = 'left'; b.dataset.uid = it.uid; b.disabled = matched;
-        b.innerHTML = `<span class="key-tag">${matched ? '✓' : idx + 1}</span><span class="term-text">${it.term}</span><span class="box-dot">B${getBox(state.deckId, it.term)}</span>`;
-        b.onclick = () => select('left', it.uid);
+        b.dataset.side = 'left'; b.dataset.uid = it.uid;
+        b.innerHTML = `<span class="key-tag">${matched ? '✓' : idx + 1}</span><span class="term-text">${it.term}</span><span class="box-dot">B${getBox(it.srcDeck || state.deckId, it.term)}</span>`;
+        if (window.DeepDive) b.appendChild(window.DeepDive.createCheckbox(makeDeepDiveItem(it), { compact: true, onChange: updateDeepDiveBtn }));
+        b.onclick = () => { if (!matched) select('left', it.uid); };
         lc.appendChild(b);
       });
       const letters = 'ABCDEF';
       state.rightItems.forEach((it, idx) => {
-        const b = document.createElement('button');
+        const b = document.createElement('div');
+        b.setAttribute('role', 'button'); b.tabIndex = 0;
         const matched = state.matchedIds.has(it.uid), sel = state.selectedRight === it.uid;
         b.className = `match-card ${matched ? 'matched' : ''} ${sel ? 'selected' : ''}`;
-        b.dataset.side = 'right'; b.dataset.uid = it.uid; b.disabled = matched;
+        b.dataset.side = 'right'; b.dataset.uid = it.uid;
         b.innerHTML = `<span class="key-tag">${matched ? '✓' : letters[idx]}</span><span class="def-text">${it.def}</span>`;
-        b.onclick = () => select('right', it.uid);
+        b.onclick = () => { if (!matched) select('right', it.uid); };
         rc.appendChild(b);
       });
     }
@@ -460,7 +499,16 @@
       sn.onclick = () => hasNext ? loadRound(state.roundIndex + 1) : selectDeck(state.deckId);
       const mArr = Array.from(state.missedThisDeck.values());
       document.getElementById('btnSumMissed').style.display = mArr.length ? 'inline-flex' : 'none';
-      document.getElementById('missedBox').innerHTML = mArr.map(m => `<div class="missed-item"><strong>${m.term}:</strong> <span style="color:var(--text-secondary);">${m.def}</span></div>`).join('');
+      const mb = document.getElementById('missedBox');
+      mb.innerHTML = '';
+      mArr.forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'missed-item';
+        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;';
+        row.innerHTML = `<div><strong>${m.term}:</strong> <span style="color:var(--text-secondary);">${m.def}</span></div>`;
+        if (window.DeepDive) row.appendChild(window.DeepDive.createCheckbox(makeDeepDiveItem(m), { compact: true, onChange: updateDeepDiveBtn }));
+        mb.appendChild(row);
+      });
     }
 
     function renderTreeTabs() {
@@ -499,6 +547,10 @@
       if (/^[1-6]$/.test(k)) { const i = Number(k) - 1; if (state.leftItems[i]) select('left', state.leftItems[i].uid); }
       else if (/^[A-F]$/.test(k)) { const i = k.charCodeAt(0) - 65; if (state.rightItems[i]) select('right', state.rightItems[i].uid); }
     });
+
+    document.getElementById('btnOpenDeepDive').onclick = () => { if (window.DeepDive) window.DeepDive.openDrawer('matching'); };
+    document.getElementById('btnDrillDeepDive').onclick = () => { const dd = getLocalDeepDivePairs(); if (dd.length) selectDeck(state.deckId, dd); };
+    if (window.DeepDive) window.DeepDive.subscribe(() => { updateDeepDiveBtn(); renderBoard(); });
 
     selectDeck('d4_iam');
   </script>

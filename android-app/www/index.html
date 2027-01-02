@@ -91,6 +91,19 @@
       </button>
     </header>
 
+    <section id="deepDiveHubCard" style="background:linear-gradient(135deg, rgba(255,153,0,0.10), rgba(88,166,255,0.06)); border:1px solid rgba(255,153,0,0.45); border-radius:10px; padding:14px 18px; margin-bottom:22px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
+      <div>
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:#ffb84d; margin-bottom:3px;">Deep Dive Coaching Queue &middot; Continuous Review</div>
+        <div style="font-size:14.5px; font-weight:600; color:#f0f6fc;" id="ddHubSummary">0 items checked (0 Questions &middot; 0 Matching)</div>
+        <div style="font-size:12.5px; color:#8b949e; margin-top:2px;">Check the <strong>Deep Dive</strong> box on any slow question or matching card &mdash; auto-syncs to <code>deep-dive-queue.json</code> for AI memorization coaching on your next prompt &amp; continuous check.</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btnHubOpenDD" style="background:#ff9900; color:#0d1117; border:1px solid #ff9900; border-radius:6px; padding:8px 14px; font-size:12.5px; font-weight:700; cursor:pointer;">Open Deep Dive Queue (<span data-dd-count="all">0</span>)</button>
+        <a href="saa-c03-whitepaper-matching.html" style="background:#1c222b; color:#f0f6fc; border:1px solid #30363d; border-radius:6px; padding:8px 12px; font-size:12.5px; font-weight:600; text-decoration:none;">SAA Matching</a>
+        <a href="saa-c03-exam-simulator.html" style="background:#1c222b; color:#f0f6fc; border:1px solid #30363d; border-radius:6px; padding:8px 12px; font-size:12.5px; font-weight:600; text-decoration:none;">SAA Simulator</a>
+      </div>
+    </section>
+
     <div class="section-title">
       <span>AWS Certified Cloud Practitioner (CLF-C02) — Trainee Pass Suite</span>
       <span class="section-tag">100% OFFICIAL APPENDIX</span>
@@ -257,7 +270,25 @@
       </a>
     </div>
   </div>
+  <script src="deep-dive-sync.js"></script>
   <script>
+    (function initHubDeepDive() {
+      const sum = document.getElementById('ddHubSummary');
+      const btn = document.getElementById('btnHubOpenDD');
+      function refresh() {
+        if (!window.DeepDive || !sum) return;
+        const total = window.DeepDive.count();
+        const q = window.DeepDive.count('question');
+        const m = window.DeepDive.count('matching');
+        const st = window.DeepDive.getSyncStatus() === 'synced' ? 'Live Synced to PC' : 'Local Queue';
+        sum.textContent = `${total} item${total === 1 ? '' : 's'} checked (${q} Questions · ${m} Matching) — ${st}`;
+      }
+      if (btn) btn.onclick = () => { if (window.DeepDive) window.DeepDive.openDrawer('all'); };
+      if (window.DeepDive) {
+        window.DeepDive.subscribe(refresh);
+        refresh();
+      }
+    })();
     (function initCarModeToggle() {
       const KEY = 'aws_saa_c03_car_mode_enabled';
       const params = new URLSearchParams(window.location.search);

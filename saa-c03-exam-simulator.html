@@ -203,6 +203,7 @@
         </div>
       </div>
       <div class="nav-actions">
+        <button type="button" class="btn dd-btn-badge" id="btnOpenDeepDive" data-dd-btn="all">Deep Dive Queue (<span data-dd-count="all">0</span>)</button>
         <a href="saa-c03-car-mode.html" class="btn" style="border-color:rgba(255,153,0,0.55); color:var(--aws-orange);">Car Mode: OFF</a>
         <a href="saa-c03-whitepaper-reader.html#rubric" class="btn btn-primary">Rubric Checklist (319)</a>
         <a href="saa-c03-keyword-decoder.html" class="btn">Keyword Decoder (80)</a>
@@ -220,6 +221,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <button class="btn btn-primary" id="btnQuickMix20">Quick 20-Q Instant Review</button>
+          <button class="btn dd-btn-badge" id="btnQuickDeepDive">Drill Deep Dive (0)</button>
           <button class="btn" id="btnQuickWeak">Drill Weak Tasks (&lt;72%)</button>
           <span class="pill accent">325 Clean Associate Questions</span>
         </div>
@@ -256,6 +258,7 @@
               <span class="pill" id="qDomainBadge">Domain 1</span>
               <span class="pill" id="qTaskBadge" style="border-color:rgba(88,166,255,0.45); color:var(--accent-blue);">T1.1</span>
               <span class="pill accent" id="qTypeBadge">Single Choice</span>
+              <span id="qDeepDiveMount"></span>
               <button class="btn btn-flag" id="btnFlag">Flag for Review</button>
             </div>
           </div>
@@ -331,6 +334,7 @@
   <script src="sonic-sfx.js"></script>
   <script src="saa-exam-data.js"></script>
   <script src="aws-birdseye-ref.js"></script>
+  <script src="deep-dive-sync.js"></script>
   <script>
     const PASS_SCORE = 720;
     const DOMAIN_META = {
@@ -599,6 +603,12 @@
       flagBtn.classList.toggle('flagged', state.flagged.has(q.id));
       flagBtn.textContent = state.flagged.has(q.id) ? 'Flagged' : 'Flag for Review';
 
+      const ddMount = document.getElementById('qDeepDiveMount');
+      if (ddMount && window.DeepDive) {
+        ddMount.innerHTML = '';
+        ddMount.appendChild(window.DeepDive.createCheckbox(makeDeepDiveQuestion(q), { onChange: updateDeepDiveLobbyBtn }));
+      }
+
       const list = document.getElementById('optionsList');
       list.innerHTML = '';
       q.options.forEach(opt => {
@@ -749,7 +759,7 @@
               <span class="pill">${DOMAIN_META[q.domain].name} &middot; Q${q.id}</span>
               ${tLabel ? `<span class="pill" style="border-color:rgba(88,166,255,0.45); color:var(--accent-blue);">${tLabel}</span>` : ''}
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;" data-rev-actions="${q.id}">
               <span class="pill ${ok ? 'pass' : ''}" style="${ok ? '' : 'border-color:var(--danger); color:var(--danger);'}">Your Answer: ${userAns} | Correct: ${q.answers.join(', ')}</span>
               <button class="btn" data-flow-q="${q.id}">Show on Flow Chart</button>
               <button class="btn" data-speak-q="${q.id}">Read Explanation</button>
@@ -758,6 +768,8 @@
           <p style="font-weight:500; margin-bottom:8px;">${q.prompt.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>
           <p style="font-size:13px; color:var(--text-secondary);">${q.rationale.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>
         `;
+        const actSlot = card.querySelector(`[data-rev-actions="${q.id}"]`);
+        if (actSlot && window.DeepDive) actSlot.appendChild(window.DeepDive.createCheckbox(makeDeepDiveQuestion(q), { compact: true, onChange: updateDeepDiveLobbyBtn }));
         list.appendChild(card);
       });
       list.querySelectorAll('[data-speak-q]').forEach(btn => {
@@ -832,7 +844,72 @@
       else startExam(state.exam.id, state.mode);
     };
 
+    function findCanonicalSaaRef(q) {
+      const allExams = Object.values(window.SAA_EXAMS || {});
+      for (let i = 0; i < allExams.length; i++) {
+        const ex = allExams[i];
+        for (const orig of ex.questions) {
+          if (orig.prompt === q.prompt) return { examId: ex.id, examIdx: i + 1, qid: orig.id, orig };
+        }
+      }
+      return { examId: state.exam ? state.exam.id : 'saa', examIdx: 1, qid: q.id, orig: q };
+    }
+
+    function makeDeepDiveQuestion(q) {
+      const ref = findCanonicalSaaRef(q);
+      return {
+        id: `question:SAA-C03:${ref.examId}:Q${ref.qid}`,
+        kind: 'question',
+        exam: 'SAA-C03',
+        source: 'saa-c03-exam-simulator.html',
+        examId: ref.examId,
+        qid: ref.qid,
+        origLabel: `Exam 0${ref.examIdx} · Q${ref.qid}`,
+        domain: q.domain,
+        task: q.task || '',
+        prompt: q.prompt,
+        options: q.options,
+        answers: q.answers,
+        rationale: q.rationale
+      };
+    }
+
+    function getCheckedSaaQuestions() {
+      if (!window.DeepDive) return [];
+      const out = [];
+      Object.values(window.SAA_EXAMS || {}).forEach((ex, i) => {
+        ex.questions.forEach(q => {
+          if (window.DeepDive.isChecked(`question:SAA-C03:${ex.id}:Q${q.id}`)) {
+            out.push({ ...q, origLabel: `Exam 0${i + 1} · Q${q.id}` });
+          }
+        });
+      });
+      return out;
+    }
+
+    function updateDeepDiveLobbyBtn() {
+      const btn = document.getElementById('btnQuickDeepDive');
+      if (!btn) return;
+      const list = getCheckedSaaQuestions();
+      btn.textContent = `Drill Deep Dive (${list.length})`;
+      btn.disabled = list.length === 0;
+      btn.classList.toggle('has-items', list.length > 0);
+    }
+
+    document.getElementById('btnOpenDeepDive').onclick = () => { if (window.DeepDive) window.DeepDive.openDrawer('question'); };
+    const ddLobbyBtn = document.getElementById('btnQuickDeepDive');
+    if (ddLobbyBtn) ddLobbyBtn.onclick = () => {
+      const list = getCheckedSaaQuestions();
+      if (!list.length) return;
+      launchCustomDrill(`Deep Dive Queue Drill (${list.length} Checked SAA-C03 Qs)`, 'Focused Instant Review of your slow / tricky checked questions', list, 'study');
+    };
+    if (window.DeepDive) window.DeepDive.subscribe(() => {
+      updateDeepDiveLobbyBtn();
+      if (state.exam && document.getElementById('examView').style.display !== 'none') renderQuestion();
+    });
+
     if (window.BirdseyeRef) window.BirdseyeRef.init({ depth: 'saa' });
+    updateDeepDiveLobbyBtn();
     if (!checkUrlDrill()) renderLobby();
   </script>
 </body>

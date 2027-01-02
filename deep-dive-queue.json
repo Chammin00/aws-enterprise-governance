@@ -1,0 +1,867 @@
+{
+  "version": 1,
+  "updatedAt": "2027-01-01T17:48:17.811192Z",
+  "lastReviewedAt": "2027-01-02T00:00:52.474Z",
+  "items": {
+    "match:saa_wp:app_core:AWS Cost and Usage Report (CUR)": {
+      "id": "match:saa_wp:app_core:AWS Cost and Usage Report (CUR)",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_core",
+      "deckName": "Appendix Core: Kafka, GraphQL & Cost",
+      "domain": "100% SAA",
+      "term": "AWS Cost and Usage Report (CUR)",
+      "def": "Most comprehensive hourly/daily line-item billing dataset delivered to S3 for Athena and QuickSight queries",
+      "tip": "Deepest billing granularity in AWS.",
+      "addedAt": "2027-01-01T15:36:22.666Z",
+      "updatedAt": "2027-01-01T15:36:22.676293Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_core:Elastic Beanstalk & AWS Amplify": {
+      "id": "match:saa_wp:app_core:Elastic Beanstalk & AWS Amplify",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_core",
+      "deckName": "Appendix Core: Kafka, GraphQL & Cost",
+      "domain": "100% SAA",
+      "term": "Elastic Beanstalk & AWS Amplify",
+      "def": "First: PaaS web deploy keeping EC2 control | Second: rapid full-stack web & mobile frontend hosting",
+      "tip": "Upload code PaaS vs full-stack mobile/web CI hosting.",
+      "addedAt": "2027-01-01T15:37:29.662Z",
+      "updatedAt": "2027-01-01T15:37:29.675536Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_core:Amazon OpenSearch Service": {
+      "id": "match:saa_wp:app_core:Amazon OpenSearch Service",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_core",
+      "deckName": "Appendix Core: Kafka, GraphQL & Cost",
+      "domain": "100% SAA",
+      "term": "Amazon OpenSearch Service",
+      "def": "Managed full-text search, log analytics, and interactive Kibana-style dashboards (successor to Elasticsearch)",
+      "tip": "Ideal for interactive search and log visualization.",
+      "addedAt": "2027-01-01T15:37:50.013Z",
+      "updatedAt": "2027-01-01T15:37:50.031259Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_core:Amazon Keyspaces (Cassandra)": {
+      "id": "match:saa_wp:app_core:Amazon Keyspaces (Cassandra)",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_core",
+      "deckName": "Appendix Core: Kafka, GraphQL & Cost",
+      "domain": "100% SAA",
+      "term": "Amazon Keyspaces (Cassandra)",
+      "def": "Serverless wide-column CQL-compatible database scaling seamlessly at single-digit millisecond latency",
+      "tip": "Migrate Cassandra without managing nodes.",
+      "addedAt": "2027-01-01T15:37:54.048Z",
+      "updatedAt": "2027-01-01T15:37:54.056276Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_core:AWS AppSync": {
+      "id": "match:saa_wp:app_core:AWS AppSync",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_core",
+      "deckName": "Appendix Core: Kafka, GraphQL & Cost",
+      "domain": "100% SAA",
+      "term": "AWS AppSync",
+      "def": "Serverless managed GraphQL API with real-time WebSocket subscriptions and offline mobile data sync",
+      "tip": "GraphQL + offline mobile sync = AWS AppSync.",
+      "addedAt": "2027-01-01T15:40:13.203Z",
+      "updatedAt": "2027-01-01T15:40:13.210376Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_core:Amazon QLDB (Ledger DB)": {
+      "id": "match:saa_wp:app_core:Amazon QLDB (Ledger DB)",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_core",
+      "deckName": "Appendix Core: Kafka, GraphQL & Cost",
+      "domain": "100% SAA",
+      "term": "Amazon QLDB (Ledger DB)",
+      "def": "Immutable, cryptographically verifiable journal database (legacy appendix item; modern apps use S3 Object Lock/Aurora)",
+      "tip": "Cryptographically verifiable transaction log.",
+      "addedAt": "2027-01-01T15:41:15.254Z",
+      "updatedAt": "2027-01-01T15:41:15.262488Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_core:Compute Optimizer & Trusted Advisor": {
+      "id": "match:saa_wp:app_core:Compute Optimizer & Trusted Advisor",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_core",
+      "deckName": "Appendix Core: Kafka, GraphQL & Cost",
+      "domain": "100% SAA",
+      "term": "Compute Optimizer & Trusted Advisor",
+      "def": "First uses ML to right-size EC2/EBS/Lambda | Second runs 5-pillar AWS best-practice checks",
+      "tip": "Full Trusted Advisor checks require Business Support or higher.",
+      "addedAt": "2027-01-01T15:44:04.789Z",
+      "updatedAt": "2027-01-01T15:44:04.799607Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_core:AWS Service Catalog": {
+      "id": "match:saa_wp:app_core:AWS Service Catalog",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_core",
+      "deckName": "Appendix Core: Kafka, GraphQL & Cost",
+      "domain": "100% SAA",
+      "term": "AWS Service Catalog",
+      "def": "Publishes curated IT-approved portfolios of compliant CloudFormation products for internal developer self-deployment",
+      "tip": "Governed internal stacks (not public AWS Marketplace).",
+      "addedAt": "2027-01-01T15:44:15.059Z",
+      "updatedAt": "2027-01-01T15:44:15.074742Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_core:AWS CloudFormation": {
+      "id": "match:saa_wp:app_core:AWS CloudFormation",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_core",
+      "deckName": "Appendix Core: Kafka, GraphQL & Cost",
+      "domain": "100% SAA",
+      "term": "AWS CloudFormation",
+      "def": "Declarative JSON/YAML Infrastructure as Code (IaC) with StackSets for multi-account and multi-Region rollouts",
+      "tip": "Repeatable, version-controlled infrastructure.",
+      "addedAt": "2027-01-01T15:44:41.878Z",
+      "updatedAt": "2027-01-01T15:44:41.885868Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_core:Amazon MSK (Managed Kafka)": {
+      "id": "match:saa_wp:app_core:Amazon MSK (Managed Kafka)",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_core",
+      "deckName": "Appendix Core: Kafka, GraphQL & Cost",
+      "domain": "100% SAA",
+      "term": "Amazon MSK (Managed Kafka)",
+      "def": "Fully hosted Apache event-streaming broker clusters eliminating ZooKeeper and node patching overhead",
+      "tip": "Lift-and-shift Kafka = Amazon MSK (not Kinesis).",
+      "addedAt": "2027-01-01T15:44:42.679Z",
+      "updatedAt": "2027-01-01T15:44:42.688967Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_niche:AWS Data Pipeline": {
+      "id": "match:saa_wp:app_niche:AWS Data Pipeline",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_niche",
+      "deckName": "Appendix Edge, Media & Specialty",
+      "domain": "100% SAA",
+      "term": "AWS Data Pipeline",
+      "def": "Legacy scheduled ETL movement workflow tool across AWS/on-prem (modern replacements: AWS Glue / Step Functions)",
+      "tip": "Older scheduled ETL orchestrator.",
+      "addedAt": "2027-01-01T15:47:38.670Z",
+      "updatedAt": "2027-01-01T15:47:38.677915Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_niche:AWS Serverless Application Repository": {
+      "id": "match:saa_wp:app_niche:AWS Serverless Application Repository",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_niche",
+      "deckName": "Appendix Edge, Media & Specialty",
+      "domain": "100% SAA",
+      "term": "AWS Serverless Application Repository",
+      "def": "Managed catalog to publish, share, and deploy reusable AWS SAM and Lambda blueprint templates",
+      "tip": "Reusable serverless app blueprints.",
+      "addedAt": "2027-01-01T15:48:19.709Z",
+      "updatedAt": "2027-01-01T15:48:19.716914Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_niche:AWS Proton": {
+      "id": "match:saa_wp:app_niche:AWS Proton",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_niche",
+      "deckName": "Appendix Edge, Media & Specialty",
+      "domain": "100% SAA",
+      "term": "AWS Proton",
+      "def": "Platform-engineering service standardizing self-service container and serverless infrastructure + CI/CD templates",
+      "tip": "Self-service microservice scaffolding.",
+      "addedAt": "2027-01-01T15:48:36.767Z",
+      "updatedAt": "2027-01-01T15:48:36.774355Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_niche:AWS Data Exchange": {
+      "id": "match:saa_wp:app_niche:AWS Data Exchange",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_niche",
+      "deckName": "Appendix Edge, Media & Specialty",
+      "domain": "100% SAA",
+      "term": "AWS Data Exchange",
+      "def": "Marketplace to discover, subscribe to, and ingest licensed third-party datasets directly into Amazon S3",
+      "tip": "Managed 3rd-party data subscriptions.",
+      "addedAt": "2027-01-01T15:48:43.849Z",
+      "updatedAt": "2027-01-01T15:48:43.856251Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_niche:Amazon Kinesis Video Streams": {
+      "id": "match:saa_wp:app_niche:Amazon Kinesis Video Streams",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_niche",
+      "deckName": "Appendix Edge, Media & Specialty",
+      "domain": "100% SAA",
+      "term": "Amazon Kinesis Video Streams",
+      "def": "Securely ingests live camera and IoT media feeds into AWS for playback, storage, and Rekognition ML",
+      "tip": "Live video ingestion (not Kinesis Data Streams).",
+      "addedAt": "2027-01-01T15:50:31.410Z",
+      "updatedAt": "2027-01-01T15:50:31.418674Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:app_niche:AWS Well-Architected Tool": {
+      "id": "match:saa_wp:app_niche:AWS Well-Architected Tool",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "app_niche",
+      "deckName": "Appendix Edge, Media & Specialty",
+      "domain": "100% SAA",
+      "term": "AWS Well-Architected Tool",
+      "def": "Free self-service console review grading cloud workloads against all 6 official AWS design pillars",
+      "tip": "Produces actionable high-risk issue improvement plans.",
+      "addedAt": "2027-01-01T15:51:15.420Z",
+      "updatedAt": "2027-01-01T15:51:15.427579Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:troubleshoot:Need to Encrypt Live Unencrypted RDS": {
+      "id": "match:saa_wp:troubleshoot:Need to Encrypt Live Unencrypted RDS",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "troubleshoot",
+      "deckName": "Symptom -> Instant Arch Fix",
+      "domain": "SCENARIOS",
+      "term": "Need to Encrypt Live Unencrypted RDS",
+      "def": "Take DB Snapshot -> Copy Snapshot with KMS cipher enabled -> Restore into a new protected relational instance",
+      "tip": "In-place encryption toggle is impossible.",
+      "addedAt": "2027-01-01T15:58:33.121Z",
+      "updatedAt": "2027-01-01T15:58:33.128556Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:troubleshoot:Slow EC2 Boot Killed by ALB": {
+      "id": "match:saa_wp:troubleshoot:Slow EC2 Boot Killed by ALB",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "troubleshoot",
+      "deckName": "Symptom -> Instant Arch Fix",
+      "domain": "SCENARIOS",
+      "term": "Slow EC2 Boot Killed by ALB",
+      "def": "Increase the Auto Scaling Group Health Check Grace Period so initialization completes first",
+      "tip": "Never disable ELB health checks.",
+      "addedAt": "2027-01-01T15:59:04.566Z",
+      "updatedAt": "2027-01-01T15:59:04.575181Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:troubleshoot:AZ Outage Kills Private Egress": {
+      "id": "match:saa_wp:troubleshoot:AZ Outage Kills Private Egress",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "troubleshoot",
+      "deckName": "Symptom -> Instant Arch Fix",
+      "domain": "SCENARIOS",
+      "term": "AZ Outage Kills Private Egress",
+      "def": "Deploy 1 NAT Gateway per Availability Zone in public subnets with zone-local route tables",
+      "tip": "Single NAT Gateway is an AZ single point of failure.",
+      "addedAt": "2027-01-01T15:59:40.410Z",
+      "updatedAt": "2027-01-01T15:59:40.416378Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:troubleshoot:Lambda \"Too Many Connections\" RDS": {
+      "id": "match:saa_wp:troubleshoot:Lambda \"Too Many Connections\" RDS",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "troubleshoot",
+      "deckName": "Symptom -> Instant Arch Fix",
+      "domain": "SCENARIOS",
+      "term": "Lambda \"Too Many Connections\" RDS",
+      "def": "Insert a managed serverless session pooler between bursty functions and Aurora/MySQL to multiplex DB traffic cleanly",
+      "tip": "Prevents DB connection exhaustion during spikes.",
+      "addedAt": "2027-01-01T16:00:38.886Z",
+      "updatedAt": "2027-01-01T16:00:38.896164Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:troubleshoot:SQS Job Processed Twice": {
+      "id": "match:saa_wp:troubleshoot:SQS Job Processed Twice",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "troubleshoot",
+      "deckName": "Symptom -> Instant Arch Fix",
+      "domain": "SCENARIOS",
+      "term": "SQS Job Processed Twice",
+      "def": "Raise the queue Visibility Timeout higher than worker runtime (default is only 30 seconds before message reappears)",
+      "tip": "Switching to FIFO alone does not fix short Visibility Timeout.",
+      "addedAt": "2027-01-01T16:13:59.671Z",
+      "updatedAt": "2027-01-01T16:13:59.679086Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:terms_resilience:Blue/Green vs. Canary Deploy": {
+      "id": "match:saa_wp:terms_resilience:Blue/Green vs. Canary Deploy",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "terms_resilience",
+      "deckName": "Exam Terms: Resilience, Scaling & 7 Rs",
+      "domain": "TERMS",
+      "term": "Blue/Green vs. Canary Deploy",
+      "def": "First swaps 100% traffic to a full parallel stack | Second shifts a small slice (e.g., 10%) first to verify health",
+      "tip": "Both enable rapid rollback via Route 53 Weighted or CodeDeploy.",
+      "addedAt": "2027-01-01T16:17:52.840Z",
+      "updatedAt": "2027-01-01T16:17:52.848767Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:terms_resilience:Golden AMI & Immutable Infra": {
+      "id": "match:saa_wp:terms_resilience:Golden AMI & Immutable Infra",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "terms_resilience",
+      "deckName": "Exam Terms: Resilience, Scaling & 7 Rs",
+      "domain": "TERMS",
+      "term": "Golden AMI & Immutable Infra",
+      "def": "Pre-baked patched AMIs launched fresh on every release instead of patching live running EC2 servers in place",
+      "tip": "Eliminates configuration drift and speeds Auto Scaling boot.",
+      "addedAt": "2027-01-01T16:18:28.227Z",
+      "updatedAt": "2027-01-01T16:18:28.236881Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:terms_resilience:Eventual vs. Strong Consistency": {
+      "id": "match:saa_wp:terms_resilience:Eventual vs. Strong Consistency",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "terms_resilience",
+      "deckName": "Exam Terms: Resilience, Scaling & 7 Rs",
+      "domain": "TERMS",
+      "term": "Eventual vs. Strong Consistency",
+      "def": "First may briefly return stale replicas after a write | Second guarantees immediately reading the latest write",
+      "tip": "Amazon S3 provides strong read-after-write consistency for all operations.",
+      "addedAt": "2027-01-01T16:18:31.976Z",
+      "updatedAt": "2027-01-01T16:18:31.985886Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:terms_resilience:Loose vs. Tight Coupling": {
+      "id": "match:saa_wp:terms_resilience:Loose vs. Tight Coupling",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "terms_resilience",
+      "deckName": "Exam Terms: Resilience, Scaling & 7 Rs",
+      "domain": "TERMS",
+      "term": "Loose vs. Tight Coupling",
+      "def": "First buffers tiers with SQS/SNS/EventBridge/ELB so one slow worker never crashes upstream callers; second chains them directly",
+      "tip": "Core Domain 2 resilience principle.",
+      "addedAt": "2027-01-01T16:26:03.479Z",
+      "updatedAt": "2027-01-01T16:26:05.798192Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:terms_resilience:Stateless vs. Stateful Workload": {
+      "id": "match:saa_wp:terms_resilience:Stateless vs. Stateful Workload",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "terms_resilience",
+      "deckName": "Exam Terms: Resilience, Scaling & 7 Rs",
+      "domain": "TERMS",
+      "term": "Stateless vs. Stateful Workload",
+      "def": "First stores zero local session data on EC2 (externalized to Redis/DynamoDB) so Auto Scaling can replace any node safely",
+      "tip": "Never rely on local disk or Sticky Sessions for stateless apps.",
+      "addedAt": "2027-01-01T16:27:37.932Z",
+      "updatedAt": "2027-01-01T16:27:37.943296Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:terms_resilience:Blast Radius & Cell-Based Arch": {
+      "id": "match:saa_wp:terms_resilience:Blast Radius & Cell-Based Arch",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "terms_resilience",
+      "deckName": "Exam Terms: Resilience, Scaling & 7 Rs",
+      "domain": "TERMS",
+      "term": "Blast Radius & Cell-Based Arch",
+      "def": "Isolating workloads across accounts, Regions, AZs, or independent cells to limit maximum outage impact",
+      "tip": "Multi-account isolation shrinks security and failure blast radius.",
+      "addedAt": "2027-01-01T16:27:44.466Z",
+      "updatedAt": "2027-01-01T16:27:44.477043Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:hybrid_edge:VPC Flow Logs vs. Traffic Mirroring": {
+      "id": "match:saa_wp:hybrid_edge:VPC Flow Logs vs. Traffic Mirroring",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "hybrid_edge",
+      "deckName": "Hybrid, Edge, DNS & IPv6",
+      "domain": "NETWORKING",
+      "term": "VPC Flow Logs vs. Traffic Mirroring",
+      "def": "First: IP/port/accept-reject metadata capture only | Second: full deep packet payload inspection for IDS appliances",
+      "tip": "Need actual packet payloads for IDS? Traffic Mirroring.",
+      "addedAt": "2027-01-01T16:33:46.582Z",
+      "updatedAt": "2027-01-01T16:33:46.591533Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:hybrid_edge:Route 53 Resolver Outbound": {
+      "id": "match:saa_wp:hybrid_edge:Route 53 Resolver Outbound",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "hybrid_edge",
+      "deckName": "Hybrid, Edge, DNS & IPv6",
+      "domain": "NETWORKING",
+      "term": "Route 53 Resolver Outbound",
+      "def": "Lets AWS VPC workloads forward queries to on-premises DNS servers (e.g., corp.internal) via rules",
+      "tip": "Outbound = out from AWS to on-prem.",
+      "addedAt": "2027-01-01T16:35:16.478Z",
+      "updatedAt": "2027-01-01T16:35:16.489180Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:hybrid_edge:Egress-Only Internet Gateway": {
+      "id": "match:saa_wp:hybrid_edge:Egress-Only Internet Gateway",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "hybrid_edge",
+      "deckName": "Hybrid, Edge, DNS & IPv6",
+      "domain": "NETWORKING",
+      "term": "Egress-Only Internet Gateway",
+      "def": "Lets private IPv6 subnets initiate outbound web traffic while blocking all unsolicited inbound connections",
+      "tip": "NAT Gateway is IPv4-only!",
+      "addedAt": "2027-01-01T16:38:09.180Z",
+      "updatedAt": "2027-01-01T16:38:09.187828Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:hybrid_edge:CloudFront Functions vs. Lambda@Edge": {
+      "id": "match:saa_wp:hybrid_edge:CloudFront Functions vs. Lambda@Edge",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "hybrid_edge",
+      "deckName": "Hybrid, Edge, DNS & IPv6",
+      "domain": "NETWORKING",
+      "term": "CloudFront Functions vs. Lambda@Edge",
+      "def": "First: sub-ms lightweight header/URL rewrites at PoPs | Second: heavy Node/Python origin-request logic",
+      "tip": "Viewer header/redirect tweaks at scale = CloudFront Functions.",
+      "addedAt": "2027-01-01T16:38:20.848Z",
+      "updatedAt": "2027-01-01T16:38:20.856138Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "match:saa_wp:hybrid_edge:Route 53 Alias vs. CNAME": {
+      "id": "match:saa_wp:hybrid_edge:Route 53 Alias vs. CNAME",
+      "kind": "matching",
+      "exam": "SAA-C03",
+      "source": "saa-c03-whitepaper-matching.html",
+      "deckId": "hybrid_edge",
+      "deckName": "Hybrid, Edge, DNS & IPv6",
+      "domain": "NETWORKING",
+      "term": "Route 53 Alias vs. CNAME",
+      "def": "First works at the root zone apex (example.com), costs $0 for AWS targets, and auto-tracks ALB/CloudFront IPs",
+      "tip": "CNAME cannot be used on the root zone apex.",
+      "addedAt": "2027-01-01T16:38:37.919Z",
+      "updatedAt": "2027-01-01T16:38:37.927092Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "question:SAA-C03:saa01:Q6": {
+      "id": "question:SAA-C03:saa01:Q6",
+      "kind": "question",
+      "exam": "SAA-C03",
+      "source": "saa-c03-exam-simulator.html",
+      "examId": "saa01",
+      "qid": 6,
+      "origLabel": "Exam 01 · Q6",
+      "domain": "D3",
+      "task": "T3.5",
+      "prompt": "A company captures clickstream data from multiple websites and previously loaded it nightly into Amazon Redshift. They want to move to **near-real-time** streaming ingestion and SQL analytics with **minimal operational overhead and lowest cost**. Which **TWO** AWS services should they combine? *(Choose TWO)*",
+      "options": [
+        {
+          "key": "A",
+          "text": "Amazon EC2 running self-managed Apache Kafka"
+        },
+        {
+          "key": "B",
+          "text": "AWS Lambda polling Amazon S3 every minute"
+        },
+        {
+          "key": "C",
+          "text": "Amazon Kinesis Data Streams with custom EC2 consumers"
+        },
+        {
+          "key": "D",
+          "text": "Amazon Data Firehose (Kinesis Data Firehose)"
+        },
+        {
+          "key": "E",
+          "text": "Amazon Managed Service for Apache Flink (Kinesis Data Analytics)"
+        }
+      ],
+      "answers": [
+        "D",
+        "E"
+      ],
+      "rationale": "**Data Firehose** delivers near-real-time streams with zero management (cheaper/simpler than Kinesis Data Streams), paired with **Managed Flink / Kinesis Data Analytics** for streaming SQL.",
+      "addedAt": "2027-01-01T16:46:33.934Z",
+      "updatedAt": "2027-01-01T16:46:33.942750Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "question:SAA-C03:saa01:Q22": {
+      "id": "question:SAA-C03:saa01:Q22",
+      "kind": "question",
+      "exam": "SAA-C03",
+      "source": "saa-c03-exam-simulator.html",
+      "examId": "saa01",
+      "qid": 22,
+      "origLabel": "Exam 01 · Q22",
+      "domain": "D3",
+      "task": "T3.5",
+      "prompt": "A big-data analytics cluster running Apache Kafka on Amazon EC2 processes large, frequent **sequential reads and writes** across 10 TB volumes and does NOT boot from these volumes. Which EBS volume type delivers the best throughput per dollar?",
+      "options": [
+        {
+          "key": "A",
+          "text": "`gp3`"
+        },
+        {
+          "key": "B",
+          "text": "`io2`"
+        },
+        {
+          "key": "C",
+          "text": "`st1` (Throughput Optimized HDD)"
+        },
+        {
+          "key": "D",
+          "text": "`sc1` (Cold HDD)"
+        }
+      ],
+      "answers": [
+        "C"
+      ],
+      "rationale": "**EBS `st1` (Throughput Optimized HDD)** is low-cost magnetic storage built for frequent, large sequential throughput workloads like Kafka (non-boot).",
+      "addedAt": "2027-01-01T17:02:49.676Z",
+      "updatedAt": "2027-01-01T17:02:49.683664Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "question:SAA-C03:saa01:Q26": {
+      "id": "question:SAA-C03:saa01:Q26",
+      "kind": "question",
+      "exam": "SAA-C03",
+      "source": "saa-c03-exam-simulator.html",
+      "examId": "saa01",
+      "qid": 26,
+      "origLabel": "Exam 01 · Q26",
+      "domain": "D3",
+      "task": "T3.3",
+      "prompt": "An e-commerce site uses an RDS PostgreSQL database and wants to offload repetitive product-catalog reads to an in-memory cache that supports **Multi-AZ automatic failover, data persistence, and sorted sets** for real-time top-seller leaderboards. Which caching engine fits BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Amazon ElastiCache for Memcached"
+        },
+        {
+          "key": "B",
+          "text": "Amazon ElastiCache for Redis"
+        },
+        {
+          "key": "C",
+          "text": "Amazon DAX"
+        },
+        {
+          "key": "D",
+          "text": "Amazon S3"
+        }
+      ],
+      "answers": [
+        "B"
+      ],
+      "rationale": "**ElastiCache for Redis** provides Multi-AZ automatic failover, persistence, and sorted sets (leaderboards), unlike Memcached.",
+      "addedAt": "2027-01-01T17:06:33.829Z",
+      "updatedAt": "2027-01-01T17:06:33.837506Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "question:SAA-C03:saa01:Q36": {
+      "id": "question:SAA-C03:saa01:Q36",
+      "kind": "question",
+      "exam": "SAA-C03",
+      "source": "saa-c03-exam-simulator.html",
+      "examId": "saa01",
+      "qid": 36,
+      "origLabel": "Exam 01 · Q36",
+      "domain": "D4",
+      "task": "T4.1",
+      "prompt": "A company runs a fleet of 200 legacy Amazon EBS `gp2` volumes. The architect wants to reduce per-GB storage cost by ~20% AND independently provision 5,000 IOPS without over-provisioning volume size. What should they do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Migrate the volumes to Amazon EBS `gp3` using Elastic Volumes (zero downtime)"
+        },
+        {
+          "key": "B",
+          "text": "Migrate the volumes to Amazon EBS `io2`"
+        },
+        {
+          "key": "C",
+          "text": "Migrate the volumes to Amazon EBS `st1`"
+        },
+        {
+          "key": "D",
+          "text": "Move the data to EC2 Instance Store"
+        }
+      ],
+      "answers": [
+        "A"
+      ],
+      "rationale": "Migrating `gp2` → **`gp3`** saves ~20% per GB, provides 3,000 baseline IOPS, and decouples IOPS/throughput from volume size with zero downtime.",
+      "addedAt": "2027-01-01T17:16:15.509Z",
+      "updatedAt": "2027-01-01T17:16:15.518320Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "question:SAA-C03:saa01:Q39": {
+      "id": "question:SAA-C03:saa01:Q39",
+      "kind": "question",
+      "exam": "SAA-C03",
+      "source": "saa-c03-exam-simulator.html",
+      "examId": "saa01",
+      "qid": 39,
+      "origLabel": "Exam 01 · Q39",
+      "domain": "D1",
+      "task": "T1.2",
+      "prompt": "A security architect needs to ensure that an Amazon RDS database in a private subnet ONLY accepts PostgreSQL port 5432 connections originating from EC2 instances in the Web Tier Auto Scaling group (whose IP addresses change constantly). What is the BEST Security Group rule?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Allow inbound port 5432 from `0.0.0.0/0`"
+        },
+        {
+          "key": "B",
+          "text": "Allow inbound port 5432 from the Web Tier Security Group ID"
+        },
+        {
+          "key": "C",
+          "text": "Allow inbound port 5432 from the VPC CIDR block"
+        },
+        {
+          "key": "D",
+          "text": "Configure a Network ACL allowing all ephemeral ports only"
+        }
+      ],
+      "answers": [
+        "B"
+      ],
+      "rationale": "**Security Group referencing** dynamically authorizes any EC2 instance carrying the Web Tier Security Group ID regardless of changing IPs.",
+      "addedAt": "2027-01-01T17:19:42.964Z",
+      "updatedAt": "2027-01-01T17:19:42.972532Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "question:SAA-C03:saa01:Q45": {
+      "id": "question:SAA-C03:saa01:Q45",
+      "kind": "question",
+      "exam": "SAA-C03",
+      "source": "saa-c03-exam-simulator.html",
+      "examId": "saa01",
+      "qid": 45,
+      "origLabel": "Exam 01 · Q45",
+      "domain": "D3",
+      "task": "T3.5",
+      "prompt": "A distributed Apache Cassandra database cluster runs on 24 Amazon EC2 instances in a single Region. The architect wants to minimize the risk of correlated rack hardware failures while allowing Cassandra to remain **topology-aware** of hardware groupings. Which EC2 Placement Group should be used?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cluster placement group"
+        },
+        {
+          "key": "B",
+          "text": "Spread placement group"
+        },
+        {
+          "key": "C",
+          "text": "Partition placement group"
+        },
+        {
+          "key": "D",
+          "text": "Dedicated Host group"
+        }
+      ],
+      "answers": [
+        "C"
+      ],
+      "rationale": "**Partition placement groups** spread large distributed clusters (Cassandra, HDFS, Kafka) across isolated hardware partitions with topology awareness.",
+      "addedAt": "2027-01-01T17:26:41.835Z",
+      "updatedAt": "2027-01-01T17:26:41.845321Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "question:SAA-C03:saa01:Q46": {
+      "id": "question:SAA-C03:saa01:Q46",
+      "kind": "question",
+      "exam": "SAA-C03",
+      "source": "saa-c03-exam-simulator.html",
+      "examId": "saa01",
+      "qid": 46,
+      "origLabel": "Exam 01 · Q46",
+      "domain": "D3",
+      "task": "T3.2",
+      "prompt": "A critical high-availability application runs on **5 Amazon EC2 instances** in a single Availability Zone. Every single instance must reside on **strictly separate physical hardware racks** to minimize simultaneous failures. Which placement group fits BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cluster placement group"
+        },
+        {
+          "key": "B",
+          "text": "Spread placement group"
+        },
+        {
+          "key": "C",
+          "text": "Partition placement group"
+        },
+        {
+          "key": "D",
+          "text": "Auto Scaling default placement"
+        }
+      ],
+      "answers": [
+        "B"
+      ],
+      "rationale": "**Spread placement groups** place critical instances (max 7 per AZ) on strictly distinct physical hardware racks.",
+      "addedAt": "2027-01-01T17:27:50.106Z",
+      "updatedAt": "2027-01-01T17:27:50.113652Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "question:SAA-C03:saa01:Q50": {
+      "id": "question:SAA-C03:saa01:Q50",
+      "kind": "question",
+      "exam": "SAA-C03",
+      "source": "saa-c03-exam-simulator.html",
+      "examId": "saa01",
+      "qid": 50,
+      "origLabel": "Exam 01 · Q50",
+      "domain": "D1",
+      "task": "T1.3",
+      "prompt": "A company wants to store application configuration strings (non-sensitive URLs and feature flags) at **no cost**, while storing RDS database passwords with **automatic 30-day rotation**. Which **TWO** services should they use? *(Choose TWO)*",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS Systems Manager Parameter Store (Standard tier) for free config strings"
+        },
+        {
+          "key": "B",
+          "text": "AWS Secrets Manager for auto-rotated DB passwords"
+        },
+        {
+          "key": "C",
+          "text": "AWS KMS for storing plaintext config strings"
+        },
+        {
+          "key": "D",
+          "text": "AWS Artifact for DB passwords"
+        },
+        {
+          "key": "E",
+          "text": "Amazon S3 public bucket for feature flags"
+        }
+      ],
+      "answers": [
+        "A",
+        "B"
+      ],
+      "rationale": "**SSM Parameter Store (Standard)** stores config strings for free; **AWS Secrets Manager** natively supports automatic DB password rotation.",
+      "addedAt": "2027-01-01T17:34:31.636Z",
+      "updatedAt": "2027-01-01T17:34:31.649760Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "question:SAA-C03:saa01:Q56": {
+      "id": "question:SAA-C03:saa01:Q56",
+      "kind": "question",
+      "exam": "SAA-C03",
+      "source": "saa-c03-exam-simulator.html",
+      "examId": "saa01",
+      "qid": 56,
+      "origLabel": "Exam 01 · Q56",
+      "domain": "D1",
+      "task": "T1.2",
+      "prompt": "An enterprise has 25 AWS accounts in AWS Organizations and wants to centrally deploy and automatically enforce **AWS WAF web ACLs and AWS Shield Advanced** protections across all existing and newly created accounts. Which service automates this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS Security Hub"
+        },
+        {
+          "key": "B",
+          "text": "AWS Firewall Manager"
+        },
+        {
+          "key": "C",
+          "text": "AWS Config alone"
+        },
+        {
+          "key": "D",
+          "text": "Amazon GuardDuty"
+        }
+      ],
+      "answers": [
+        "B"
+      ],
+      "rationale": "**AWS Firewall Manager** centrally configures and enforces WAF, Shield Advanced, and Security Group rules across all accounts in AWS Organizations.",
+      "addedAt": "2027-01-01T17:41:46.148Z",
+      "updatedAt": "2027-01-01T17:41:46.159073Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    },
+    "question:SAA-C03:saa01:Q62": {
+      "id": "question:SAA-C03:saa01:Q62",
+      "kind": "question",
+      "exam": "SAA-C03",
+      "source": "saa-c03-exam-simulator.html",
+      "examId": "saa01",
+      "qid": 62,
+      "origLabel": "Exam 01 · Q62",
+      "domain": "D1",
+      "task": "T1.2",
+      "prompt": "A company's security team wants stateful, deep Layer 3–7 **intrusion prevention (IPS) and domain-name egress filtering** directly inside its Amazon VPC without managing third-party firewall EC2 appliances. Which AWS-managed service provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Network ACLs"
+        },
+        {
+          "key": "B",
+          "text": "Security Groups"
+        },
+        {
+          "key": "C",
+          "text": "AWS Network Firewall"
+        },
+        {
+          "key": "D",
+          "text": "AWS Shield Standard"
+        }
+      ],
+      "answers": [
+        "C"
+      ],
+      "rationale": "**AWS Network Firewall** is a managed stateful VPC-level IPS supporting deep Layer 3–7 inspection and domain-based egress filtering.",
+      "addedAt": "2027-01-01T17:48:17.803Z",
+      "updatedAt": "2027-01-01T17:48:17.811192Z",
+      "reviewedAt": "2027-01-02T00:00:52.474Z"
+    }
+  }
+}
